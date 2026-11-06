@@ -27,6 +27,7 @@ public partial class SettingsPage : UserControl
     };
 
     private bool _initializing = true;
+    private bool _updatingLanguage;
     private string _currentTab = "About";
     private List<TaskBarItem> _taskBarItems = new();
 
@@ -37,12 +38,11 @@ public partial class SettingsPage : UserControl
         AccentColorBox.ItemsSource = Accents;
         AccentColorBox.DisplayMemberPath = nameof(AccentOption.Name);
 
-        LanguageBox.ItemsSource = new List<LanguageOption>
-        {
-            new("zh-CN", "简体中文"),
-            new("en-US", "English"),
-        };
+        var languages = LocalizationManager.GetLanguageOptions();
+        LanguageBox.ItemsSource = languages;
         LanguageBox.DisplayMemberPath = nameof(LanguageOption.Name);
+        AboutLanguageBox.ItemsSource = languages;
+        AboutLanguageBox.DisplayMemberPath = nameof(LanguageOption.Name);
 
         LoadSettings();
         ShowTab("About");
@@ -109,9 +109,11 @@ public partial class SettingsPage : UserControl
         HomeLabelPersonalizedRadio.IsChecked = s.HomeLabelStyle != "System";
 
         // 语言
-        LanguageBox.SelectedItem = LanguageBox.Items.Cast<LanguageOption>()
+        var currentLanguage = LanguageBox.Items.Cast<LanguageOption>()
             .FirstOrDefault(l => string.Equals(l.Code, s.Language, StringComparison.OrdinalIgnoreCase))
             ?? LanguageBox.Items[0];
+        LanguageBox.SelectedItem = currentLanguage;
+        AboutLanguageBox.SelectedItem = currentLanguage;
     }
 
     private void UpdateCustomPanelVisibility(string? mode)
@@ -180,15 +182,38 @@ public partial class SettingsPage : UserControl
         ThemeManager.Refresh();
     }
 
-    private void LanguageBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void Language_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_initializing || LanguageBox.SelectedItem is not LanguageOption option)
+        if (_initializing || _updatingLanguage)
         {
             return;
         }
 
-        SettingsManager.SaveLanguage(option.Code);
-        LocalizationManager.LoadLanguage(option.Code);
+        if (sender is not ComboBox box || box.SelectedItem is not LanguageOption option)
+        {
+            return;
+        }
+
+        _updatingLanguage = true;
+        try
+        {
+            SettingsManager.SaveLanguage(option.Code);
+            LocalizationManager.LoadLanguage(option.Code);
+
+            if (!ReferenceEquals(box, LanguageBox))
+            {
+                LanguageBox.SelectedItem = option;
+            }
+
+            if (!ReferenceEquals(box, AboutLanguageBox))
+            {
+                AboutLanguageBox.SelectedItem = option;
+            }
+        }
+        finally
+        {
+            _updatingLanguage = false;
+        }
     }
 
     private void DeleteTaskBarItem_Click(object sender, RoutedEventArgs e)

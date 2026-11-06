@@ -159,8 +159,72 @@ public static class LocalizationManager
     public static void Initialize()
     {
         var settings = SettingsManager.LoadSettings();
-        LoadLanguage(string.IsNullOrWhiteSpace(settings.Language) ? "zh-CN" : settings.Language);
+        var language = settings.Language;
+        if (string.IsNullOrWhiteSpace(language))
+        {
+            // 首次启动：识别系统语言；无对应翻译时回退到英语
+            language = DetectSystemLanguage();
+            SettingsManager.SaveLanguage(language);
+        }
+
+        LoadLanguage(language);
         StartWatcher();
+    }
+
+    /// <summary>系统语言识别：中文→zh-CN，英文→en-US，其他有翻译文件→对应语言，否则英语。</summary>
+    public static string DetectSystemLanguage()
+    {
+        try
+        {
+            var name = System.Globalization.CultureInfo.CurrentUICulture.Name;
+            if (name.StartsWith("zh", StringComparison.OrdinalIgnoreCase))
+            {
+                return "zh-CN";
+            }
+
+            if (name.StartsWith("en", StringComparison.OrdinalIgnoreCase))
+            {
+                return "en-US";
+            }
+
+            var file = Path.Combine(LangDirectory, name + ".json");
+            return File.Exists(file) ? name : "en-US";
+        }
+        catch
+        {
+            return "en-US";
+        }
+    }
+
+    /// <summary>可用语言列表：内置中英 + Lang 目录里的翻译文件。</summary>
+    public static List<LanguageOption> GetLanguageOptions()
+    {
+        var list = new List<LanguageOption>
+        {
+            new("zh-CN", "简体中文"),
+            new("en-US", "English"),
+        };
+
+        try
+        {
+            if (Directory.Exists(LangDirectory))
+            {
+                foreach (var file in Directory.GetFiles(LangDirectory, "*.json"))
+                {
+                    var code = Path.GetFileNameWithoutExtension(file);
+                    if (list.All(l => !string.Equals(l.Code, code, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        list.Add(new LanguageOption(code, code));
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // 忽略扫描失败
+        }
+
+        return list;
     }
 
     public static void LoadLanguage(string language)
@@ -173,7 +237,8 @@ public static class LocalizationManager
     private static void Apply()
     {
         var merged = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var kv in CurrentLanguage == "en-US" ? EnUs : ZhCn)
+        var baseDict = CurrentLanguage == "zh-CN" ? ZhCn : EnUs;
+        foreach (var kv in baseDict)
         {
             merged[kv.Key] = kv.Value;
         }

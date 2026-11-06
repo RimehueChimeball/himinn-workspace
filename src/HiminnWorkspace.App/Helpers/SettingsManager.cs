@@ -20,7 +20,7 @@ public static class AppDefaults
     public const string TitleBarFontFamily = "";
     public const double PanelOpacity = 50;
     public const string HomeLabelStyle = "System";
-    public const string Language = "zh-CN";
+    public const string Language = "";
 
     /// <summary>默认任务栏按钮：主页、设置。</summary>
     public static List<TaskBarItem> CreateDefaultTaskBarItems() => new()

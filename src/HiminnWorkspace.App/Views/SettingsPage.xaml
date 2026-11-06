@@ -238,7 +238,7 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Language}" />
                             <ComboBox x:Name="LanguageBox" Grid.Column="1" Width="180" Height="34"
-                                      HorizontalAlignment="Left" SelectionChanged="LanguageBox_SelectionChanged" />
+                                      HorizontalAlignment="Left" SelectionChanged="Language_SelectionChanged" />
                         </Grid>
                     </Border>
 
@@ -310,6 +310,24 @@
 
                 <!-- 关于 -->
                 <StackPanel x:Name="AboutPanel" Visibility="Collapsed">
+                    <!-- 语言（关于页首项，带地球图标，任何语言下都能找到） -->
+                    <Border Style="{StaticResource SectionCard}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE774;" FontSize="16"
+                                           Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                                <TextBlock Text="Language" Margin="6,0,0,0" FontSize="14"
+                                           Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <ComboBox x:Name="AboutLanguageBox" Grid.Column="1" Width="180" Height="34"
+                                      HorizontalAlignment="Left" SelectionChanged="Language_SelectionChanged" />
+                        </Grid>
+                    </Border>
+
                     <Border Style="{StaticResource SectionCard}">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_Tab_About}" />
