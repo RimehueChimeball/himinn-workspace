@@ -13,8 +13,8 @@
             </Grid.ColumnDefinitions>
             <ui:TextBox x:Name="SearchBox" PlaceholderText="{DynamicResource Home_SearchPlaceholder}"
                         TextChanged="SearchBox_TextChanged" />
-            <ui:Button Grid.Column="1" Appearance="Primary" Content="{DynamicResource Home_AddApp}"
-                       Click="AddButton_Click" Margin="12,0,0,0" />
+            <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="{DynamicResource Home_AddApp}"
+                    Click="AddButton_Click" Margin="12,0,0,0" />
         </Grid>
 
         <!-- 标签胶囊 -->

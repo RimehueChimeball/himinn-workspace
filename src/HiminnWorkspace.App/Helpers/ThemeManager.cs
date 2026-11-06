@@ -61,6 +61,7 @@ public sealed class ThemeManager
         SetBrush("ColorForTheme", color);
         SetBrush("ThemeColor", color);
         SetBrush("ThemeColorSelected", Color.FromArgb(0xD9, color.R, color.G, color.B));
+        SetBrush("ThemeColorPressed", Color.FromArgb(0xB3, color.R, color.G, color.B));
         ThemeChanged?.Invoke();
     }
 

@@ -1,6 +1,8 @@
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shell;
@@ -10,13 +12,27 @@ namespace HiminnWorkspace.App;
 
 public partial class MainWindow : Window
 {
+    private const int GWL_STYLE = -16;
+    private const int WS_CAPTION = 0x00C00000;
+    private const int WS_SYSMENU = 0x00080000;
+    private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtr", SetLastError = true)]
+    private static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int nIndex);
+
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtr", SetLastError = true)]
+    private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
     public MainWindow()
     {
         InitializeComponent();
 
         var chrome = new WindowChrome
         {
-            CornerRadius = new CornerRadius(0),
+            CornerRadius = new CornerRadius(10),
             GlassFrameThickness = new Thickness(0),
             CaptionHeight = 40,
             ResizeBorderThickness = new Thickness(8),
@@ -37,6 +53,38 @@ public partial class MainWindow : Window
             ApplyAppearance();
             ShowPage(0);
         };
+    }
+
+    /// <summary>恢复 WS_CAPTION/SYSMENU（DWM 最大化/最小化动画需要）并设置 Windows 11 系统圆角。</summary>
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero)
+        {
+            return;
+        }
+
+        try
+        {
+            var style = GetWindowLongPtr(hwnd, GWL_STYLE).ToInt64();
+            style |= WS_CAPTION | WS_SYSMENU;
+            SetWindowLongPtr(hwnd, GWL_STYLE, new IntPtr(style));
+        }
+        catch
+        {
+            // 样式恢复失败时忽略（窗口仍可用）
+        }
+
+        try
+        {
+            var preference = 2; // DWMWCP_ROUND
+            DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref preference, sizeof(int));
+        }
+        catch
+        {
+            // 旧系统无此属性时忽略
+        }
     }
 
     /// <summary>应用背景层、内容区蒙层、标题栏配色与字体。</summary>

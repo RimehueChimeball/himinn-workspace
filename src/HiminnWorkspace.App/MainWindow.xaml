@@ -70,8 +70,9 @@
                     <Button x:Name="HomeNavButton" Style="{StaticResource NavButton}" Click="HomeNav_Click">
                         <StackPanel>
                             <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE80F;" FontSize="20"
-                                       HorizontalAlignment="Center" />
+                                       Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center" />
                             <TextBlock Text="{DynamicResource Nav_Home}" FontSize="12"
+                                       Foreground="{DynamicResource TextPrimary}"
                                        HorizontalAlignment="Center" Margin="0,2,0,0" />
                         </StackPanel>
                     </Button>
@@ -79,8 +80,9 @@
                             Click="SettingsNav_Click" Margin="0,4,0,0">
                         <StackPanel>
                             <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE713;" FontSize="20"
-                                       HorizontalAlignment="Center" />
+                                       Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center" />
                             <TextBlock Text="{DynamicResource Nav_Settings}" FontSize="12"
+                                       Foreground="{DynamicResource TextPrimary}"
                                        HorizontalAlignment="Center" Margin="0,2,0,0" />
                         </StackPanel>
                     </Button>
