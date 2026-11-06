@@ -45,7 +45,7 @@
                         <StackPanel>
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="130" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Theme}" />
@@ -68,7 +68,7 @@
                                 <!-- 控件配色 + 自定义颜色输入 -->
                                 <Grid Margin="0,0,0,12">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="130" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_CustomScheme}" />
@@ -92,7 +92,7 @@
                                 <!-- 透明度（卡片与任务栏统一半透明模板） -->
                                 <Grid Margin="0,0,0,12">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="130" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Style="{StaticResource SettingLabel}" Text="透明度" />
@@ -108,7 +108,7 @@
                                 <!-- 字体颜色（自定义颜色时显示） -->
                                 <Grid x:Name="FontColorRow" Margin="0,0,0,12" Visibility="Collapsed">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="130" />
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="Auto" />
@@ -126,7 +126,7 @@
                                 <!-- 字体（总控） -->
                                 <Grid Margin="0,0,0,12">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="130" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Font}" />
@@ -137,7 +137,7 @@
                                 <!-- 标题栏覆盖与透明度 -->
                                 <Grid Margin="0,0,0,12">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="130" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_TitleBar}" />
@@ -161,7 +161,7 @@
                                                Margin="0,0,0,8" />
                                     <Grid Margin="0,0,0,8">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="110" />
+                                            <ColumnDefinition Width="130" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
                                         <RadioButton x:Name="SolidRadio" Content="{DynamicResource Settings_Background_Solid}"
@@ -179,7 +179,7 @@
                                     </Grid>
                                     <Grid>
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="110" />
+                                            <ColumnDefinition Width="130" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
                                         <RadioButton x:Name="ImageRadio" Content="{DynamicResource Settings_Background_Image}"
@@ -197,7 +197,7 @@
                                 <!-- 自定义模式方案（单行：标签 + 按钮组） -->
                                 <Grid Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="130" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Style="{StaticResource SettingLabel}" Text="自定义模式方案"
@@ -217,7 +217,7 @@
                     <Border Style="{StaticResource SectionCard}">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="130" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_AccentColor}" />
@@ -277,7 +277,7 @@
                         <StackPanel>
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="130" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Style="{StaticResource SettingLabel}" Text="主页实例显示名称" />
@@ -290,8 +290,6 @@
                                                  Margin="0,0,20,8" />
                                 </WrapPanel>
                             </Grid>
-                            <TextBlock Text="系统样式：白色字体 + 黑色描边，壁纸背景下更清晰；跟随个性化样式：使用当前主题文字颜色。"
-                                       FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
                 </StackPanel>
