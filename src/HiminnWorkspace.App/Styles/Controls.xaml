@@ -7,9 +7,9 @@
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
     </Style>
 
-    <!-- 设置页分组卡片：白色/深灰卡片浮在窗口底色上，边框分隔 -->
+    <!-- 设置页分组卡片：固定半透明，便于欣赏背景壁纸 -->
     <Style x:Key="SectionCard" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource CardBg}" />
+        <Setter Property="Background" Value="{DynamicResource SettingsCardBg}" />
         <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="8" />
