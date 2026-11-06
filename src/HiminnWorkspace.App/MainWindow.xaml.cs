@@ -1,7 +1,6 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shell;
@@ -9,7 +8,7 @@ using HiminnWorkspace.App.Helpers;
 
 namespace HiminnWorkspace.App;
 
-public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
+public partial class MainWindow : Window
 {
     public MainWindow()
     {
@@ -19,7 +18,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         {
             CornerRadius = new CornerRadius(0),
             GlassFrameThickness = new Thickness(0),
-            CaptionHeight = 0,
+            CaptionHeight = 40,
             ResizeBorderThickness = new Thickness(8),
             UseAeroCaptionButtons = false,
         };
@@ -46,11 +45,12 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         var settings = SettingsManager.LoadSettings();
         var custom = string.Equals(settings.ThemeMode, "Custom", StringComparison.OrdinalIgnoreCase);
 
-        var useImage = string.Equals(settings.BackgroundMode, "Image", StringComparison.OrdinalIgnoreCase) &&
+        var useImage = custom &&
+                       string.Equals(settings.BackgroundMode, "Image", StringComparison.OrdinalIgnoreCase) &&
                        !string.IsNullOrWhiteSpace(settings.WallpaperPath) &&
                        File.Exists(settings.WallpaperPath);
 
-        // 背景层
+        // 背景层：自定义背景模式使用用户设置的图片/纯色；浅色/深色方案使用方案窗口底色
         if (useImage)
         {
             try
@@ -61,18 +61,18 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             catch
             {
                 BackgroundImage.Source = null;
-                BackgroundColorLayer.Background = new SolidColorBrush(
-                    ThemeManager.ParseColor(settings.BackgroundColor, Color.FromRgb(0xF3, 0xF3, 0xF3)));
+                BackgroundColorLayer.Background = GetWindowBg();
             }
         }
         else
         {
             BackgroundImage.Source = null;
-            BackgroundColorLayer.Background = new SolidColorBrush(
-                ThemeManager.ParseColor(settings.BackgroundColor, Color.FromRgb(0xF3, 0xF3, 0xF3)));
+            BackgroundColorLayer.Background = custom
+                ? new SolidColorBrush(ThemeManager.ParseColor(settings.BackgroundColor, Color.FromRgb(0xF3, 0xF3, 0xF3)))
+                : GetWindowBg();
         }
 
-        // 内容区：纯色/常规模式透明（显露背景板颜色）；图片模式加半透明蒙层保证可读；自定义背景模式完全透明
+        // 内容区：自定义背景模式完全透明；图片模式加半透明蒙层；纯色模式透明（显露背景纯色）
         var light = IsCurrentLight(settings);
         if (custom)
         {
@@ -125,6 +125,11 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             : new FontFamily(settings.TitleBarFontFamily);
     }
 
+    private static Brush GetWindowBg()
+    {
+        return (Brush?)Application.Current?.TryFindResource("WindowBg") ?? Brushes.White;
+    }
+
     private static bool IsCurrentLight(UserSettings settings)
     {
         return settings.ThemeMode switch
@@ -142,43 +147,6 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     {
         var maximized = WindowState == WindowState.Maximized;
         MaximizeGlyph.Text = maximized ? "\uE923" : "\uE922";
-    }
-
-    private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        // 点击按钮区域（含其内部图标）不触发窗口拖动
-        var source = e.OriginalSource as DependencyObject;
-        while (source is not null)
-        {
-            if (source is Button)
-            {
-                return;
-            }
-
-            if (source is Visual)
-            {
-                source = VisualTreeHelper.GetParent(source);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        if (e.ClickCount == 2)
-        {
-            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
-            return;
-        }
-
-        try
-        {
-            DragMove();
-        }
-        catch
-        {
-            // 拖动中断（如松开鼠标）时忽略
-        }
     }
 
     private void ShowPage(int index)

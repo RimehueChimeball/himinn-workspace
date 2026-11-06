@@ -1,13 +1,11 @@
-<ui:FluentWindow x:Class="HiminnWorkspace.App.MainWindow"
+<Window x:Class="HiminnWorkspace.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:views="clr-namespace:HiminnWorkspace.App.Views"
         Title="希敏"
         Width="1100" Height="700" MinWidth="860" MinHeight="560"
-        WindowBackdropType="None"
-        WindowCornerPreference="Round"
-        ExtendsContentIntoTitleBar="True"
+        WindowStyle="None"
+        ResizeMode="CanResize"
         Background="{DynamicResource WindowBg}"
         FontFamily="{DynamicResource DefaultFontFamily}"
         FontSize="14"
@@ -23,8 +21,7 @@
         <DockPanel>
             <!-- 厚标题栏（参考外观，40px） -->
             <Border x:Name="TitleBarBorder" DockPanel.Dock="Top" Height="40"
-                    Background="{DynamicResource TitleBarBg}"
-                    MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                    Background="{DynamicResource TitleBarBg}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -98,4 +95,4 @@
             </Grid>
         </DockPanel>
     </Grid>
-</ui:FluentWindow>
+</Window>
