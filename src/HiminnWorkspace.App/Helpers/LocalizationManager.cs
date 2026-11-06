@@ -1,0 +1,251 @@
+using System.IO;
+using System.Text.Json;
+using System.Windows;
+
+namespace HiminnWorkspace.App.Helpers;
+
+/// <summary>可选语言。</summary>
+public sealed record LanguageOption(string Code, string Name);
+
+/// <summary>本地化：内置中文/英文，外部 Lang 目录 JSON 可覆盖并热加载。</summary>
+public static class LocalizationManager
+{
+    public static string CurrentLanguage { get; private set; } = "zh-CN";
+    public static event Action? LanguageChanged;
+
+    private static readonly Dictionary<string, string> ZhCn = new()
+    {
+        ["App_Title"] = "希敏工作空间",
+        ["Nav_Home"] = "主页",
+        ["Nav_Settings"] = "设置",
+        ["Home_AddApp"] = "添加应用",
+        ["Home_SearchPlaceholder"] = "搜索应用…",
+        ["Home_StatusFormat"] = "{0} 个应用",
+        ["Tag_All"] = "全部",
+        ["Tag_Unclassified"] = "未分类",
+        ["Ctx_EditTags"] = "编辑标签…",
+        ["Ctx_Remove"] = "从主页移除",
+        ["Tip_Minimize"] = "最小化",
+        ["Tip_Maximize"] = "最大化",
+        ["Tip_Close"] = "关闭",
+        ["Tip_Settings"] = "设置",
+        ["Tip_Back"] = "返回主页",
+        ["Settings_Title"] = "设置",
+        ["Settings_Theme"] = "主题模式",
+        ["Settings_Theme_Light"] = "浅色模式",
+        ["Settings_Theme_Dark"] = "深色模式",
+        ["Settings_Theme_System"] = "跟随系统",
+        ["Settings_Theme_Custom"] = "自定义模式",
+        ["Settings_AccentColor"] = "主题色",
+        ["Settings_Reset"] = "恢复默认",
+        ["Settings_CustomScheme"] = "控件配色",
+        ["Settings_Scheme_Light"] = "浅色方案",
+        ["Settings_Scheme_Dark"] = "深色方案",
+        ["Settings_Scheme_Custom"] = "自定义颜色",
+        ["Settings_ControlBg"] = "控件背景色",
+        ["Settings_Font"] = "字体",
+        ["Settings_FontColor"] = "字体颜色",
+        ["Settings_Opacity"] = "透明度",
+        ["Settings_TitleBar"] = "标题栏",
+        ["Settings_TitleBarOverlay"] = "纯色覆盖",
+        ["Settings_TitleBarOpacity"] = "覆盖透明度",
+        ["Settings_Background"] = "背景板",
+        ["Settings_BackgroundColor"] = "背景颜色",
+        ["Settings_Background_Solid"] = "纯色",
+        ["Settings_Background_Image"] = "图片",
+        ["Settings_Background_Browse"] = "浏览…",
+        ["Settings_FontDefault"] = "（默认）",
+        ["Settings_Schemes"] = "自定义模式方案",
+        ["Settings_Scheme_Save"] = "保存当前为方案",
+        ["Settings_Scheme_Import"] = "导入方案",
+        ["Settings_Scheme_Open"] = "打开方案文件夹",
+        ["Settings_TaskBar"] = "任务栏",
+        ["Settings_TaskBar_Show"] = "显示任务栏",
+        ["Settings_TaskBar_Items"] = "任务栏按钮",
+        ["Settings_TaskBar_Name"] = "按钮名称",
+        ["Settings_TaskBar_Add"] = "添加",
+        ["Settings_TaskBar_Delete"] = "删除",
+        ["Settings_TaskBar_Hint"] = "半成品：自定义按钮的图标与页面跳转后续完善；删除后入口不再显示。",
+        ["Settings_HomeLabel"] = "主页实例显示名称",
+        ["Settings_HomeLabel_System"] = "使用系统样式",
+        ["Settings_HomeLabel_Personalized"] = "跟随个性化样式",
+        ["Settings_Tab_About"] = "关于",
+        ["Settings_Tab_System"] = "系统",
+        ["Settings_Tab_Personalization"] = "个性化",
+        ["Settings_Language"] = "语言",
+        ["About_Name"] = "希敏工作空间 Himinn Workspace",
+        ["About_Version"] = "版本 0.1.0（开发中）",
+        ["About_Desc"] = "仅支持 Windows 的桌面启动器。",
+        ["EditTag_Title"] = "编辑标签",
+        ["EditTag_Add"] = "添加",
+        ["EditTag_Confirm"] = "确定",
+        ["EditTag_Cancel"] = "取消",
+    };
+
+    private static readonly Dictionary<string, string> EnUs = new()
+    {
+        ["App_Title"] = "Himinn Workspace",
+        ["Nav_Home"] = "Home",
+        ["Nav_Settings"] = "Settings",
+        ["Home_AddApp"] = "Add App",
+        ["Home_SearchPlaceholder"] = "Search apps…",
+        ["Home_StatusFormat"] = "{0} apps",
+        ["Tag_All"] = "All",
+        ["Tag_Unclassified"] = "Unclassified",
+        ["Ctx_EditTags"] = "Edit tags…",
+        ["Ctx_Remove"] = "Remove from home",
+        ["Tip_Minimize"] = "Minimize",
+        ["Tip_Maximize"] = "Maximize",
+        ["Tip_Close"] = "Close",
+        ["Tip_Settings"] = "Settings",
+        ["Tip_Back"] = "Back to home",
+        ["Settings_Title"] = "Settings",
+        ["Settings_Theme"] = "Theme Mode",
+        ["Settings_Theme_Light"] = "Light Mode",
+        ["Settings_Theme_Dark"] = "Dark Mode",
+        ["Settings_Theme_System"] = "System",
+        ["Settings_Theme_Custom"] = "Custom Mode",
+        ["Settings_AccentColor"] = "Accent Color",
+        ["Settings_Reset"] = "Reset",
+        ["Settings_CustomScheme"] = "Control Scheme",
+        ["Settings_Scheme_Light"] = "Light",
+        ["Settings_Scheme_Dark"] = "Dark",
+        ["Settings_Scheme_Custom"] = "Custom Color",
+        ["Settings_ControlBg"] = "Control Background",
+        ["Settings_Font"] = "Font",
+        ["Settings_FontColor"] = "Font Color",
+        ["Settings_Opacity"] = "Opacity",
+        ["Settings_TitleBar"] = "Title Bar",
+        ["Settings_TitleBarOverlay"] = "Solid Overlay",
+        ["Settings_TitleBarOpacity"] = "Overlay Opacity",
+        ["Settings_Background"] = "Background Board",
+        ["Settings_BackgroundColor"] = "Background Color",
+        ["Settings_Background_Solid"] = "Solid",
+        ["Settings_Background_Image"] = "Image",
+        ["Settings_Background_Browse"] = "Browse…",
+        ["Settings_FontDefault"] = "(Default)",
+        ["Settings_Schemes"] = "Custom Mode Schemes",
+        ["Settings_Scheme_Save"] = "Save as Scheme",
+        ["Settings_Scheme_Import"] = "Import Scheme",
+        ["Settings_Scheme_Open"] = "Open Schemes Folder",
+        ["Settings_TaskBar"] = "Task Bar",
+        ["Settings_TaskBar_Show"] = "Show Task Bar",
+        ["Settings_TaskBar_Items"] = "Task Bar Buttons",
+        ["Settings_TaskBar_Name"] = "Button name",
+        ["Settings_TaskBar_Add"] = "Add",
+        ["Settings_TaskBar_Delete"] = "Delete",
+        ["Settings_TaskBar_Hint"] = "Work in progress: custom buttons' icons and navigation will be completed later; deleted entries stop showing.",
+        ["Settings_HomeLabel"] = "Home Instance Display Name",
+        ["Settings_HomeLabel_System"] = "Use System Style",
+        ["Settings_HomeLabel_Personalized"] = "Follow Personalization",
+        ["Settings_Tab_About"] = "About",
+        ["Settings_Tab_System"] = "System",
+        ["Settings_Tab_Personalization"] = "Personalization",
+        ["Settings_Language"] = "Language",
+        ["About_Name"] = "Himinn Workspace",
+        ["About_Version"] = "Version 0.1.0 (in development)",
+        ["About_Desc"] = "A Windows-only desktop launcher.",
+        ["EditTag_Title"] = "Edit Tags",
+        ["EditTag_Add"] = "Add",
+        ["EditTag_Confirm"] = "OK",
+        ["EditTag_Cancel"] = "Cancel",
+    };
+
+    private static ResourceDictionary? _strings;
+    private static FileSystemWatcher? _watcher;
+
+    private static string LangDirectory => Path.Combine(AppContext.BaseDirectory, "Lang");
+
+    public static void Initialize()
+    {
+        var settings = SettingsManager.LoadSettings();
+        LoadLanguage(string.IsNullOrWhiteSpace(settings.Language) ? "zh-CN" : settings.Language);
+        StartWatcher();
+    }
+
+    public static void LoadLanguage(string language)
+    {
+        CurrentLanguage = language;
+        Apply();
+        LanguageChanged?.Invoke();
+    }
+
+    private static void Apply()
+    {
+        var merged = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var kv in CurrentLanguage == "en-US" ? EnUs : ZhCn)
+        {
+            merged[kv.Key] = kv.Value;
+        }
+
+        // 外部语言文件（Lang/{language}.json）覆盖内置
+        try
+        {
+            var file = Path.Combine(LangDirectory, CurrentLanguage + ".json");
+            if (File.Exists(file))
+            {
+                var overrides = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(file));
+                if (overrides is not null)
+                {
+                    foreach (var kv in overrides)
+                    {
+                        merged[kv.Key] = kv.Value;
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // 外部文件无效时忽略
+        }
+
+        var app = Application.Current;
+        if (app is null)
+        {
+            return;
+        }
+
+        var dict = new ResourceDictionary();
+        foreach (var kv in merged)
+        {
+            dict[kv.Key] = kv.Value;
+        }
+
+        app.Dispatcher.Invoke(() =>
+        {
+            if (_strings is not null)
+            {
+                app.Resources.MergedDictionaries.Remove(_strings);
+            }
+
+            app.Resources.MergedDictionaries.Add(dict);
+            _strings = dict;
+        });
+    }
+
+    private static void StartWatcher()
+    {
+        try
+        {
+            Directory.CreateDirectory(LangDirectory);
+            _watcher = new FileSystemWatcher(LangDirectory, "*.json")
+            {
+                NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size,
+                EnableRaisingEvents = true,
+            };
+            _watcher.Changed += OnFileChanged;
+            _watcher.Created += OnFileChanged;
+            _watcher.Renamed += OnFileChanged;
+        }
+        catch
+        {
+            // 监视失败不影响使用
+        }
+    }
+
+    private static void OnFileChanged(object? sender, FileSystemEventArgs e)
+    {
+        var language = CurrentLanguage;
+        Application.Current?.Dispatcher.BeginInvoke(() => LoadLanguage(language));
+    }
+}

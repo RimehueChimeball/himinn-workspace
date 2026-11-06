@@ -70,35 +70,38 @@
                 </Grid>
             </Border>
 
-            <!-- 左侧任务栏（动态按钮：主页/设置/自定义） -->
+            <!-- 左侧任务栏（动态按钮：主页/设置/自定义，可滚动） -->
             <Border x:Name="NavBorder" DockPanel.Dock="Left" Width="76"
                     Background="{DynamicResource SideBarBg}">
-                <ItemsControl x:Name="NavItems" Margin="10,12,10,0">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Button Click="NavItem_Click" Tag="{Binding}" Margin="0,0,0,4">
-                                <Button.Style>
-                                    <Style TargetType="Button" BasedOn="{StaticResource NavButton}">
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                <Setter Property="Background"
-                                                        Value="{DynamicResource ThemeColorSelected}" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Button.Style>
-                                <StackPanel>
-                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="{Binding Icon}"
-                                               FontSize="20" Foreground="{DynamicResource TextPrimary}"
-                                               HorizontalAlignment="Center" />
-                                    <TextBlock Text="{Binding Title}" FontSize="12"
-                                               Foreground="{DynamicResource TextPrimary}"
-                                               HorizontalAlignment="Center" Margin="0,2,0,0" />
-                                </StackPanel>
-                            </Button>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="NavItems" Margin="10,12,10,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Click="NavItem_Click" Tag="{Binding}" Margin="0,0,0,4">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource NavButton}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="Background"
+                                                            Value="{DynamicResource ThemeColorSelected}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel>
+                                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="{Binding Icon}"
+                                                   FontSize="20" Foreground="{DynamicResource TextPrimary}"
+                                                   HorizontalAlignment="Center" />
+                                        <TextBlock Text="{Binding Title}" FontSize="12"
+                                                   Foreground="{DynamicResource TextPrimary}"
+                                                   TextWrapping="Wrap" TextAlignment="Center" MaxWidth="56"
+                                                   HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
             </Border>
 
             <!-- 内容区 -->

@@ -36,6 +36,14 @@ public partial class SettingsPage : UserControl
         PopulateFonts();
         AccentColorBox.ItemsSource = Accents;
         AccentColorBox.DisplayMemberPath = nameof(AccentOption.Name);
+
+        LanguageBox.ItemsSource = new List<LanguageOption>
+        {
+            new("zh-CN", "简体中文"),
+            new("en-US", "English"),
+        };
+        LanguageBox.DisplayMemberPath = nameof(LanguageOption.Name);
+
         LoadSettings();
         ShowTab("About");
         _initializing = false;
@@ -99,6 +107,11 @@ public partial class SettingsPage : UserControl
         // 主页实例显示名称样式
         HomeLabelSystemRadio.IsChecked = s.HomeLabelStyle == "System";
         HomeLabelPersonalizedRadio.IsChecked = s.HomeLabelStyle != "System";
+
+        // 语言
+        LanguageBox.SelectedItem = LanguageBox.Items.Cast<LanguageOption>()
+            .FirstOrDefault(l => string.Equals(l.Code, s.Language, StringComparison.OrdinalIgnoreCase))
+            ?? LanguageBox.Items[0];
     }
 
     private void UpdateCustomPanelVisibility(string? mode)
@@ -165,6 +178,17 @@ public partial class SettingsPage : UserControl
 
         SettingsManager.SaveHomeLabelStyle(sender == HomeLabelSystemRadio ? "System" : "Personalized");
         ThemeManager.Refresh();
+    }
+
+    private void LanguageBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_initializing || LanguageBox.SelectedItem is not LanguageOption option)
+        {
+            return;
+        }
+
+        SettingsManager.SaveLanguage(option.Code);
+        LocalizationManager.LoadLanguage(option.Code);
     }
 
     private void DeleteTaskBarItem_Click(object sender, RoutedEventArgs e)

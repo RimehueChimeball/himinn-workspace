@@ -97,9 +97,9 @@
         </Style.Triggers>
     </Style>
 
-    <!-- 左侧导航按钮：图标 + 文字 -->
+    <!-- 左侧导航按钮：图标 + 文字（文字可换行，高度自适应） -->
     <Style x:Key="NavButton" TargetType="Button">
-        <Setter Property="Height" Value="64" />
+        <Setter Property="MinHeight" Value="64" />
         <Setter Property="Margin" Value="0,0,0,2" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="Cursor" Value="Hand" />
