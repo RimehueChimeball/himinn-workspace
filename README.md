@@ -1,9 +1,9 @@
-# Himinn
+# Himinn Workspace
 
-Himinn（希敏）is a Windows-only desktop launcher. It replaces a cluttered
-desktop with a single home grid that organizes application shortcuts by custom
-tags, keeps the wallpaper visible, and is planned to grow into a workspace for
-saved command snippets.
+Himinn Workspace（希敏工作空间）is a Windows-only desktop launcher. It replaces a
+cluttered desktop with a single home grid that organizes application shortcuts by
+custom tags, keeps the wallpaper visible, and is planned to grow into a workspace
+for saved command snippets.
 
 The English name comes from the Old Norse word *himinn* ("sky"); the Chinese name
 希敏 consists of 希 ("hope") and 敏 ("agile, quick") and serves as the

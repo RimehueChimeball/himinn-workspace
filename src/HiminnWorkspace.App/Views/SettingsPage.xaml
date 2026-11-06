@@ -107,20 +107,17 @@
                             </StackPanel>
                         </Grid>
 
-                        <!-- 背景板 -->
-                        <Grid Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="110" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Background}" />
-                            <WrapPanel Grid.Column="1">
+                        <!-- 背景板（选项换行显示） -->
+                        <StackPanel Margin="0,0,0,10">
+                            <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Background}"
+                                       Margin="0,0,0,8" />
+                            <WrapPanel>
                                 <RadioButton x:Name="SolidRadio" Content="{DynamicResource Settings_Background_Solid}"
                                              GroupName="BackgroundMode" Checked="BackgroundMode_Checked" Margin="0,0,20,8" />
                                 <RadioButton x:Name="ImageRadio" Content="{DynamicResource Settings_Background_Image}"
                                              GroupName="BackgroundMode" Checked="BackgroundMode_Checked" Margin="0,0,20,8" />
                             </WrapPanel>
-                        </Grid>
+                        </StackPanel>
 
                         <!-- 纯色 -->
                         <Grid Margin="0,0,0,10">

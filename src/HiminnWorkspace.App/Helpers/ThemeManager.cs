@@ -147,13 +147,13 @@ public sealed class ThemeManager
         if (light)
         {
             SetBrush("WindowBg", Color.FromRgb(0xF3, 0xF3, 0xF3));
-            SetBrush("CardBg", cardOverride ?? Colors.White);
+            SetBrush("CardBg", cardOverride ?? Color.FromArgb(0xB3, 0xFF, 0xFF, 0xFF));
             SetBrush("CardBorder", Color.FromRgb(0xE2, 0xE2, 0xE2));
-            SetBrush("SideBarBg", Color.FromRgb(0xEC, 0xEC, 0xEC));
+            SetBrush("SideBarBg", Color.FromArgb(0x99, 0xFF, 0xFF, 0xFF));
             SetBrush("TextPrimary", Color.FromRgb(0x1B, 0x1B, 0x1B));
             SetBrush("TextSecondary", Color.FromRgb(0x6B, 0x6B, 0x6B));
             SetBrush("HoverBg", Color.FromRgb(0xE8, 0xE8, 0xE8));
-            SetBrush("ChipBg", Colors.White);
+            SetBrush("ChipBg", Color.FromArgb(0xB3, 0xFF, 0xFF, 0xFF));
             SetBrush("TitleBarBg", Color.FromRgb(0xED, 0xED, 0xED));
             SetBrush("TitleBarForeground", Color.FromRgb(0x1B, 0x1B, 0x1B));
             SetBrush("TitleBarButtonHover", Color.FromRgb(0xDC, 0xDC, 0xDC));
@@ -162,13 +162,13 @@ public sealed class ThemeManager
         else
         {
             SetBrush("WindowBg", Color.FromRgb(0x1E, 0x1E, 0x1E));
-            SetBrush("CardBg", cardOverride ?? Color.FromRgb(0x2D, 0x2D, 0x2D));
+            SetBrush("CardBg", cardOverride ?? Color.FromArgb(0xB3, 0x00, 0x00, 0x00));
             SetBrush("CardBorder", Color.FromRgb(0x3C, 0x3C, 0x3C));
-            SetBrush("SideBarBg", Color.FromRgb(0x19, 0x19, 0x19));
+            SetBrush("SideBarBg", Color.FromArgb(0x99, 0x00, 0x00, 0x00));
             SetBrush("TextPrimary", Color.FromRgb(0xFF, 0xFF, 0xFF));
             SetBrush("TextSecondary", Color.FromRgb(0xA3, 0xA3, 0xA3));
             SetBrush("HoverBg", Color.FromRgb(0x38, 0x38, 0x38));
-            SetBrush("ChipBg", Color.FromRgb(0x2A, 0x2A, 0x2A));
+            SetBrush("ChipBg", Color.FromArgb(0xB3, 0x00, 0x00, 0x00));
             SetBrush("TitleBarBg", Color.FromRgb(0x2A, 0x2A, 0x2A));
             SetBrush("TitleBarForeground", Color.FromRgb(0xFF, 0xFF, 0xFF));
             SetBrush("TitleBarButtonHover", Color.FromRgb(0x38, 0x38, 0x38));

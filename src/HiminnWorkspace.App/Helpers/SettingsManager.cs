@@ -11,7 +11,7 @@ public static class AppDefaults
     public const string BackgroundMode = "Solid";
     public const string BackgroundColor = "#F3F3F3";
     public const string WallpaperPath = "";
-    public const string CustomScheme = "Light";
+    public const string CustomScheme = "Dark";
     public const string CustomControlColor = "#FFFFFF";
     public const string FontColor = "#1B1B1B";
     public const string PageFontFamily = "";

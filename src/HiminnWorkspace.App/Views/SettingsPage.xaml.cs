@@ -260,6 +260,7 @@ public partial class SettingsPage : UserControl
         {
             Title = "选择背景图片",
             Filter = "图片文件|*.png;*.jpg;*.jpeg;*.bmp;*.webp",
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
         };
 
         if (dialog.ShowDialog(Window.GetWindow(this)) == true)
