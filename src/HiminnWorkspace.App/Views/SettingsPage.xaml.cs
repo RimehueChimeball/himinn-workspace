@@ -9,9 +9,12 @@ namespace HiminnWorkspace.App.Views;
 /// <summary>预设主题色。</summary>
 public sealed record AccentOption(string Name, string Hex);
 
-/// <summary>设置页：主题模式、主题色、自定义模式（控件配色/字体/标题栏/背景板）。</summary>
+/// <summary>设置页：顶部导航（返回/关于/系统/个性化）。</summary>
 public partial class SettingsPage : UserControl
 {
+    /// <summary>请求返回主页（返回按钮）。</summary>
+    public event Action? GoHomeRequested;
+
     private static readonly List<AccentOption> Accents = new()
     {
         new("浅蓝（默认）", "#6DBBFF"),
@@ -24,6 +27,7 @@ public partial class SettingsPage : UserControl
     };
 
     private bool _initializing = true;
+    private List<TaskBarItem> _taskBarItems = new();
 
     public SettingsPage()
     {
@@ -32,6 +36,7 @@ public partial class SettingsPage : UserControl
         AccentColorBox.ItemsSource = Accents;
         AccentColorBox.DisplayMemberPath = nameof(AccentOption.Name);
         LoadSettings();
+        ShowTab("Personalization");
         _initializing = false;
     }
 
@@ -81,6 +86,11 @@ public partial class SettingsPage : UserControl
         SolidRadio.IsChecked = s.BackgroundMode == "Solid";
         ImageRadio.IsChecked = s.BackgroundMode == "Image";
         WallpaperPathBox.Text = s.WallpaperPath ?? string.Empty;
+
+        // 任务栏
+        TaskBarVisibleCheck.IsChecked = s.TaskBarVisible;
+        _taskBarItems = new List<TaskBarItem>(s.TaskBarItems);
+        TaskBarItemList.ItemsSource = _taskBarItems;
     }
 
     private void UpdateCustomPanelVisibility(string? mode)
@@ -93,6 +103,83 @@ public partial class SettingsPage : UserControl
         FontColorRow.Visibility = string.Equals(scheme, "Custom", StringComparison.OrdinalIgnoreCase)
             ? Visibility.Visible
             : Visibility.Collapsed;
+    }
+
+    // ---------- 顶部导航 ----------
+
+    private void BackButton_Click(object sender, RoutedEventArgs e) => GoHomeRequested?.Invoke();
+
+    private void Tab_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is string tab)
+        {
+            ShowTab(tab);
+        }
+    }
+
+    private void ShowTab(string tab)
+    {
+        PersonalizationPanel.Visibility = tab == "Personalization" ? Visibility.Visible : Visibility.Collapsed;
+        SystemPanel.Visibility = tab == "System" ? Visibility.Visible : Visibility.Collapsed;
+        AboutPanel.Visibility = tab == "About" ? Visibility.Visible : Visibility.Collapsed;
+
+        SetTab(AboutTab, tab == "About");
+        SetTab(SystemTab, tab == "System");
+        SetTab(PersonalizationTab, tab == "Personalization");
+    }
+
+    private static void SetTab(Button button, bool selected)
+    {
+        button.Background = selected
+            ? (Brush)Application.Current.FindResource("ThemeColorSelected")
+            : Brushes.Transparent;
+    }
+
+    // ---------- 任务栏 ----------
+
+    private void TaskBarVisibleCheck_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_initializing)
+        {
+            return;
+        }
+
+        SettingsManager.SaveTaskBarVisible(TaskBarVisibleCheck.IsChecked == true);
+    }
+
+    private void DeleteTaskBarItem_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is not TaskBarItem item)
+        {
+            return;
+        }
+
+        _taskBarItems.RemoveAll(i => i.Id == item.Id);
+        TaskBarItemList.ItemsSource = null;
+        TaskBarItemList.ItemsSource = _taskBarItems;
+        SettingsManager.SaveTaskBarItems(_taskBarItems);
+    }
+
+    private void AddTaskBarItem_Click(object sender, RoutedEventArgs e)
+    {
+        var title = NewTaskBarTitleBox.Text.Trim();
+        if (string.IsNullOrEmpty(title))
+        {
+            return;
+        }
+
+        _taskBarItems.Add(new TaskBarItem
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Title = title,
+            Icon = "\uE8B7",
+            Page = string.Empty,
+        });
+
+        NewTaskBarTitleBox.Clear();
+        TaskBarItemList.ItemsSource = null;
+        TaskBarItemList.ItemsSource = _taskBarItems;
+        SettingsManager.SaveTaskBarItems(_taskBarItems);
     }
 
     // ---------- 主题模式 ----------

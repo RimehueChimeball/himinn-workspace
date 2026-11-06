@@ -12,7 +12,7 @@
         FontSize="14"
         TextOptions.TextFormattingMode="Ideal"
         UseLayoutRounding="True">
-    <Grid>
+    <Grid x:Name="RootGrid">
         <!-- 背景图片 -->
         <Image x:Name="BackgroundImage" Stretch="UniformToFill" />
 
@@ -65,29 +65,35 @@
                 </Grid>
             </Border>
 
-            <!-- 左侧导航 -->
-            <Border DockPanel.Dock="Left" Width="76" Background="{DynamicResource SideBarBg}">
-                <StackPanel Margin="10,12,10,0">
-                    <Button x:Name="HomeNavButton" Style="{StaticResource NavButton}" Click="HomeNav_Click">
-                        <StackPanel>
-                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE80F;" FontSize="20"
-                                       Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center" />
-                            <TextBlock Text="{DynamicResource Nav_Home}" FontSize="12"
-                                       Foreground="{DynamicResource TextPrimary}"
-                                       HorizontalAlignment="Center" Margin="0,2,0,0" />
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="SettingsNavButton" Style="{StaticResource NavButton}"
-                            Click="SettingsNav_Click" Margin="0,4,0,0">
-                        <StackPanel>
-                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE713;" FontSize="20"
-                                       Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center" />
-                            <TextBlock Text="{DynamicResource Nav_Settings}" FontSize="12"
-                                       Foreground="{DynamicResource TextPrimary}"
-                                       HorizontalAlignment="Center" Margin="0,2,0,0" />
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
+            <!-- 左侧任务栏（动态按钮：主页/设置/自定义） -->
+            <Border x:Name="NavBorder" DockPanel.Dock="Left" Width="76"
+                    Background="{DynamicResource SideBarBg}">
+                <ItemsControl x:Name="NavItems" Margin="10,12,10,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Click="NavItem_Click" Tag="{Binding}" Margin="0,0,0,4">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource NavButton}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="Background"
+                                                        Value="{DynamicResource ThemeColorSelected}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                                <StackPanel>
+                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="{Binding Icon}"
+                                               FontSize="20" Foreground="{DynamicResource TextPrimary}"
+                                               HorizontalAlignment="Center" />
+                                    <TextBlock Text="{Binding Title}" FontSize="12"
+                                               Foreground="{DynamicResource TextPrimary}"
+                                               HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
             </Border>
 
             <!-- 内容区 -->

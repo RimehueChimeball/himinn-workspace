@@ -18,6 +18,13 @@ public static class AppDefaults
     public const bool TitleBarOverlay = true;
     public const double TitleBarOverlayOpacity = 100;
     public const string TitleBarFontFamily = "";
+
+    /// <summary>默认任务栏按钮：主页、设置。</summary>
+    public static List<TaskBarItem> CreateDefaultTaskBarItems() => new()
+    {
+        new TaskBarItem { Id = "home", Title = "主页", Icon = "\uE80F", Page = "Home" },
+        new TaskBarItem { Id = "settings", Title = "设置", Icon = "\uE713", Page = "Settings" },
+    };
 }
 
 public sealed class UserSettings
@@ -36,6 +43,21 @@ public sealed class UserSettings
     public bool TitleBarOverlay { get; set; } = AppDefaults.TitleBarOverlay;
     public double TitleBarOverlayOpacity { get; set; } = AppDefaults.TitleBarOverlayOpacity;
     public string TitleBarFontFamily { get; set; } = AppDefaults.TitleBarFontFamily;
+
+    // 任务栏
+    public bool TaskBarVisible { get; set; } = true;
+    public List<TaskBarItem> TaskBarItems { get; set; } = new();
+}
+
+/// <summary>任务栏按钮条目。</summary>
+public sealed class TaskBarItem
+{
+    public string Id { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+    public string Icon { get; set; } = string.Empty;
+
+    /// <summary>内置页面：Home / Settings；自定义按钮暂不生效（半成品）。</summary>
+    public string Page { get; set; } = string.Empty;
 }
 
 /// <summary>设置的本地持久化（JSON，存放于 %LOCALAPPDATA%\HiminnWorkspace）。</summary>
@@ -57,15 +79,25 @@ public static class SettingsManager
         {
             if (!File.Exists(SettingsPath))
             {
-                return new UserSettings();
+                var fresh = new UserSettings();
+                fresh.TaskBarItems = AppDefaults.CreateDefaultTaskBarItems();
+                return fresh;
             }
 
             var json = File.ReadAllText(SettingsPath);
-            return JsonSerializer.Deserialize<UserSettings>(json, JsonOptions) ?? new UserSettings();
+            var settings = JsonSerializer.Deserialize<UserSettings>(json, JsonOptions) ?? new UserSettings();
+            if (settings.TaskBarItems is null || settings.TaskBarItems.Count == 0)
+            {
+                settings.TaskBarItems = AppDefaults.CreateDefaultTaskBarItems();
+            }
+
+            return settings;
         }
         catch
         {
-            return new UserSettings();
+            var fallback = new UserSettings();
+            fallback.TaskBarItems = AppDefaults.CreateDefaultTaskBarItems();
+            return fallback;
         }
     }
 
@@ -81,6 +113,8 @@ public static class SettingsManager
     public static void SaveTitleBarOverlay(bool overlay) => Save(s => s.TitleBarOverlay = overlay);
     public static void SaveTitleBarOverlayOpacity(double opacity) => Save(s => s.TitleBarOverlayOpacity = opacity);
     public static void SaveTitleBarFontFamily(string font) => Save(s => s.TitleBarFontFamily = font);
+    public static void SaveTaskBarVisible(bool visible) => Save(s => s.TaskBarVisible = visible);
+    public static void SaveTaskBarItems(List<TaskBarItem> items) => Save(s => s.TaskBarItems = items);
 
     private static void Save(Action<UserSettings> mutate)
     {

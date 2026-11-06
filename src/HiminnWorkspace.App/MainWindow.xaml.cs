@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -9,6 +11,32 @@ using System.Windows.Shell;
 using HiminnWorkspace.App.Helpers;
 
 namespace HiminnWorkspace.App;
+
+/// <summary>任务栏按钮视图模型。</summary>
+public sealed class NavItemViewModel : INotifyPropertyChanged
+{
+    public string Title { get; init; } = string.Empty;
+    public string Icon { get; init; } = string.Empty;
+    public string Page { get; init; } = string.Empty;
+
+    private bool _isSelected;
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected == value)
+            {
+                return;
+            }
+
+            _isSelected = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+}
 
 public partial class MainWindow : Window
 {
@@ -26,13 +54,16 @@ public partial class MainWindow : Window
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
 
+    private readonly ObservableCollection<NavItemViewModel> _navItems = new();
+    private string _currentPage = "Home";
+
     public MainWindow()
     {
         InitializeComponent();
 
         var chrome = new WindowChrome
         {
-            CornerRadius = new CornerRadius(10),
+            CornerRadius = new CornerRadius(0),
             GlassFrameThickness = new Thickness(0),
             CaptionHeight = 40,
             ResizeBorderThickness = new Thickness(8),
@@ -44,6 +75,9 @@ public partial class MainWindow : Window
         WindowChrome.SetIsHitTestVisibleInChrome(MaximizeButton, true);
         WindowChrome.SetIsHitTestVisibleInChrome(CloseButton, true);
 
+        NavItems.ItemsSource = _navItems;
+        SettingsView.GoHomeRequested += () => ShowPage(0);
+
         StateChanged += OnWindowStateChanged;
         SettingsManager.Changed += () => Dispatcher.BeginInvoke(ApplyAppearance);
         ThemeManager.ThemeChanged += () => Dispatcher.BeginInvoke(ApplyAppearance);
@@ -51,6 +85,7 @@ public partial class MainWindow : Window
         Loaded += (_, _) =>
         {
             ApplyAppearance();
+            RefreshTaskBar();
             ShowPage(0);
         };
     }
@@ -73,7 +108,7 @@ public partial class MainWindow : Window
         }
         catch
         {
-            // 样式恢复失败时忽略（窗口仍可用）
+            // 忽略
         }
 
         try
@@ -83,11 +118,11 @@ public partial class MainWindow : Window
         }
         catch
         {
-            // 旧系统无此属性时忽略
+            // 忽略
         }
     }
 
-    /// <summary>应用背景层、内容区蒙层、标题栏配色与字体。</summary>
+    /// <summary>应用背景层、内容区蒙层、标题栏配色与字体，并刷新任务栏。</summary>
     private void ApplyAppearance()
     {
         var settings = SettingsManager.LoadSettings();
@@ -98,7 +133,6 @@ public partial class MainWindow : Window
                        !string.IsNullOrWhiteSpace(settings.WallpaperPath) &&
                        File.Exists(settings.WallpaperPath);
 
-        // 背景层：自定义背景模式使用用户设置的图片/纯色；浅色/深色方案使用方案窗口底色
         if (useImage)
         {
             try
@@ -120,7 +154,6 @@ public partial class MainWindow : Window
                 : GetWindowBg();
         }
 
-        // 内容区：自定义背景模式完全透明；图片模式加半透明蒙层；纯色模式透明（显露背景纯色）
         var light = IsCurrentLight(settings);
         if (custom)
         {
@@ -136,7 +169,6 @@ public partial class MainWindow : Window
             ContentOverlay.Background = Brushes.Transparent;
         }
 
-        // 标题栏：浅色/深色方案使用方案标题栏色（DynamicResource）；自定义模式按“纯色覆盖 + 透明度”绘制
         if (custom)
         {
             var themeColor = ThemeManager.ParseColor(settings.ThemeColor, Color.FromRgb(0x6D, 0xBB, 0xFF));
@@ -153,11 +185,9 @@ public partial class MainWindow : Window
         }
         else
         {
-            // 恢复 XAML 中的 DynamicResource 绑定（方案标题栏色）
             TitleBarBorder.ClearValue(BackgroundProperty);
         }
 
-        // 字体：一处总控（页面与标题栏共用）
         var pageFont = string.IsNullOrWhiteSpace(settings.PageFontFamily)
             ? new FontFamily("Segoe UI, Microsoft YaHei")
             : new FontFamily(settings.PageFontFamily);
@@ -169,6 +199,27 @@ public partial class MainWindow : Window
 
         FontFamily = pageFont;
         TitleLabel.FontFamily = pageFont;
+
+        RefreshTaskBar();
+    }
+
+    /// <summary>按设置刷新任务栏按钮与显隐。</summary>
+    private void RefreshTaskBar()
+    {
+        var settings = SettingsManager.LoadSettings();
+        NavBorder.Visibility = settings.TaskBarVisible ? Visibility.Visible : Visibility.Collapsed;
+
+        _navItems.Clear();
+        foreach (var item in settings.TaskBarItems)
+        {
+            _navItems.Add(new NavItemViewModel
+            {
+                Title = item.Title,
+                Icon = string.IsNullOrWhiteSpace(item.Icon) ? "\uE8B7" : item.Icon,
+                Page = item.Page,
+                IsSelected = string.Equals(item.Page, _currentPage, StringComparison.OrdinalIgnoreCase),
+            });
+        }
     }
 
     private static Brush GetWindowBg()
@@ -192,21 +243,49 @@ public partial class MainWindow : Window
     private void OnWindowStateChanged(object? sender, EventArgs e)
     {
         var maximized = WindowState == WindowState.Maximized;
+
+        // WindowChrome 最大化时窗口超出屏幕各边，用内容边距补偿避免边缘被裁
+        RootGrid.Margin = maximized
+            ? new Thickness(
+                SystemParameters.WindowResizeBorderThickness.Left,
+                SystemParameters.WindowResizeBorderThickness.Top,
+                SystemParameters.WindowResizeBorderThickness.Right,
+                SystemParameters.WindowResizeBorderThickness.Bottom)
+            : new Thickness(0);
+
         MaximizeGlyph.Text = maximized ? "\uE923" : "\uE922";
     }
 
     private void ShowPage(int index)
     {
+        _currentPage = index == 0 ? "Home" : "Settings";
         var isHome = index == 0;
         HomeView.Visibility = isHome ? Visibility.Visible : Visibility.Collapsed;
         SettingsView.Visibility = isHome ? Visibility.Collapsed : Visibility.Visible;
-        HomeNavButton.Style = (Style)FindResource(isHome ? "NavButtonSelected" : "NavButton");
-        SettingsNavButton.Style = (Style)FindResource(isHome ? "NavButton" : "NavButtonSelected");
+
+        foreach (var item in _navItems)
+        {
+            item.IsSelected = string.Equals(item.Page, _currentPage, StringComparison.OrdinalIgnoreCase);
+        }
     }
 
-    private void HomeNav_Click(object sender, RoutedEventArgs e) => ShowPage(0);
+    private void NavItem_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is not NavItemViewModel item)
+        {
+            return;
+        }
 
-    private void SettingsNav_Click(object sender, RoutedEventArgs e) => ShowPage(1);
+        if (string.Equals(item.Page, "Home", StringComparison.OrdinalIgnoreCase))
+        {
+            ShowPage(0);
+        }
+        else if (string.Equals(item.Page, "Settings", StringComparison.OrdinalIgnoreCase))
+        {
+            ShowPage(1);
+        }
+        // 自定义按钮暂不处理（半成品）
+    }
 
     private void Settings_Click(object sender, RoutedEventArgs e) => ShowPage(1);
 
