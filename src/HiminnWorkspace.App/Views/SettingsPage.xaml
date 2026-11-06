@@ -22,14 +22,26 @@
                         <RadioButton x:Name="CustomRadio" Content="{DynamicResource Settings_Theme_Custom}"
                                      GroupName="ThemeMode" Checked="ThemeMode_Checked" Margin="0,0,20,8" />
                     </WrapPanel>
+
+                    <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,6,0,12" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_AccentColor}" />
+                        <ComboBox x:Name="AccentColorBox" Grid.Column="1" Width="180" Height="34"
+                                  HorizontalAlignment="Left" SelectionChanged="AccentColorBox_SelectionChanged" />
+                    </Grid>
                 </StackPanel>
             </Border>
 
-            <!-- 自定义背景设置（仅“自定义背景”模式显示） -->
+            <!-- 自定义背景：全部选项在同一区域，用分割线分区 -->
             <Border x:Name="CustomPanel" Style="{StaticResource SectionCard}" Visibility="Collapsed">
                 <StackPanel>
                     <!-- 控件配色 -->
-                    <Grid Margin="0,0,0,14">
+                    <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="110" />
                             <ColumnDefinition Width="*" />
@@ -45,8 +57,10 @@
                         </WrapPanel>
                     </Grid>
 
+                    <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,0,0,12" />
+
                     <!-- 控件背景色 -->
-                    <Grid Margin="0,0,0,14">
+                    <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="110" />
                             <ColumnDefinition Width="Auto" />
@@ -60,8 +74,10 @@
                                 BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" />
                     </Grid>
 
+                    <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,0,0,12" />
+
                     <!-- 页面字体 -->
-                    <Grid Margin="0,0,0,14">
+                    <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="110" />
                             <ColumnDefinition Width="*" />
@@ -71,8 +87,10 @@
                                   HorizontalAlignment="Left" SelectionChanged="PageFontBox_SelectionChanged" />
                     </Grid>
 
+                    <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,0,0,12" />
+
                     <!-- 标题栏覆盖与透明度 -->
-                    <Grid Margin="0,0,0,14">
+                    <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="110" />
                             <ColumnDefinition Width="*" />
@@ -92,8 +110,10 @@
                         </StackPanel>
                     </Grid>
 
+                    <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,0,0,12" />
+
                     <!-- 标题栏字体 -->
-                    <Grid>
+                    <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="110" />
                             <ColumnDefinition Width="*" />
@@ -102,22 +122,26 @@
                         <ComboBox x:Name="TitleBarFontBox" Grid.Column="1" Width="240" Height="34"
                                   HorizontalAlignment="Left" SelectionChanged="TitleBarFontBox_SelectionChanged" />
                     </Grid>
-                </StackPanel>
-            </Border>
 
-            <!-- 背景板（仅自定义背景模式显示） -->
-            <Border x:Name="BackgroundCard" Style="{StaticResource SectionCard}">
-                <StackPanel>
-                    <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_Background}" />
-                    <WrapPanel Margin="0,0,0,10">
-                        <RadioButton x:Name="SolidRadio" Content="{DynamicResource Settings_Background_Solid}"
-                                     GroupName="BackgroundMode" Checked="BackgroundMode_Checked" Margin="0,0,20,8" />
-                        <RadioButton x:Name="ImageRadio" Content="{DynamicResource Settings_Background_Image}"
-                                     GroupName="BackgroundMode" Checked="BackgroundMode_Checked" Margin="0,0,20,8" />
-                    </WrapPanel>
+                    <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,0,0,12" />
 
-                    <!-- 纯色 -->
-                    <Grid Margin="0,0,0,8">
+                    <!-- 背景板 -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Background}" />
+                        <WrapPanel Grid.Column="1">
+                            <RadioButton x:Name="SolidRadio" Content="{DynamicResource Settings_Background_Solid}"
+                                         GroupName="BackgroundMode" Checked="BackgroundMode_Checked" Margin="0,0,20,8" />
+                            <RadioButton x:Name="ImageRadio" Content="{DynamicResource Settings_Background_Image}"
+                                         GroupName="BackgroundMode" Checked="BackgroundMode_Checked" Margin="0,0,20,8" />
+                        </WrapPanel>
+                    </Grid>
+
+                    <!-- 背景颜色 -->
+                    <Grid Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="110" />
                             <ColumnDefinition Width="Auto" />
@@ -134,7 +158,7 @@
                                    Click="ResetBackgroundColor_Click" />
                     </Grid>
 
-                    <!-- 图片 -->
+                    <!-- 背景图片 -->
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="110" />
@@ -147,26 +171,6 @@
                         <ui:TextBox x:Name="WallpaperPathBox" Grid.Column="2" Margin="8,0,0,0" IsReadOnly="True" />
                     </Grid>
                 </StackPanel>
-            </Border>
-
-            <!-- 主题色（仅自定义背景模式显示） -->
-            <Border x:Name="ThemeColorCard" Style="{StaticResource SectionCard}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="110" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_ThemeColor}" />
-                    <ui:TextBox x:Name="ThemeColorBox" Grid.Column="1" Width="120" MaxLength="7"
-                                TextChanged="ThemeColorBox_TextChanged" />
-                    <Border x:Name="ThemeColorPreview" Grid.Column="2" Width="32" Height="24"
-                            CornerRadius="4" Margin="8,0,0,0"
-                            BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" />
-                    <ui:Button Grid.Column="3" Margin="8,0,0,0" Content="{DynamicResource Settings_Reset}"
-                               Click="ResetThemeColor_Click" />
-                </Grid>
             </Border>
         </StackPanel>
     </ScrollViewer>

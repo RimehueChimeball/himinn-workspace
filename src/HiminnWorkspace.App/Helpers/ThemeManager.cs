@@ -31,12 +31,12 @@ public sealed class ThemeManager
         switch (mode)
         {
             case "Light":
-                ApplyThemeColor(ParseColor(AppDefaults.ThemeColor, Color.FromRgb(0x6D, 0xBB, 0xFF)));
+                ApplyThemeColor(ParseColor(settings.ThemeColor, Color.FromRgb(0x6D, 0xBB, 0xFF)));
                 ApplyPalette(true);
                 ApplyUiTheme(true);
                 break;
             case "Dark":
-                ApplyThemeColor(ParseColor(AppDefaults.ThemeColor, Color.FromRgb(0x6D, 0xBB, 0xFF)));
+                ApplyThemeColor(ParseColor(settings.ThemeColor, Color.FromRgb(0x6D, 0xBB, 0xFF)));
                 ApplyPalette(false);
                 ApplyUiTheme(false);
                 break;
@@ -46,7 +46,7 @@ public sealed class ThemeManager
                 break;
             default:
                 var light = IsSystemLight();
-                ApplyThemeColor(ParseColor(AppDefaults.ThemeColor, Color.FromRgb(0x6D, 0xBB, 0xFF)));
+                ApplyThemeColor(ParseColor(settings.ThemeColor, Color.FromRgb(0x6D, 0xBB, 0xFF)));
                 ApplyPalette(light);
                 ApplyUiTheme(light);
                 break;

@@ -6,15 +6,31 @@ using Microsoft.Win32;
 
 namespace HiminnWorkspace.App.Views;
 
-/// <summary>设置页：四档主题、自定义背景、背景板、主题色。</summary>
+/// <summary>预设选中色。</summary>
+public sealed record AccentOption(string Name, string Hex);
+
+/// <summary>设置页：四档主题、选中色、自定义背景（单区域）、背景板。</summary>
 public partial class SettingsPage : UserControl
 {
+    private static readonly List<AccentOption> Accents = new()
+    {
+        new("浅蓝（默认）", "#6DBBFF"),
+        new("Fluent 蓝", "#0078D4"),
+        new("天蓝", "#4CC2FF"),
+        new("青绿", "#00B7C3"),
+        new("紫色", "#8E7CFF"),
+        new("绿色", "#4CAF50"),
+        new("橙色", "#FF9800"),
+    };
+
     private bool _initializing = true;
 
     public SettingsPage()
     {
         InitializeComponent();
         PopulateFonts();
+        AccentColorBox.ItemsSource = Accents;
+        AccentColorBox.DisplayMemberPath = nameof(AccentOption.Name);
         LoadSettings();
         _initializing = false;
     }
@@ -38,15 +54,16 @@ public partial class SettingsPage : UserControl
         CustomRadio.IsChecked = s.ThemeMode == "Custom";
         UpdateCustomPanelVisibility(s.ThemeMode);
 
+        var accent = Accents.FirstOrDefault(a =>
+            string.Equals(a.Hex, NormalizeHex6(s.ThemeColor), StringComparison.OrdinalIgnoreCase)) ?? Accents[0];
+        AccentColorBox.SelectedItem = accent;
+
         SchemeLightRadio.IsChecked = s.CustomScheme == "Light";
         SchemeDarkRadio.IsChecked = s.CustomScheme == "Dark";
         SchemeCustomRadio.IsChecked = s.CustomScheme == "Custom";
 
         ControlColorBox.Text = NormalizeHex6(s.CustomControlColor);
         UpdatePreview(ControlColorPreview, ControlColorBox.Text);
-
-        ThemeColorBox.Text = NormalizeHex6(s.ThemeColor);
-        UpdatePreview(ThemeColorPreview, ThemeColorBox.Text);
 
         BackgroundColorBox.Text = NormalizeHex6(s.BackgroundColor);
         UpdatePreview(BackgroundColorPreview, BackgroundColorBox.Text);
@@ -66,10 +83,7 @@ public partial class SettingsPage : UserControl
 
     private void UpdateCustomPanelVisibility(string? mode)
     {
-        var visible = mode == "Custom" ? Visibility.Visible : Visibility.Collapsed;
-        CustomPanel.Visibility = visible;
-        BackgroundCard.Visibility = visible;
-        ThemeColorCard.Visibility = visible;
+        CustomPanel.Visibility = mode == "Custom" ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // ---------- 主题模式 ----------
@@ -89,6 +103,19 @@ public partial class SettingsPage : UserControl
         SettingsManager.SaveThemeMode(mode);
         ThemeManager.ApplyThemeMode(mode);
         UpdateCustomPanelVisibility(mode);
+    }
+
+    // ---------- 选中色 ----------
+
+    private void AccentColorBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_initializing || AccentColorBox.SelectedItem is not AccentOption option)
+        {
+            return;
+        }
+
+        SettingsManager.SaveThemeColor(option.Hex);
+        ThemeManager.Refresh();
     }
 
     // ---------- 自定义背景 ----------
@@ -199,7 +226,7 @@ public partial class SettingsPage : UserControl
     private void ResetBackgroundColor_Click(object sender, RoutedEventArgs e)
     {
         SettingsManager.SaveBackgroundColor(AppDefaults.BackgroundColor);
-        BackgroundColorBox.Text = AppDefaults.BackgroundColor;
+        BackgroundColorBox.Text = NormalizeHex6(AppDefaults.BackgroundColor);
     }
 
     private void BrowseWallpaper_Click(object sender, RoutedEventArgs e)
@@ -216,30 +243,6 @@ public partial class SettingsPage : UserControl
             SettingsManager.SaveWallpaperPath(dialog.FileName);
             ImageRadio.IsChecked = true;
         }
-    }
-
-    // ---------- 主题色 ----------
-
-    private void ThemeColorBox_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        if (_initializing)
-        {
-            return;
-        }
-
-        var hex = ParseHex6(ThemeColorBox.Text);
-        UpdatePreview(ThemeColorPreview, hex ?? ThemeColorBox.Text);
-        if (hex is not null)
-        {
-            SettingsManager.SaveThemeColor(hex);
-            ThemeManager.ApplyThemeColor(ThemeManager.ParseColor(hex, Colors.White));
-        }
-    }
-
-    private void ResetThemeColor_Click(object sender, RoutedEventArgs e)
-    {
-        SettingsManager.SaveThemeColor(AppDefaults.ThemeColor);
-        ThemeColorBox.Text = AppDefaults.ThemeColor;
     }
 
     // ---------- 工具 ----------
