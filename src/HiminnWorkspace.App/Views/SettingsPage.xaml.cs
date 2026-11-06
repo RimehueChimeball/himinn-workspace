@@ -27,6 +27,7 @@ public partial class SettingsPage : UserControl
     };
 
     private bool _initializing = true;
+    private string _currentTab = "About";
     private List<TaskBarItem> _taskBarItems = new();
 
     public SettingsPage()
@@ -36,7 +37,7 @@ public partial class SettingsPage : UserControl
         AccentColorBox.ItemsSource = Accents;
         AccentColorBox.DisplayMemberPath = nameof(AccentOption.Name);
         LoadSettings();
-        ShowTab("Personalization");
+        ShowTab("About");
         _initializing = false;
     }
 
@@ -119,6 +120,7 @@ public partial class SettingsPage : UserControl
 
     private void ShowTab(string tab)
     {
+        _currentTab = tab;
         PersonalizationPanel.Visibility = tab == "Personalization" ? Visibility.Visible : Visibility.Collapsed;
         SystemPanel.Visibility = tab == "System" ? Visibility.Visible : Visibility.Collapsed;
         AboutPanel.Visibility = tab == "About" ? Visibility.Visible : Visibility.Collapsed;
@@ -180,6 +182,58 @@ public partial class SettingsPage : UserControl
         TaskBarItemList.ItemsSource = null;
         TaskBarItemList.ItemsSource = _taskBarItems;
         SettingsManager.SaveTaskBarItems(_taskBarItems);
+    }
+
+    // ---------- 自定义模式方案 ----------
+
+    private void SaveScheme_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = "保存自定义模式方案",
+            Filter = "方案文件|*.json",
+            InitialDirectory = SettingsManager.GetSchemesDirectory(),
+            FileName = $"自定义方案-{DateTime.Now:yyyyMMdd-HHmmss}.json",
+        };
+
+        if (dialog.ShowDialog(Window.GetWindow(this)) == true)
+        {
+            SettingsManager.SaveSchemeFile(dialog.FileName, SettingsManager.LoadSettings());
+        }
+    }
+
+    private void ImportScheme_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "导入自定义模式方案",
+            Filter = "方案文件|*.json",
+            InitialDirectory = SettingsManager.GetSchemesDirectory(),
+        };
+
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true)
+        {
+            return;
+        }
+
+        var scheme = SettingsManager.LoadSchemeFile(dialog.FileName);
+        if (scheme is null)
+        {
+            return;
+        }
+
+        SettingsManager.ApplySettings(scheme);
+        ThemeManager.Refresh();
+
+        _initializing = true;
+        LoadSettings();
+        ShowTab(_currentTab);
+        _initializing = false;
+    }
+
+    private void OpenSchemesFolder_Click(object sender, RoutedEventArgs e)
+    {
+        System.Diagnostics.Process.Start("explorer.exe", SettingsManager.GetSchemesDirectory());
     }
 
     // ---------- 主题模式 ----------

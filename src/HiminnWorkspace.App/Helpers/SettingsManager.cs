@@ -116,6 +116,60 @@ public static class SettingsManager
     public static void SaveTaskBarVisible(bool visible) => Save(s => s.TaskBarVisible = visible);
     public static void SaveTaskBarItems(List<TaskBarItem> items) => Save(s => s.TaskBarItems = items);
 
+    /// <summary>自定义模式方案目录（%LOCALAPPDATA%\HiminnWorkspace\schemes）。</summary>
+    public static string GetSchemesDirectory()
+    {
+        var dir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "HiminnWorkspace",
+            "schemes");
+        Directory.CreateDirectory(dir);
+        return dir;
+    }
+
+    /// <summary>把当前设置保存为方案文件。</summary>
+    public static void SaveSchemeFile(string path, UserSettings settings)
+    {
+        var directory = Path.GetDirectoryName(path);
+        if (!string.IsNullOrEmpty(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+
+        File.WriteAllText(path, JsonSerializer.Serialize(settings, JsonOptions));
+    }
+
+    /// <summary>读取方案文件（无效时返回 null）。</summary>
+    public static UserSettings? LoadSchemeFile(string path)
+    {
+        try
+        {
+            if (!File.Exists(path))
+            {
+                return null;
+            }
+
+            return JsonSerializer.Deserialize<UserSettings>(File.ReadAllText(path), JsonOptions);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>应用整套设置（导入方案）。</summary>
+    public static void ApplySettings(UserSettings settings)
+    {
+        var directory = Path.GetDirectoryName(SettingsPath);
+        if (!string.IsNullOrEmpty(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+
+        File.WriteAllText(SettingsPath, JsonSerializer.Serialize(settings, JsonOptions));
+        Changed?.Invoke();
+    }
+
     private static void Save(Action<UserSettings> mutate)
     {
         var settings = LoadSettings();
