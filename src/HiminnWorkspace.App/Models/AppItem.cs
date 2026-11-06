@@ -1,0 +1,44 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Windows.Media;
+
+namespace HiminnWorkspace.App.Models;
+
+/// <summary>主页上的一个应用条目。</summary>
+public class AppItem : INotifyPropertyChanged
+{
+    private string _name = string.Empty;
+    private ImageSource? _icon;
+
+    /// <summary>启动目标路径（.exe / .lnk / .url）。</summary>
+    public string ExecutablePath { get; set; } = string.Empty;
+
+    /// <summary>分类标签，可自定义。</summary>
+    public ObservableCollection<string> Tags { get; } = new();
+
+    public string Name
+    {
+        get => _name;
+        set => SetField(ref _name, value);
+    }
+
+    public ImageSource? Icon
+    {
+        get => _icon;
+        set => SetField(ref _icon, value);
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    protected void SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value))
+        {
+            return;
+        }
+
+        field = value;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
+}
