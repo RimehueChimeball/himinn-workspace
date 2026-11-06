@@ -80,7 +80,9 @@
                                        RenderOptions.BitmapScalingMode="HighQuality" />
                                 <TextBlock Text="{Binding Name}" FontSize="13" TextAlignment="Center"
                                            TextWrapping="Wrap" Margin="0,10,0,0" MaxHeight="42"
-                                           TextTrimming="CharacterEllipsis" />
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{DynamicResource HomeLabelForeground}"
+                                           Effect="{DynamicResource HomeLabelEffect}" />
                             </StackPanel>
                         </Border>
                     </DataTemplate>

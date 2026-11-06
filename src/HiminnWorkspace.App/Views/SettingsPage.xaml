@@ -271,6 +271,29 @@
                                        Margin="0,8,0,0" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
+
+                    <!-- 系统：主页实例显示名称样式 -->
+                    <Border Style="{StaticResource SectionCard}">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource SettingLabel}" Text="主页实例显示名称" />
+                                <WrapPanel Grid.Column="1">
+                                    <RadioButton x:Name="HomeLabelSystemRadio" Content="使用系统样式"
+                                                 GroupName="HomeLabelStyle" Checked="HomeLabelStyle_Checked"
+                                                 Margin="0,0,20,8" />
+                                    <RadioButton x:Name="HomeLabelPersonalizedRadio" Content="跟随个性化样式"
+                                                 GroupName="HomeLabelStyle" Checked="HomeLabelStyle_Checked"
+                                                 Margin="0,0,20,8" />
+                                </WrapPanel>
+                            </Grid>
+                            <TextBlock Text="系统样式：白色字体 + 黑色描边，壁纸背景下更清晰；跟随个性化样式：使用当前主题文字颜色。"
+                                       FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
 
                 <!-- 关于 -->

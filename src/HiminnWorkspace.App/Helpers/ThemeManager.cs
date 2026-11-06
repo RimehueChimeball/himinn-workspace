@@ -165,6 +165,8 @@ public sealed class ThemeManager
             SetBrush("TitleBarForeground", Color.FromRgb(0x1B, 0x1B, 0x1B));
             SetBrush("TitleBarButtonHover", Color.FromRgb(0xDC, 0xDC, 0xDC));
             SetBrush("TitleBarButtonPressed", Color.FromRgb(0xCF, 0xCF, 0xCF));
+
+            ApplyHomeLabelStyle();
         }
         else
         {
@@ -181,6 +183,38 @@ public sealed class ThemeManager
             SetBrush("TitleBarForeground", Color.FromRgb(0xFF, 0xFF, 0xFF));
             SetBrush("TitleBarButtonHover", Color.FromRgb(0x38, 0x38, 0x38));
             SetBrush("TitleBarButtonPressed", Color.FromRgb(0x44, 0x44, 0x44));
+
+            ApplyHomeLabelStyle();
+        }
+    }
+
+    /// <summary>主页卡片文字样式：系统样式（白字+黑描边）或跟随个性化。</summary>
+    private static void ApplyHomeLabelStyle()
+    {
+        var app = Application.Current;
+        if (app is null)
+        {
+            return;
+        }
+
+        var style = SettingsManager.LoadSettings().HomeLabelStyle;
+        if (string.Equals(style, "System", StringComparison.OrdinalIgnoreCase))
+        {
+            SetBrush("HomeLabelForeground", Colors.White);
+            var effect = new System.Windows.Media.Effects.DropShadowEffect
+            {
+                Color = Colors.Black,
+                BlurRadius = 2.5,
+                ShadowDepth = 0,
+                Opacity = 0.9,
+            };
+            effect.Freeze();
+            app.Resources["HomeLabelEffect"] = effect;
+        }
+        else
+        {
+            app.Resources["HomeLabelForeground"] = app.Resources["TextPrimary"];
+            app.Resources["HomeLabelEffect"] = null;
         }
     }
 

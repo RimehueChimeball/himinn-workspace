@@ -95,6 +95,10 @@ public partial class SettingsPage : UserControl
         TaskBarVisibleCheck.IsChecked = s.TaskBarVisible;
         _taskBarItems = new List<TaskBarItem>(s.TaskBarItems);
         TaskBarItemList.ItemsSource = _taskBarItems;
+
+        // 主页实例显示名称样式
+        HomeLabelSystemRadio.IsChecked = s.HomeLabelStyle == "System";
+        HomeLabelPersonalizedRadio.IsChecked = s.HomeLabelStyle != "System";
     }
 
     private void UpdateCustomPanelVisibility(string? mode)
@@ -150,6 +154,17 @@ public partial class SettingsPage : UserControl
         }
 
         SettingsManager.SaveTaskBarVisible(TaskBarVisibleCheck.IsChecked == true);
+    }
+
+    private void HomeLabelStyle_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_initializing)
+        {
+            return;
+        }
+
+        SettingsManager.SaveHomeLabelStyle(sender == HomeLabelSystemRadio ? "System" : "Personalized");
+        ThemeManager.Refresh();
     }
 
     private void DeleteTaskBarItem_Click(object sender, RoutedEventArgs e)

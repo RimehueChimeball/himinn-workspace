@@ -19,6 +19,7 @@ public static class AppDefaults
     public const double TitleBarOverlayOpacity = 100;
     public const string TitleBarFontFamily = "";
     public const double PanelOpacity = 50;
+    public const string HomeLabelStyle = "System";
 
     /// <summary>默认任务栏按钮：主页、设置。</summary>
     public static List<TaskBarItem> CreateDefaultTaskBarItems() => new()
@@ -51,6 +52,9 @@ public sealed class UserSettings
 
     /// <summary>卡片/任务栏统一半透明模板的透明度（0-100）。</summary>
     public double PanelOpacity { get; set; } = AppDefaults.PanelOpacity;
+
+    /// <summary>主页实例显示名称样式：System（白色字体+黑色描边）/ Personalized（跟随个性化）。</summary>
+    public string HomeLabelStyle { get; set; } = AppDefaults.HomeLabelStyle;
 }
 
 /// <summary>任务栏按钮条目。</summary>
@@ -120,6 +124,7 @@ public static class SettingsManager
     public static void SaveTaskBarVisible(bool visible) => Save(s => s.TaskBarVisible = visible);
     public static void SaveTaskBarItems(List<TaskBarItem> items) => Save(s => s.TaskBarItems = items);
     public static void SavePanelOpacity(double opacity) => Save(s => s.PanelOpacity = opacity);
+    public static void SaveHomeLabelStyle(string style) => Save(s => s.HomeLabelStyle = style);
 
     /// <summary>自定义模式方案目录（%LOCALAPPDATA%\HiminnWorkspace\schemes）。</summary>
     public static string GetSchemesDirectory()
