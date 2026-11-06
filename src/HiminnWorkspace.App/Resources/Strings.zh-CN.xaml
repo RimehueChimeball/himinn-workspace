@@ -39,12 +39,12 @@
     <sys:String x:Key="Settings_Scheme_Custom">自定义颜色</sys:String>
 
     <sys:String x:Key="Settings_ControlBg">控件背景色</sys:String>
-    <sys:String x:Key="Settings_PageFont">页面字体</sys:String>
+    <sys:String x:Key="Settings_Font">字体</sys:String>
+    <sys:String x:Key="Settings_FontColor">字体颜色</sys:String>
 
     <sys:String x:Key="Settings_TitleBar">标题栏</sys:String>
     <sys:String x:Key="Settings_TitleBarOverlay">纯色覆盖</sys:String>
     <sys:String x:Key="Settings_TitleBarOpacity">覆盖透明度</sys:String>
-    <sys:String x:Key="Settings_TitleBarFont">标题栏字体</sys:String>
 
     <sys:String x:Key="Settings_Background">背景板</sys:String>
     <sys:String x:Key="Settings_BackgroundColor">背景颜色</sys:String>

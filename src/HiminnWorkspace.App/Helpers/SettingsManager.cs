@@ -13,6 +13,7 @@ public static class AppDefaults
     public const string WallpaperPath = "";
     public const string CustomScheme = "Light";
     public const string CustomControlColor = "#FFFFFF";
+    public const string FontColor = "#1B1B1B";
     public const string PageFontFamily = "";
     public const bool TitleBarOverlay = true;
     public const double TitleBarOverlayOpacity = 100;
@@ -30,6 +31,7 @@ public sealed class UserSettings
     // 自定义背景模式
     public string CustomScheme { get; set; } = AppDefaults.CustomScheme;
     public string CustomControlColor { get; set; } = AppDefaults.CustomControlColor;
+    public string FontColor { get; set; } = AppDefaults.FontColor;
     public string PageFontFamily { get; set; } = AppDefaults.PageFontFamily;
     public bool TitleBarOverlay { get; set; } = AppDefaults.TitleBarOverlay;
     public double TitleBarOverlayOpacity { get; set; } = AppDefaults.TitleBarOverlayOpacity;
@@ -74,6 +76,7 @@ public static class SettingsManager
     public static void SaveWallpaperPath(string path) => Save(s => s.WallpaperPath = path);
     public static void SaveCustomScheme(string scheme) => Save(s => s.CustomScheme = scheme);
     public static void SaveCustomControlColor(string color) => Save(s => s.CustomControlColor = color);
+    public static void SaveFontColor(string color) => Save(s => s.FontColor = color);
     public static void SavePageFontFamily(string font) => Save(s => s.PageFontFamily = font);
     public static void SaveTitleBarOverlay(bool overlay) => Save(s => s.TitleBarOverlay = overlay);
     public static void SaveTitleBarOverlayOpacity(double opacity) => Save(s => s.TitleBarOverlayOpacity = opacity);

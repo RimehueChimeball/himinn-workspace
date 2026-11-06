@@ -130,6 +130,13 @@ public sealed class ThemeManager
         SetBrush("TitleBarForeground", Colors.White);
         SetBrush("TitleBarButtonHover", Color.FromArgb(0x20, 0xFF, 0xFF, 0xFF));
         SetBrush("TitleBarButtonPressed", Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF));
+
+        // 自定义颜色方案：文字颜色由用户指定（自定义控件背景与字体颜色）
+        if (string.Equals(scheme, "Custom", StringComparison.OrdinalIgnoreCase) &&
+            !string.IsNullOrWhiteSpace(settings.FontColor))
+        {
+            SetBrush("TextPrimary", ParseColor(settings.FontColor, Colors.White));
+        }
     }
 
     /// <summary>

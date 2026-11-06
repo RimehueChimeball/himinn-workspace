@@ -6,10 +6,10 @@ using Microsoft.Win32;
 
 namespace HiminnWorkspace.App.Views;
 
-/// <summary>预设选中色。</summary>
+/// <summary>预设主题色。</summary>
 public sealed record AccentOption(string Name, string Hex);
 
-/// <summary>设置页：四档主题、选中色、自定义背景（单区域）、背景板。</summary>
+/// <summary>设置页：主题模式、主题色、自定义模式（控件配色/字体/标题栏/背景板）。</summary>
 public partial class SettingsPage : UserControl
 {
     private static readonly List<AccentOption> Accents = new()
@@ -40,8 +40,7 @@ public partial class SettingsPage : UserControl
         var defaultLabel = Application.Current?.TryFindResource("Settings_FontDefault") as string ?? "（默认）";
         var fonts = new List<object> { defaultLabel };
         fonts.AddRange(Fonts.SystemFontFamilies.OrderBy(f => f.Source, StringComparer.CurrentCulture));
-        PageFontBox.ItemsSource = fonts;
-        TitleBarFontBox.ItemsSource = fonts;
+        FontBox.ItemsSource = fonts;
     }
 
     private void LoadSettings()
@@ -61,15 +60,18 @@ public partial class SettingsPage : UserControl
         SchemeLightRadio.IsChecked = s.CustomScheme == "Light";
         SchemeDarkRadio.IsChecked = s.CustomScheme == "Dark";
         SchemeCustomRadio.IsChecked = s.CustomScheme == "Custom";
+        UpdateFontColorRow(s.CustomScheme);
 
         ControlColorBox.Text = NormalizeHex6(s.CustomControlColor);
         UpdatePreview(ControlColorPreview, ControlColorBox.Text);
 
+        FontColorBox.Text = NormalizeHex6(s.FontColor);
+        UpdatePreview(FontColorPreview, FontColorBox.Text);
+
         BackgroundColorBox.Text = NormalizeHex6(s.BackgroundColor);
         UpdatePreview(BackgroundColorPreview, BackgroundColorBox.Text);
 
-        SelectFont(PageFontBox, s.PageFontFamily);
-        SelectFont(TitleBarFontBox, s.TitleBarFontFamily);
+        SelectFont(FontBox, s.PageFontFamily);
 
         TitleBarOverlayCheck.IsChecked = s.TitleBarOverlay;
         TitleBarOpacitySlider.Value = Math.Clamp(s.TitleBarOverlayOpacity, 0, 100);
@@ -84,6 +86,13 @@ public partial class SettingsPage : UserControl
     private void UpdateCustomPanelVisibility(string? mode)
     {
         CustomPanel.Visibility = mode == "Custom" ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void UpdateFontColorRow(string? scheme)
+    {
+        FontColorRow.Visibility = string.Equals(scheme, "Custom", StringComparison.OrdinalIgnoreCase)
+            ? Visibility.Visible
+            : Visibility.Collapsed;
     }
 
     // ---------- 主题模式 ----------
@@ -105,7 +114,7 @@ public partial class SettingsPage : UserControl
         UpdateCustomPanelVisibility(mode);
     }
 
-    // ---------- 选中色 ----------
+    // ---------- 主题色 ----------
 
     private void AccentColorBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -118,7 +127,7 @@ public partial class SettingsPage : UserControl
         ThemeManager.Refresh();
     }
 
-    // ---------- 自定义背景 ----------
+    // ---------- 自定义模式 ----------
 
     private void CustomScheme_Checked(object sender, RoutedEventArgs e)
     {
@@ -132,6 +141,7 @@ public partial class SettingsPage : UserControl
             : "Custom";
 
         SettingsManager.SaveCustomScheme(scheme);
+        UpdateFontColorRow(scheme);
         ThemeManager.Refresh();
     }
 
@@ -151,26 +161,43 @@ public partial class SettingsPage : UserControl
         }
     }
 
-    private void PageFontBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void ResetControlColor_Click(object sender, RoutedEventArgs e)
     {
-        if (_initializing)
-        {
-            return;
-        }
-
-        var name = PageFontBox.SelectedItem is FontFamily font ? font.Source : string.Empty;
-        SettingsManager.SavePageFontFamily(name);
+        SettingsManager.SaveCustomControlColor(AppDefaults.CustomControlColor);
+        ControlColorBox.Text = NormalizeHex6(AppDefaults.CustomControlColor);
     }
 
-    private void TitleBarFontBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void FontColorBox_TextChanged(object sender, TextChangedEventArgs e)
     {
         if (_initializing)
         {
             return;
         }
 
-        var name = TitleBarFontBox.SelectedItem is FontFamily font ? font.Source : string.Empty;
-        SettingsManager.SaveTitleBarFontFamily(name);
+        var hex = ParseHex6(FontColorBox.Text);
+        UpdatePreview(FontColorPreview, hex ?? FontColorBox.Text);
+        if (hex is not null)
+        {
+            SettingsManager.SaveFontColor(hex);
+            ThemeManager.Refresh();
+        }
+    }
+
+    private void ResetFontColor_Click(object sender, RoutedEventArgs e)
+    {
+        SettingsManager.SaveFontColor(AppDefaults.FontColor);
+        FontColorBox.Text = NormalizeHex6(AppDefaults.FontColor);
+    }
+
+    private void FontBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_initializing)
+        {
+            return;
+        }
+
+        var name = FontBox.SelectedItem is FontFamily font ? font.Source : string.Empty;
+        SettingsManager.SavePageFontFamily(name);
     }
 
     private void TitleBarOverlayCheck_Changed(object sender, RoutedEventArgs e)
@@ -195,8 +222,6 @@ public partial class SettingsPage : UserControl
         TitleBarOpacityText.Text = $"{Math.Round(e.NewValue)}%";
         SettingsManager.SaveTitleBarOverlayOpacity(e.NewValue);
     }
-
-    // ---------- 背景板 ----------
 
     private void BackgroundMode_Checked(object sender, RoutedEventArgs e)
     {

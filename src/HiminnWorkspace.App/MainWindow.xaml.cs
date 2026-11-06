@@ -157,7 +157,7 @@ public partial class MainWindow : Window
             TitleBarBorder.ClearValue(BackgroundProperty);
         }
 
-        // 字体：页面字体全局；标题栏字体单独
+        // 字体：一处总控（页面与标题栏共用）
         var pageFont = string.IsNullOrWhiteSpace(settings.PageFontFamily)
             ? new FontFamily("Segoe UI, Microsoft YaHei")
             : new FontFamily(settings.PageFontFamily);
@@ -168,9 +168,7 @@ public partial class MainWindow : Window
         }
 
         FontFamily = pageFont;
-        TitleLabel.FontFamily = string.IsNullOrWhiteSpace(settings.TitleBarFontFamily)
-            ? pageFont
-            : new FontFamily(settings.TitleBarFontFamily);
+        TitleLabel.FontFamily = pageFont;
     }
 
     private static Brush GetWindowBg()
