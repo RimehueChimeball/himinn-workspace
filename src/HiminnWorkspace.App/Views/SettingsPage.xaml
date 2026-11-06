@@ -8,7 +8,7 @@
             <TextBlock Text="{DynamicResource Settings_Title}" FontSize="20" FontWeight="Bold"
                        Margin="0,0,0,16" />
 
-            <!-- 主题 -->
+            <!-- 主题模式（自定义模式选项紧跟其后，分割线隔开） -->
             <Border Style="{StaticResource SectionCard}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_Theme}" />
@@ -23,153 +23,150 @@
                                      GroupName="ThemeMode" Checked="ThemeMode_Checked" Margin="0,0,20,8" />
                     </WrapPanel>
 
-                    <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,6,0,12" />
+                    <!-- 自定义模式选项（仅自定义模式显示） -->
+                    <StackPanel x:Name="CustomPanel" Visibility="Collapsed">
+                        <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,4,0,12" />
 
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="110" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_AccentColor}" />
-                        <ComboBox x:Name="AccentColorBox" Grid.Column="1" Width="180" Height="34"
-                                  HorizontalAlignment="Left" SelectionChanged="AccentColorBox_SelectionChanged" />
-                    </Grid>
+                        <!-- 控件配色 -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_CustomScheme}" />
+                            <WrapPanel Grid.Column="1">
+                                <RadioButton x:Name="SchemeLightRadio" Content="{DynamicResource Settings_Scheme_Light}"
+                                             GroupName="CustomScheme" Checked="CustomScheme_Checked" Margin="0,0,20,8" />
+                                <RadioButton x:Name="SchemeDarkRadio" Content="{DynamicResource Settings_Scheme_Dark}"
+                                             GroupName="CustomScheme" Checked="CustomScheme_Checked" Margin="0,0,20,8" />
+                                <RadioButton x:Name="SchemeCustomRadio" Content="{DynamicResource Settings_Scheme_Custom}"
+                                             GroupName="CustomScheme" Checked="CustomScheme_Checked" Margin="0,0,20,8" />
+                            </WrapPanel>
+                        </Grid>
+
+                        <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,0,0,12" />
+
+                        <!-- 控件背景色 -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_ControlBg}" />
+                            <ui:TextBox x:Name="ControlColorBox" Grid.Column="1" Width="120" MaxLength="7"
+                                        TextChanged="ControlColorBox_TextChanged" />
+                            <Border x:Name="ControlColorPreview" Grid.Column="2" Width="32" Height="24"
+                                    CornerRadius="4" Margin="8,0,0,0"
+                                    BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" />
+                        </Grid>
+
+                        <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,0,0,12" />
+
+                        <!-- 页面字体 -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_PageFont}" />
+                            <ComboBox x:Name="PageFontBox" Grid.Column="1" Width="240" Height="34"
+                                      HorizontalAlignment="Left" SelectionChanged="PageFontBox_SelectionChanged" />
+                        </Grid>
+
+                        <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,0,0,12" />
+
+                        <!-- 标题栏覆盖与透明度 -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_TitleBar}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <CheckBox x:Name="TitleBarOverlayCheck"
+                                          Content="{DynamicResource Settings_TitleBarOverlay}"
+                                          Checked="TitleBarOverlayCheck_Changed"
+                                          Unchecked="TitleBarOverlayCheck_Changed" />
+                                <Slider x:Name="TitleBarOpacitySlider" Width="180" Margin="16,0,0,0"
+                                        Minimum="0" Maximum="100"
+                                        ValueChanged="TitleBarOpacitySlider_ValueChanged" />
+                                <TextBlock x:Name="TitleBarOpacityText" Width="42" TextAlignment="Right"
+                                           VerticalAlignment="Center" Margin="10,0,0,0"
+                                           Foreground="{DynamicResource TextSecondary}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,0,0,12" />
+
+                        <!-- 标题栏字体 -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_TitleBarFont}" />
+                            <ComboBox x:Name="TitleBarFontBox" Grid.Column="1" Width="240" Height="34"
+                                      HorizontalAlignment="Left" SelectionChanged="TitleBarFontBox_SelectionChanged" />
+                        </Grid>
+
+                        <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,0,0,12" />
+
+                        <!-- 背景板 -->
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Background}" />
+                            <WrapPanel Grid.Column="1">
+                                <RadioButton x:Name="SolidRadio" Content="{DynamicResource Settings_Background_Solid}"
+                                             GroupName="BackgroundMode" Checked="BackgroundMode_Checked" Margin="0,0,20,8" />
+                                <RadioButton x:Name="ImageRadio" Content="{DynamicResource Settings_Background_Image}"
+                                             GroupName="BackgroundMode" Checked="BackgroundMode_Checked" Margin="0,0,20,8" />
+                            </WrapPanel>
+                        </Grid>
+
+                        <!-- 背景颜色 -->
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_BackgroundColor}" />
+                            <ui:TextBox x:Name="BackgroundColorBox" Grid.Column="1" Width="120" MaxLength="7"
+                                        TextChanged="BackgroundColorBox_TextChanged" />
+                            <Border x:Name="BackgroundColorPreview" Grid.Column="2" Width="32" Height="24"
+                                    CornerRadius="4" Margin="8,0,0,0"
+                                    BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" />
+                            <ui:Button Grid.Column="3" Margin="8,0,0,0" Content="{DynamicResource Settings_Reset}"
+                                       Click="ResetBackgroundColor_Click" />
+                        </Grid>
+
+                        <!-- 背景图片 -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Background_Image}" />
+                            <ui:Button Grid.Column="1" Content="{DynamicResource Settings_Background_Browse}"
+                                       Click="BrowseWallpaper_Click" />
+                            <ui:TextBox x:Name="WallpaperPathBox" Grid.Column="2" Margin="8,0,0,0" IsReadOnly="True" />
+                        </Grid>
+                    </StackPanel>
                 </StackPanel>
             </Border>
 
-            <!-- 自定义背景：全部选项在同一区域，用分割线分区 -->
-            <Border x:Name="CustomPanel" Style="{StaticResource SectionCard}" Visibility="Collapsed">
+            <!-- 主题色 -->
+            <Border Style="{StaticResource SectionCard}">
                 <StackPanel>
-                    <!-- 控件配色 -->
-                    <Grid Margin="0,0,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="110" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_CustomScheme}" />
-                        <WrapPanel Grid.Column="1">
-                            <RadioButton x:Name="SchemeLightRadio" Content="{DynamicResource Settings_Scheme_Light}"
-                                         GroupName="CustomScheme" Checked="CustomScheme_Checked" Margin="0,0,20,8" />
-                            <RadioButton x:Name="SchemeDarkRadio" Content="{DynamicResource Settings_Scheme_Dark}"
-                                         GroupName="CustomScheme" Checked="CustomScheme_Checked" Margin="0,0,20,8" />
-                            <RadioButton x:Name="SchemeCustomRadio" Content="{DynamicResource Settings_Scheme_Custom}"
-                                         GroupName="CustomScheme" Checked="CustomScheme_Checked" Margin="0,0,20,8" />
-                        </WrapPanel>
-                    </Grid>
-
-                    <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,0,0,12" />
-
-                    <!-- 控件背景色 -->
-                    <Grid Margin="0,0,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="110" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_ControlBg}" />
-                        <ui:TextBox x:Name="ControlColorBox" Grid.Column="1" Width="120" MaxLength="7"
-                                    TextChanged="ControlColorBox_TextChanged" />
-                        <Border x:Name="ControlColorPreview" Grid.Column="2" Width="32" Height="24"
-                                CornerRadius="4" Margin="8,0,0,0"
-                                BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" />
-                    </Grid>
-
-                    <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,0,0,12" />
-
-                    <!-- 页面字体 -->
-                    <Grid Margin="0,0,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="110" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_PageFont}" />
-                        <ComboBox x:Name="PageFontBox" Grid.Column="1" Width="240" Height="34"
-                                  HorizontalAlignment="Left" SelectionChanged="PageFontBox_SelectionChanged" />
-                    </Grid>
-
-                    <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,0,0,12" />
-
-                    <!-- 标题栏覆盖与透明度 -->
-                    <Grid Margin="0,0,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="110" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_TitleBar}" />
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <CheckBox x:Name="TitleBarOverlayCheck"
-                                      Content="{DynamicResource Settings_TitleBarOverlay}"
-                                      Checked="TitleBarOverlayCheck_Changed"
-                                      Unchecked="TitleBarOverlayCheck_Changed" />
-                            <Slider x:Name="TitleBarOpacitySlider" Width="180" Margin="16,0,0,0"
-                                    Minimum="0" Maximum="100"
-                                    ValueChanged="TitleBarOpacitySlider_ValueChanged" />
-                            <TextBlock x:Name="TitleBarOpacityText" Width="42" TextAlignment="Right"
-                                       VerticalAlignment="Center" Margin="10,0,0,0"
-                                       Foreground="{DynamicResource TextSecondary}" />
-                        </StackPanel>
-                    </Grid>
-
-                    <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,0,0,12" />
-
-                    <!-- 标题栏字体 -->
-                    <Grid Margin="0,0,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="110" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_TitleBarFont}" />
-                        <ComboBox x:Name="TitleBarFontBox" Grid.Column="1" Width="240" Height="34"
-                                  HorizontalAlignment="Left" SelectionChanged="TitleBarFontBox_SelectionChanged" />
-                    </Grid>
-
-                    <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,0,0,12" />
-
-                    <!-- 背景板 -->
-                    <Grid Margin="0,0,0,10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="110" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Background}" />
-                        <WrapPanel Grid.Column="1">
-                            <RadioButton x:Name="SolidRadio" Content="{DynamicResource Settings_Background_Solid}"
-                                         GroupName="BackgroundMode" Checked="BackgroundMode_Checked" Margin="0,0,20,8" />
-                            <RadioButton x:Name="ImageRadio" Content="{DynamicResource Settings_Background_Image}"
-                                         GroupName="BackgroundMode" Checked="BackgroundMode_Checked" Margin="0,0,20,8" />
-                        </WrapPanel>
-                    </Grid>
-
-                    <!-- 背景颜色 -->
-                    <Grid Margin="0,0,0,10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="110" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_BackgroundColor}" />
-                        <ui:TextBox x:Name="BackgroundColorBox" Grid.Column="1" Width="120" MaxLength="7"
-                                    TextChanged="BackgroundColorBox_TextChanged" />
-                        <Border x:Name="BackgroundColorPreview" Grid.Column="2" Width="32" Height="24"
-                                CornerRadius="4" Margin="8,0,0,0"
-                                BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" />
-                        <ui:Button Grid.Column="3" Margin="8,0,0,0" Content="{DynamicResource Settings_Reset}"
-                                   Click="ResetBackgroundColor_Click" />
-                    </Grid>
-
-                    <!-- 背景图片 -->
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="110" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Background_Image}" />
-                        <ui:Button Grid.Column="1" Content="{DynamicResource Settings_Background_Browse}"
-                                   Click="BrowseWallpaper_Click" />
-                        <ui:TextBox x:Name="WallpaperPathBox" Grid.Column="2" Margin="8,0,0,0" IsReadOnly="True" />
-                    </Grid>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_AccentColor}" />
+                    <ComboBox x:Name="AccentColorBox" Width="180" Height="34" HorizontalAlignment="Left"
+                              SelectionChanged="AccentColorBox_SelectionChanged" />
                 </StackPanel>
             </Border>
         </StackPanel>

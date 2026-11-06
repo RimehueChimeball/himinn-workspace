@@ -22,13 +22,13 @@
 
     <sys:String x:Key="Settings_Title">设置</sys:String>
 
-    <sys:String x:Key="Settings_Theme">主题</sys:String>
+    <sys:String x:Key="Settings_Theme">主题模式</sys:String>
     <sys:String x:Key="Settings_Theme_Light">浅色模式</sys:String>
     <sys:String x:Key="Settings_Theme_Dark">深色模式</sys:String>
     <sys:String x:Key="Settings_Theme_System">跟随系统</sys:String>
-    <sys:String x:Key="Settings_Theme_Custom">自定义背景</sys:String>
+    <sys:String x:Key="Settings_Theme_Custom">自定义模式</sys:String>
 
-    <sys:String x:Key="Settings_AccentColor">选中色</sys:String>
+    <sys:String x:Key="Settings_AccentColor">主题色</sys:String>
 
     <sys:String x:Key="Settings_ThemeColor">主题色</sys:String>
     <sys:String x:Key="Settings_Reset">恢复默认</sys:String>
