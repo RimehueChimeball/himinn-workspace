@@ -17,6 +17,9 @@ public class AppItem : INotifyPropertyChanged
     /// <summary>分类标签，可自定义。</summary>
     public ObservableCollection<string> Tags { get; } = new();
 
+    /// <summary>主标签（集合路径，如 "游戏/FPS"），留空表示在顶层主页。</summary>
+    public string? PrimaryTag { get; set; }
+
     public string Name
     {
         get => _name;

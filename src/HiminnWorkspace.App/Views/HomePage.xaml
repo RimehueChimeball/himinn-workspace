@@ -3,91 +3,137 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              AllowDrop="True" Drop="Root_Drop">
-    <DockPanel Margin="16,14,16,16">
+    <Grid x:Name="Root" Background="Transparent"
+          PreviewMouseLeftButtonDown="Root_MouseLeftButtonDown"
+          PreviewMouseMove="Root_MouseMove"
+          PreviewMouseLeftButtonUp="Root_MouseLeftButtonUp">
 
-        <!-- 搜索 + 添加 -->
-        <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <ui:TextBox x:Name="SearchBox" PlaceholderText="{DynamicResource Home_SearchPlaceholder}"
-                        TextChanged="SearchBox_TextChanged" />
-            <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="{DynamicResource Home_AddApp}"
-                    Click="AddButton_Click" Margin="12,0,0,0" />
-        </Grid>
-
-        <!-- 标签胶囊 -->
-        <ItemsControl x:Name="TagList" DockPanel.Dock="Top" Margin="0,0,0,6">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <WrapPanel />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Button Content="{Binding Name}" Click="TagChip_Click" IsTabStop="False" Margin="0,0,8,8">
-                        <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource TagChipButton}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                        <Setter Property="Background" Value="{DynamicResource ThemeColorSelected}" />
-                                        <Setter Property="BorderBrush" Value="{DynamicResource ThemeColor}" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
+        <!-- 内容层：集合视图 -->
+        <DockPanel x:Name="ContentLayer">
+            <!-- 集合顶部栏：返回按钮 + 集合名（整体置左） -->
+            <Grid x:Name="CollectionHeader" DockPanel.Dock="Top" Visibility="Collapsed"
+                  Margin="16,10,16,2">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <Button x:Name="BackButton" Style="{StaticResource SettingsTab}" Width="34" Height="34"
+                            Padding="0" Click="BackButton_Click" ToolTip="{DynamicResource Tip_Back}">
+                        <TextBlock x:Name="BackGlyph" FontFamily="Segoe MDL2 Assets" Text="&#xE80F;" FontSize="16"
+                                   Foreground="{DynamicResource TextPrimary}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Button>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+                    <TextBlock x:Name="CollectionTitle" FontSize="20" FontWeight="Bold"
+                               VerticalAlignment="Center" Margin="10,0,0,0" />
+                </StackPanel>
+            </Grid>
 
-        <TextBlock DockPanel.Dock="Bottom" x:Name="StatusText" FontSize="12"
-                   Foreground="{DynamicResource TextSecondary}" Margin="0,10,0,0" />
-
-        <!-- 应用网格 -->
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl x:Name="AppGrid">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <WrapPanel />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Border Width="140" Height="150" Margin="6" CornerRadius="10" BorderThickness="1"
-                                Cursor="Hand" MouseLeftButtonUp="Card_MouseLeftButtonUp">
-                            <Border.Style>
-                                <Style TargetType="Border">
-                                    <Setter Property="Background" Value="{DynamicResource CardBg}" />
-                                    <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
-                                    <Style.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Background" Value="{DynamicResource HoverBg}" />
-                                            <Setter Property="BorderBrush" Value="{DynamicResource ThemeColor}" />
-                                        </Trigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
-                            <Border.ContextMenu>
-                                <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
-                                    <MenuItem Header="{DynamicResource Ctx_EditTags}" Click="EditTags_Click" />
-                                    <MenuItem Header="{DynamicResource Ctx_Remove}" Click="RemoveItem_Click" />
-                                </ContextMenu>
-                            </Border.ContextMenu>
-                            <StackPanel VerticalAlignment="Center" Margin="10">
-                                <Image Source="{Binding Icon}" Width="56" Height="56"
-                                       RenderOptions.BitmapScalingMode="HighQuality" />
-                                <TextBlock Text="{Binding Name}" FontSize="13" TextAlignment="Center"
-                                           TextWrapping="Wrap" Margin="0,10,0,0" MaxHeight="42"
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl x:Name="TileGrid" Margin="10,4,10,10">
+                    <ItemsControl.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="{DynamicResource Ctx_AddApp}" Click="AddApp_Click" />
+                        </ContextMenu>
+                    </ItemsControl.ContextMenu>
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Width="96" Margin="6">
+                                <!-- 图标（唯一可点击区域） -->
+                                <Border Width="64" Height="64" CornerRadius="14" HorizontalAlignment="Center"
+                                        Background="{DynamicResource CardBg}" Cursor="Hand"
+                                        Tag="{Binding}" MouseLeftButtonUp="Tile_MouseLeftButtonUp">
+                                    <Border.ContextMenu>
+                                        <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                            <MenuItem Header="{DynamicResource Ctx_EditTags}" Click="EditTags_Click" />
+                                            <MenuItem Header="{DynamicResource Ctx_SetPrimary}" Click="SetPrimary_Click" />
+                                            <MenuItem Header="{DynamicResource Ctx_Remove}" Click="RemoveItem_Click" />
+                                        </ContextMenu>
+                                    </Border.ContextMenu>
+                                    <Grid>
+                                        <TextBlock x:Name="FolderGlyph" FontFamily="Segoe MDL2 Assets"
+                                                   Text="&#xE8B7;" FontSize="30"
+                                                   Foreground="{DynamicResource TextPrimary}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsCollection}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <Image x:Name="AppIcon" Source="{Binding Icon}" Width="40" Height="40"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               RenderOptions.BitmapScalingMode="HighQuality">
+                                            <Image.Style>
+                                                <Style TargetType="Image">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsCollection}" Value="False">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Image.Style>
+                                        </Image>
+                                    </Grid>
+                                </Border>
+                                <TextBlock Text="{Binding Name}" FontSize="12" TextAlignment="Center"
+                                           TextWrapping="Wrap" Margin="0,6,0,0" MaxHeight="32"
                                            TextTrimming="CharacterEllipsis"
                                            Foreground="{DynamicResource HomeLabelForeground}"
                                            Effect="{DynamicResource HomeLabelEffect}" />
                             </StackPanel>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
-    </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
+
+        <!-- 搜索层：空白处下滑呼出 -->
+        <Grid x:Name="SearchLayer" Visibility="Collapsed">
+            <Border x:Name="SearchOverlay" Background="#66000000"
+                    MouseLeftButtonDown="SearchOverlay_MouseLeftButtonDown" />
+            <Border x:Name="SearchPanel" VerticalAlignment="Top" HorizontalAlignment="Stretch"
+                    Background="{DynamicResource SettingsCardBg}" BorderThickness="0,0,0,1"
+                    BorderBrush="{DynamicResource CardBorder}" Padding="16,12,16,16">
+                <StackPanel>
+                    <ui:TextBox x:Name="SearchBox" PlaceholderText="{DynamicResource Home_SearchPlaceholder}"
+                                TextChanged="SearchBox_TextChanged" />
+                    <ScrollViewer MaxHeight="420" VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
+                        <ItemsControl x:Name="SearchGrid">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Width="96" Margin="6">
+                                        <Border Width="64" Height="64" CornerRadius="14" HorizontalAlignment="Center"
+                                                Background="{DynamicResource CardBg}" Cursor="Hand"
+                                                Tag="{Binding}" MouseLeftButtonUp="Tile_MouseLeftButtonUp">
+                                            <Image Source="{Binding Icon}" Width="40" Height="40"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                                        </Border>
+                                        <TextBlock Text="{Binding Name}" FontSize="12" TextAlignment="Center"
+                                                   TextWrapping="Wrap" Margin="0,6,0,0" MaxHeight="32"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Foreground="{DynamicResource HomeLabelForeground}"
+                                                   Effect="{DynamicResource HomeLabelEffect}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
 </UserControl>

@@ -1,10 +1,10 @@
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using HiminnWorkspace.App.Dialogs;
 using HiminnWorkspace.App.Models;
 using HiminnWorkspace.App.Services;
@@ -12,196 +12,236 @@ using Microsoft.Win32;
 
 namespace HiminnWorkspace.App.Views;
 
-/// <summary>标签胶囊的可选状态模型。</summary>
-public sealed class TagChoice : INotifyPropertyChanged
+/// <summary>主页上的一个条目（集合或实例）。</summary>
+public sealed class TileItem
 {
-    private bool _isSelected;
-
+    public bool IsCollection { get; init; }
     public string Name { get; init; } = string.Empty;
-
-    public bool IsSelected
-    {
-        get => _isSelected;
-        set
-        {
-            if (_isSelected == value)
-            {
-                return;
-            }
-
-            _isSelected = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
-        }
-    }
-
-    public event PropertyChangedEventHandler? PropertyChanged;
+    public string FullPath { get; init; } = string.Empty;
+    public AppItem? App { get; init; }
+    public ImageSource? Icon => App?.Icon;
 }
 
-/// <summary>主页：搜索、标签筛选、应用网格。</summary>
+/// <summary>移动端风格主页：集合（tag 路径）、实例网格、空白处下滑搜索。</summary>
 public partial class HomePage : UserControl
 {
     private readonly ObservableCollection<AppItem> _items = new();
-    private readonly ObservableCollection<TagChoice> _tags = new();
-    private readonly ICollectionView _view;
-    private string _selectedTag = "全部";
-    private string _searchText = string.Empty;
+    private readonly List<string> _path = new();
+    private Point? _dragStart;
 
     public HomePage()
     {
         InitializeComponent();
 
-        _view = CollectionViewSource.GetDefaultView(_items);
-        _view.Filter = FilterItem;
-        AppGrid.ItemsSource = _view;
-        TagList.ItemsSource = _tags;
-
         foreach (var saved in Storage.Load())
         {
-            _items.Add(CreateItem(saved.ExecutablePath, saved.Name, saved.Tags));
+            var item = new AppItem
+            {
+                Name = saved.Name,
+                ExecutablePath = saved.ExecutablePath,
+                PrimaryTag = saved.PrimaryTag,
+                Icon = IconExtractor.GetIcon(saved.ExecutablePath),
+            };
+            foreach (var tag in saved.Tags)
+            {
+                item.Tags.Add(tag);
+            }
+
+            _items.Add(item);
         }
 
-        RefreshTags();
+        Refresh();
     }
 
-    private static AppItem CreateItem(string path, string name, IEnumerable<string> tags)
+    private static List<string> SplitPath(string? primaryTag)
     {
-        var item = new AppItem
-        {
-            Name = name,
-            ExecutablePath = path,
-            Icon = IconExtractor.GetIcon(path),
-        };
-
-        foreach (var tag in tags)
-        {
-            item.Tags.Add(tag);
-        }
-
-        return item;
+        return string.IsNullOrWhiteSpace(primaryTag)
+            ? new List<string>()
+            : primaryTag.Split('/', StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).ToList();
     }
 
-    private bool FilterItem(object obj)
+    private static bool StartsWithPath(List<string> segments, List<string> path)
     {
-        if (obj is not AppItem item)
+        if (segments.Count < path.Count)
         {
             return false;
         }
 
-        if (_selectedTag == "未分类")
+        for (var i = 0; i < path.Count; i++)
         {
-            if (item.Tags.Count > 0)
+            if (!string.Equals(segments[i], path[i], StringComparison.OrdinalIgnoreCase))
             {
                 return false;
             }
-        }
-        else if (_selectedTag != "全部" && !item.Tags.Contains(_selectedTag))
-        {
-            return false;
-        }
-
-        if (_searchText.Length > 0 &&
-            !item.Name.Contains(_searchText, StringComparison.OrdinalIgnoreCase) &&
-            !item.ExecutablePath.Contains(_searchText, StringComparison.OrdinalIgnoreCase))
-        {
-            return false;
         }
 
         return true;
     }
 
-    private void RefreshTags()
+    private void Refresh()
     {
-        var names = new List<string> { "全部", "未分类" };
-        names.AddRange(_items
-            .SelectMany(i => i.Tags)
-            .Distinct()
-            .OrderBy(t => t, StringComparer.CurrentCulture));
+        var tiles = new List<TileItem>();
 
-        _tags.Clear();
-        foreach (var name in names)
+        // 集合优先：当前路径下的下一级集合
+        var collections = new SortedSet<string>(StringComparer.CurrentCulture);
+        foreach (var app in _items)
         {
-            _tags.Add(new TagChoice { Name = name, IsSelected = name == _selectedTag });
+            var segments = SplitPath(app.PrimaryTag);
+            if (!StartsWithPath(segments, _path) || segments.Count <= _path.Count)
+            {
+                continue;
+            }
+
+            collections.Add(segments[_path.Count]);
         }
 
-        if (!names.Contains(_selectedTag))
+        foreach (var name in collections)
         {
-            _selectedTag = "全部";
-            _tags[0].IsSelected = true;
+            tiles.Add(new TileItem
+            {
+                IsCollection = true,
+                Name = name,
+                FullPath = string.Join('/', _path.Append(name)),
+            });
         }
 
-        _view.Refresh();
-        UpdateStatus();
+        // 实例：主标签与当前路径完全一致，按名称排序
+        foreach (var app in _items
+                     .Where(a =>
+                     {
+                         var segments = SplitPath(a.PrimaryTag);
+                         return segments.Count == _path.Count && StartsWithPath(segments, _path);
+                     })
+                     .OrderBy(a => a.Name, StringComparer.CurrentCulture))
+        {
+            tiles.Add(new TileItem { IsCollection = false, Name = app.Name, App = app });
+        }
+
+        TileGrid.ItemsSource = tiles;
+
+        if (_path.Count > 0)
+        {
+            CollectionHeader.Visibility = Visibility.Visible;
+            CollectionTitle.Text = _path[^1];
+            // 上级是主页用主页图标；更深的层级用左箭头
+            BackGlyph.Text = _path.Count == 1 ? "\uE80F" : "\uE72B";
+        }
+        else
+        {
+            CollectionHeader.Visibility = Visibility.Collapsed;
+        }
     }
 
-    private void UpdateStatus()
+    private void NavigateTo(List<string> path)
     {
-        if (StatusText is null)
+        _path.Clear();
+        _path.AddRange(path);
+        Refresh();
+
+        ContentLayer.Opacity = 0.2;
+        ContentLayer.BeginAnimation(OpacityProperty, new DoubleAnimation(0.2, 1, TimeSpan.FromMilliseconds(180)));
+    }
+
+    private void Tile_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: TileItem tile })
         {
             return;
         }
 
-        var format = Application.Current?.TryFindResource("Home_StatusFormat") as string ?? "{0} 个应用";
-        StatusText.Text = string.Format(format, _view.Cast<object>().Count());
+        if (tile.IsCollection)
+        {
+            NavigateTo(tile.FullPath.Split('/', StringSplitOptions.RemoveEmptyEntries).ToList());
+            return;
+        }
+
+        if (tile.App is not null)
+        {
+            Launcher.Launch(tile.App.ExecutablePath);
+        }
     }
 
-    private void AddFiles(IEnumerable<string> files)
+    private void BackButton_Click(object sender, RoutedEventArgs e)
     {
-        var changed = false;
-
-        foreach (var file in files)
+        if (_path.Count == 0)
         {
-            var ext = Path.GetExtension(file).ToLowerInvariant();
-            if (ext is not (".exe" or ".lnk" or ".url"))
-            {
-                continue;
-            }
-
-            if (_items.Any(i => string.Equals(i.ExecutablePath, file, StringComparison.OrdinalIgnoreCase)))
-            {
-                continue;
-            }
-
-            var name = Path.GetFileNameWithoutExtension(file);
-            _items.Add(CreateItem(file, name, Array.Empty<string>()));
-            changed = true;
+            return;
         }
 
-        if (changed)
+        NavigateTo(_path.Take(_path.Count - 1).ToList());
+    }
+
+    // ---------- 搜索（空白处下滑） ----------
+
+    private void Root_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) => _dragStart = e.GetPosition(this);
+
+    private void Root_MouseLeftButtonUp(object sender, MouseButtonEventArgs e) => _dragStart = null;
+
+    private void Root_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (_dragStart is null || e.LeftButton != MouseButtonState.Pressed)
         {
-            RefreshTags();
-            Storage.Save(_items);
+            return;
         }
+
+        if (SearchLayer.Visibility == Visibility.Visible)
+        {
+            return;
+        }
+
+        var position = e.GetPosition(this);
+        if (position.Y - _dragStart.Value.Y > 60)
+        {
+            _dragStart = null;
+            OpenSearch();
+        }
+    }
+
+    private void OpenSearch()
+    {
+        SearchLayer.Visibility = Visibility.Visible;
+        var transform = new TranslateTransform(0, -60);
+        SearchPanel.RenderTransform = transform;
+        SearchPanel.Opacity = 0;
+        SearchPanel.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)));
+        transform.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-60, 0, TimeSpan.FromMilliseconds(220)));
+        ContentLayer.BeginAnimation(OpacityProperty, new DoubleAnimation(ContentLayer.Opacity, 0.2, TimeSpan.FromMilliseconds(220)));
+        SearchBox.Focus();
+    }
+
+    private void SearchOverlay_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) => CloseSearch();
+
+    private void CloseSearch()
+    {
+        var transform = SearchPanel.RenderTransform as TranslateTransform ?? new TranslateTransform();
+        SearchPanel.RenderTransform = transform;
+        var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(180));
+        fade.Completed += (_, _) => SearchLayer.Visibility = Visibility.Collapsed;
+        SearchPanel.BeginAnimation(OpacityProperty, fade);
+        transform.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, -60, TimeSpan.FromMilliseconds(180)));
+        ContentLayer.BeginAnimation(OpacityProperty, new DoubleAnimation(0.2, 1, TimeSpan.FromMilliseconds(180)));
+        SearchBox.Text = string.Empty;
     }
 
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
     {
-        _searchText = SearchBox.Text.Trim();
-        _view.Refresh();
-        UpdateStatus();
+        var text = SearchBox.Text.Trim();
+        var results = _items
+            .Where(a => a.Name.Contains(text, StringComparison.OrdinalIgnoreCase) ||
+                        a.ExecutablePath.Contains(text, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(a => a.Name, StringComparer.CurrentCulture)
+            .Select(a => new TileItem { IsCollection = false, Name = a.Name, App = a })
+            .ToList();
+        SearchGrid.ItemsSource = results;
     }
 
-    private void TagChip_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not Button { DataContext: TagChoice choice })
-        {
-            return;
-        }
+    // ---------- 添加 / 拖入 / 右键 ----------
 
-        _selectedTag = choice.Name;
-        foreach (var tag in _tags)
-        {
-            tag.IsSelected = tag.Name == choice.Name;
-        }
-
-        _view.Refresh();
-        UpdateStatus();
-    }
-
-    private void AddButton_Click(object sender, RoutedEventArgs e)
+    private void AddApp_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFileDialog
         {
-            Title = "选择要添加的应用",
+            Title = "Add App",
             Filter = "应用 (*.exe;*.lnk;*.url)|*.exe;*.lnk;*.url",
             Multiselect = true,
         };
@@ -222,11 +262,35 @@ public partial class HomePage : UserControl
         }
     }
 
-    private void Card_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    private void AddFiles(IEnumerable<string> files)
     {
-        if (sender is FrameworkElement { DataContext: AppItem item })
+        var changed = false;
+        foreach (var file in files)
         {
-            Launcher.Launch(item.ExecutablePath);
+            var ext = Path.GetExtension(file).ToLowerInvariant();
+            if (ext is not (".exe" or ".lnk" or ".url"))
+            {
+                continue;
+            }
+
+            if (_items.Any(i => string.Equals(i.ExecutablePath, file, StringComparison.OrdinalIgnoreCase)))
+            {
+                continue;
+            }
+
+            _items.Add(new AppItem
+            {
+                Name = Path.GetFileNameWithoutExtension(file),
+                ExecutablePath = file,
+                Icon = IconExtractor.GetIcon(file),
+            });
+            changed = true;
+        }
+
+        if (changed)
+        {
+            Storage.Save(_items);
+            Refresh();
         }
     }
 
@@ -246,8 +310,25 @@ public partial class HomePage : UserControl
                 item.Tags.Add(tag);
             }
 
-            RefreshTags();
             Storage.Save(_items);
+            Refresh();
+        }
+    }
+
+    private void SetPrimary_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not AppItem item)
+        {
+            return;
+        }
+
+        var dialog = new InputDialog(item.PrimaryTag ?? string.Empty) { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() == true)
+        {
+            var text = dialog.InputText.Trim().Trim('/');
+            item.PrimaryTag = string.IsNullOrWhiteSpace(text) ? null : text;
+            Storage.Save(_items);
+            Refresh();
         }
     }
 
@@ -259,7 +340,7 @@ public partial class HomePage : UserControl
         }
 
         _items.Remove(item);
-        RefreshTags();
         Storage.Save(_items);
+        Refresh();
     }
 }

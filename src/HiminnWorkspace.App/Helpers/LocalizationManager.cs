@@ -80,6 +80,10 @@ public static class LocalizationManager
         ["EditTag_Add"] = "添加",
         ["EditTag_Confirm"] = "确定",
         ["EditTag_Cancel"] = "取消",
+        ["Ctx_SetPrimary"] = "设置主标签…",
+        ["Ctx_AddApp"] = "添加应用…",
+        ["Input_Title"] = "设置主标签",
+        ["Input_Hint"] = "输入集合路径（如：游戏/FPS），留空恢复顶层主页。",
     };
 
     private static readonly Dictionary<string, string> EnUs = new()
@@ -149,6 +153,10 @@ public static class LocalizationManager
         ["EditTag_Add"] = "Add",
         ["EditTag_Confirm"] = "OK",
         ["EditTag_Cancel"] = "Cancel",
+        ["Ctx_SetPrimary"] = "Set Primary Tag…",
+        ["Ctx_AddApp"] = "Add App…",
+        ["Input_Title"] = "Set Primary Tag",
+        ["Input_Hint"] = "Enter the collection path (e.g. Games/FPS), leave empty to return to the top level.",
     };
 
     private static ResourceDictionary? _strings;
