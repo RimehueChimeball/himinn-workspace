@@ -144,15 +144,19 @@ public sealed class ThemeManager
     /// </summary>
     public static void ApplyPalette(bool light, Color? cardOverride = null)
     {
+        // 卡片/任务栏/设置卡片统一半透明模板：同一表面色 + 可调透明度
+        var opacity = Math.Clamp(SettingsManager.LoadSettings().PanelOpacity, 0, 100);
+        var alpha = (byte)Math.Round(opacity / 100.0 * 255);
+        var surface = cardOverride ?? (light ? Colors.White : Color.FromRgb(0x2D, 0x2D, 0x2D));
+        var surfaceBrush = Color.FromArgb(alpha, surface.R, surface.G, surface.B);
+
         if (light)
         {
             SetBrush("WindowBg", Color.FromRgb(0xF3, 0xF3, 0xF3));
-            SetBrush("CardBg", cardOverride ?? Colors.White);
-            SetBrush("SettingsCardBg", cardOverride is { } c1
-                ? Color.FromArgb(0x80, c1.R, c1.G, c1.B)
-                : Color.FromArgb(0x80, 0xFF, 0xFF, 0xFF));
+            SetBrush("CardBg", surfaceBrush);
+            SetBrush("SettingsCardBg", surfaceBrush);
+            SetBrush("SideBarBg", surfaceBrush);
             SetBrush("CardBorder", Color.FromRgb(0xE2, 0xE2, 0xE2));
-            SetBrush("SideBarBg", Color.FromArgb(0x99, 0xFF, 0xFF, 0xFF));
             SetBrush("TextPrimary", Color.FromRgb(0x1B, 0x1B, 0x1B));
             SetBrush("TextSecondary", Color.FromRgb(0x6B, 0x6B, 0x6B));
             SetBrush("HoverBg", Color.FromRgb(0xE8, 0xE8, 0xE8));
@@ -165,12 +169,10 @@ public sealed class ThemeManager
         else
         {
             SetBrush("WindowBg", Color.FromRgb(0x1E, 0x1E, 0x1E));
-            SetBrush("CardBg", cardOverride ?? Color.FromRgb(0x2D, 0x2D, 0x2D));
-            SetBrush("SettingsCardBg", cardOverride is { } c2
-                ? Color.FromArgb(0x80, c2.R, c2.G, c2.B)
-                : Color.FromArgb(0x80, 0x00, 0x00, 0x00));
+            SetBrush("CardBg", surfaceBrush);
+            SetBrush("SettingsCardBg", surfaceBrush);
+            SetBrush("SideBarBg", surfaceBrush);
             SetBrush("CardBorder", Color.FromRgb(0x3C, 0x3C, 0x3C));
-            SetBrush("SideBarBg", Color.FromArgb(0x99, 0x00, 0x00, 0x00));
             SetBrush("TextPrimary", Color.FromRgb(0xFF, 0xFF, 0xFF));
             SetBrush("TextSecondary", Color.FromRgb(0xA3, 0xA3, 0xA3));
             SetBrush("HoverBg", Color.FromRgb(0x38, 0x38, 0x38));

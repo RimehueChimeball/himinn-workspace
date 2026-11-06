@@ -84,6 +84,9 @@ public partial class SettingsPage : UserControl
         TitleBarOpacitySlider.IsEnabled = s.TitleBarOverlay;
         TitleBarOpacityText.Text = $"{Math.Round(TitleBarOpacitySlider.Value)}%";
 
+        PanelOpacitySlider.Value = Math.Clamp(s.PanelOpacity, 0, 100);
+        PanelOpacityText.Text = $"{Math.Round(PanelOpacitySlider.Value)}%";
+
         SolidRadio.IsChecked = s.BackgroundMode == "Solid";
         ImageRadio.IsChecked = s.BackgroundMode == "Image";
         WallpaperPathBox.Text = s.WallpaperPath ?? string.Empty;
@@ -355,6 +358,18 @@ public partial class SettingsPage : UserControl
 
         TitleBarOpacityText.Text = $"{Math.Round(e.NewValue)}%";
         SettingsManager.SaveTitleBarOverlayOpacity(e.NewValue);
+    }
+
+    private void PanelOpacitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_initializing)
+        {
+            return;
+        }
+
+        PanelOpacityText.Text = $"{Math.Round(e.NewValue)}%";
+        SettingsManager.SavePanelOpacity(e.NewValue);
+        ThemeManager.Refresh();
     }
 
     private void BackgroundMode_Checked(object sender, RoutedEventArgs e)

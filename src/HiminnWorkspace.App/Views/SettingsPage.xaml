@@ -89,6 +89,22 @@
                                     </WrapPanel>
                                 </Grid>
 
+                                <!-- 透明度（卡片与任务栏统一半透明模板） -->
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource SettingLabel}" Text="透明度" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Slider x:Name="PanelOpacitySlider" Width="180" Minimum="0" Maximum="100"
+                                                ValueChanged="PanelOpacitySlider_ValueChanged" />
+                                        <TextBlock x:Name="PanelOpacityText" Width="42" TextAlignment="Right"
+                                                   VerticalAlignment="Center" Margin="10,0,0,0"
+                                                   Foreground="{DynamicResource TextSecondary}" />
+                                    </StackPanel>
+                                </Grid>
+
                                 <!-- 字体颜色（自定义颜色时显示） -->
                                 <Grid x:Name="FontColorRow" Margin="0,0,0,12" Visibility="Collapsed">
                                     <Grid.ColumnDefinitions>
