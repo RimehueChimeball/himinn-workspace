@@ -70,6 +70,7 @@ public partial class MainWindow : Window
             UseAeroCaptionButtons = false,
         };
         WindowChrome.SetWindowChrome(this, chrome);
+        WindowChrome.SetIsHitTestVisibleInChrome(HomeButton, true);
         WindowChrome.SetIsHitTestVisibleInChrome(SettingsButton, true);
         WindowChrome.SetIsHitTestVisibleInChrome(MinimizeButton, true);
         WindowChrome.SetIsHitTestVisibleInChrome(MaximizeButton, true);
@@ -286,6 +287,8 @@ public partial class MainWindow : Window
         }
         // 自定义按钮暂不处理（半成品）
     }
+
+    private void Home_Click(object sender, RoutedEventArgs e) => ShowPage(0);
 
     private void Settings_Click(object sender, RoutedEventArgs e) => ShowPage(1);
 

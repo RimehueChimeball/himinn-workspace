@@ -13,22 +13,26 @@
             </Grid.ColumnDefinitions>
 
             <Button x:Name="BackButton" Style="{StaticResource SettingsTab}" Click="BackButton_Click"
-                    ToolTip="返回主页">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE80F;" FontSize="14"
-                           Foreground="{DynamicResource TextPrimary}" />
+                    ToolTip="返回主页" Width="34" Height="34" Padding="0" VerticalAlignment="Center">
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE80F;" FontSize="16"
+                           Foreground="{DynamicResource TextPrimary}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Button>
 
             <TextBlock Grid.Column="1" Text="{DynamicResource Settings_Title}" FontSize="20"
                        FontWeight="Bold" VerticalAlignment="Center" Margin="10,0,0,0" />
 
-            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button x:Name="AboutTab" Style="{StaticResource SettingsTab}" Tag="About"
-                        Click="Tab_Click" Content="关于" />
-                <Button x:Name="SystemTab" Style="{StaticResource SettingsTab}" Tag="System"
-                        Click="Tab_Click" Content="系统" Margin="4,0,0,0" />
-                <Button x:Name="PersonalizationTab" Style="{StaticResource SettingsTab}" Tag="Personalization"
-                        Click="Tab_Click" Content="个性化" Margin="4,0,0,0" />
-            </StackPanel>
+            <Border Grid.Column="2" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
+                    CornerRadius="6" Padding="3" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="AboutTab" Style="{StaticResource SettingsTab}" Tag="About"
+                            Click="Tab_Click" Content="关于" Height="30" />
+                    <Button x:Name="SystemTab" Style="{StaticResource SettingsTab}" Tag="System"
+                            Click="Tab_Click" Content="系统" Height="30" Margin="2,0,0,0" />
+                    <Button x:Name="PersonalizationTab" Style="{StaticResource SettingsTab}" Tag="Personalization"
+                            Click="Tab_Click" Content="个性化" Height="30" Margin="2,0,0,0" />
+                </StackPanel>
+            </Border>
         </Grid>
 
         <ScrollViewer VerticalScrollBarVisibility="Auto">

@@ -41,6 +41,11 @@
                     </StackPanel>
 
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="HomeButton" Style="{StaticResource TitleBarButton}"
+                                Click="Home_Click" ToolTip="主页">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE80F;" FontSize="14"
+                                       Foreground="{DynamicResource TitleBarForeground}" VerticalAlignment="Center" />
+                        </Button>
                         <Button x:Name="SettingsButton" Style="{StaticResource TitleBarButton}"
                                 Click="Settings_Click" ToolTip="{DynamicResource Tip_Settings}">
                             <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE713;" FontSize="14"
