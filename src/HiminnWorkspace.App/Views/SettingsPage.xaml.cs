@@ -1,7 +1,11 @@
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using HiminnWorkspace.App.Dialogs;
 using HiminnWorkspace.App.Helpers;
+using HiminnWorkspace.App.Models;
+using HiminnWorkspace.App.Services;
 using Microsoft.Win32;
 
 namespace HiminnWorkspace.App.Views;
@@ -29,6 +33,7 @@ public partial class SettingsPage : UserControl
     private bool _initializing = true;
     private bool _updatingLanguage;
     private string _currentTab = "About";
+    private readonly ObservableCollection<AppItem> _instanceItems = new();
     private List<TaskBarItem> _taskBarItems = new();
 
     public SettingsPage()
@@ -45,6 +50,7 @@ public partial class SettingsPage : UserControl
         AboutLanguageBox.DisplayMemberPath = nameof(LanguageOption.Name);
 
         LoadSettings();
+        InstanceFilterBox.SelectedItem = InstanceFilterBox.Items[0];
         ShowTab("About");
         _initializing = false;
     }
@@ -145,11 +151,18 @@ public partial class SettingsPage : UserControl
         _currentTab = tab;
         PersonalizationPanel.Visibility = tab == "Personalization" ? Visibility.Visible : Visibility.Collapsed;
         SystemPanel.Visibility = tab == "System" ? Visibility.Visible : Visibility.Collapsed;
+        InstancesPanel.Visibility = tab == "Instances" ? Visibility.Visible : Visibility.Collapsed;
         AboutPanel.Visibility = tab == "About" ? Visibility.Visible : Visibility.Collapsed;
 
         SetTab(AboutTab, tab == "About");
         SetTab(SystemTab, tab == "System");
+        SetTab(InstancesTab, tab == "Instances");
         SetTab(PersonalizationTab, tab == "Personalization");
+
+        if (tab == "Instances")
+        {
+            LoadInstances();
+        }
     }
 
     private static void SetTab(Button button, bool selected)
@@ -214,6 +227,108 @@ public partial class SettingsPage : UserControl
         {
             _updatingLanguage = false;
         }
+    }
+
+    // ---------- 实例管理 ----------
+
+    private void LoadInstances()
+    {
+        _instanceItems.Clear();
+        foreach (var saved in Storage.Load())
+        {
+            var item = new AppItem
+            {
+                Name = saved.Name,
+                ExecutablePath = saved.ExecutablePath,
+                PrimaryTag = saved.PrimaryTag,
+                Icon = IconExtractor.GetIcon(saved.ExecutablePath),
+            };
+            foreach (var tag in saved.Tags)
+            {
+                item.Tags.Add(tag);
+            }
+
+            _instanceItems.Add(item);
+        }
+
+        ApplyInstanceFilter();
+    }
+
+    private void ApplyInstanceFilter()
+    {
+        var tag = (InstanceFilterBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "All";
+
+        IEnumerable<AppItem> items = _instanceItems;
+        if (tag == "Primary")
+        {
+            items = items.Where(i => !string.IsNullOrWhiteSpace(i.PrimaryTag));
+        }
+        else if (tag == "Secondary")
+        {
+            items = items.Where(i => i.Tags.Count > 0);
+        }
+
+        InstanceList.ItemsSource = items.OrderBy(i => i.Name, StringComparer.CurrentCulture).ToList();
+    }
+
+    private void InstanceFilterBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_initializing)
+        {
+            ApplyInstanceFilter();
+        }
+    }
+
+    private void InstanceEditTags_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not AppItem item)
+        {
+            return;
+        }
+
+        var dialog = new TagDialog(item.Tags) { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() == true)
+        {
+            item.Tags.Clear();
+            foreach (var tag in dialog.Tags)
+            {
+                item.Tags.Add(tag);
+            }
+
+            Storage.Save(_instanceItems);
+            LoadInstances();
+        }
+    }
+
+    private void InstanceSetPrimary_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not AppItem item)
+        {
+            return;
+        }
+
+        var dialog = new InputDialog(item.PrimaryTag ?? string.Empty) { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() == true)
+        {
+            var text = dialog.InputText.Trim();
+            item.PrimaryTag = string.IsNullOrWhiteSpace(text) || text is "/" or "\\"
+                ? null
+                : "/" + text.Trim('/', '\\').Replace('\\', '/');
+            Storage.Save(_instanceItems);
+            LoadInstances();
+        }
+    }
+
+    private void InstanceRemove_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not AppItem item)
+        {
+            return;
+        }
+
+        _instanceItems.Remove(item);
+        Storage.Save(_instanceItems);
+        LoadInstances();
     }
 
     private void DeleteTaskBarItem_Click(object sender, RoutedEventArgs e)

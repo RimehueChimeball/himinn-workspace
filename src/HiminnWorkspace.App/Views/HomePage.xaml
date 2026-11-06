@@ -26,12 +26,12 @@
             </Grid>
 
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="{DynamicResource Ctx_AddApp}" Click="AddApp_Click" />
+                    </ContextMenu>
+                </ScrollViewer.ContextMenu>
                 <ItemsControl x:Name="TileGrid" Margin="10,4,10,10">
-                    <ItemsControl.ContextMenu>
-                        <ContextMenu>
-                            <MenuItem Header="{DynamicResource Ctx_AddApp}" Click="AddApp_Click" />
-                        </ContextMenu>
-                    </ItemsControl.ContextMenu>
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel />
@@ -46,9 +46,39 @@
                                         Tag="{Binding}" MouseLeftButtonUp="Tile_MouseLeftButtonUp">
                                     <Border.ContextMenu>
                                         <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
-                                            <MenuItem Header="{DynamicResource Ctx_EditTags}" Click="EditTags_Click" />
-                                            <MenuItem Header="{DynamicResource Ctx_SetPrimary}" Click="SetPrimary_Click" />
-                                            <MenuItem Header="{DynamicResource Ctx_Remove}" Click="RemoveItem_Click" />
+                                            <MenuItem Header="{DynamicResource Ctx_EditTags}" Click="EditTags_Click">
+                                                <MenuItem.Style>
+                                                    <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding App}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </MenuItem.Style>
+                                            </MenuItem>
+                                            <MenuItem Header="{DynamicResource Ctx_SetPrimary}" Click="SetPrimary_Click">
+                                                <MenuItem.Style>
+                                                    <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding App}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </MenuItem.Style>
+                                            </MenuItem>
+                                            <MenuItem Header="{DynamicResource Ctx_Remove}" Click="RemoveItem_Click">
+                                                <MenuItem.Style>
+                                                    <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding App}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </MenuItem.Style>
+                                            </MenuItem>
                                         </ContextMenu>
                                     </Border.ContextMenu>
                                     <Grid>

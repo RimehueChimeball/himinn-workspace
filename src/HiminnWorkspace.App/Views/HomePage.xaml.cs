@@ -55,9 +55,19 @@ public partial class HomePage : UserControl
 
     private static List<string> SplitPath(string? primaryTag)
     {
-        return string.IsNullOrWhiteSpace(primaryTag)
-            ? new List<string>()
-            : primaryTag.Split('/', StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).ToList();
+        if (string.IsNullOrWhiteSpace(primaryTag))
+        {
+            return new List<string>();
+        }
+
+        // 兼容 Linux 风格路径："/游戏/FPS"；"/" 视为根目录
+        var trimmed = primaryTag.Trim().TrimStart('/', '\\').TrimEnd('/', '\\');
+        if (string.IsNullOrEmpty(trimmed))
+        {
+            return new List<string>();
+        }
+
+        return trimmed.Split('/', StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).ToList();
     }
 
     private static bool StartsWithPath(List<string> segments, List<string> path)
@@ -296,7 +306,7 @@ public partial class HomePage : UserControl
 
     private void EditTags_Click(object sender, RoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is not AppItem item)
+        if ((sender as FrameworkElement)?.DataContext is not TileItem { App: { } item })
         {
             return;
         }
@@ -317,7 +327,7 @@ public partial class HomePage : UserControl
 
     private void SetPrimary_Click(object sender, RoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is not AppItem item)
+        if ((sender as FrameworkElement)?.DataContext is not TileItem { App: { } item })
         {
             return;
         }
@@ -325,8 +335,10 @@ public partial class HomePage : UserControl
         var dialog = new InputDialog(item.PrimaryTag ?? string.Empty) { Owner = Window.GetWindow(this) };
         if (dialog.ShowDialog() == true)
         {
-            var text = dialog.InputText.Trim().Trim('/');
-            item.PrimaryTag = string.IsNullOrWhiteSpace(text) ? null : text;
+            var text = dialog.InputText.Trim();
+            item.PrimaryTag = string.IsNullOrWhiteSpace(text) || text is "/" or "\\"
+                ? null
+                : "/" + text.Trim('/', '\\').Replace('\\', '/');
             Storage.Save(_items);
             Refresh();
         }
@@ -334,7 +346,7 @@ public partial class HomePage : UserControl
 
     private void RemoveItem_Click(object sender, RoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is not AppItem item)
+        if ((sender as FrameworkElement)?.DataContext is not TileItem { App: { } item })
         {
             return;
         }

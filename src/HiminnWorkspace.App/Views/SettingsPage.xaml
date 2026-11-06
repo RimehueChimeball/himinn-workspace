@@ -30,6 +30,8 @@
                             Click="Tab_Click" Content="{DynamicResource Settings_Tab_About}" Height="30" />
                     <Button x:Name="SystemTab" Style="{StaticResource SettingsTab}" Tag="System"
                             Click="Tab_Click" Content="{DynamicResource Settings_Tab_System}" Height="30" Margin="2,0,0,0" />
+                    <Button x:Name="InstancesTab" Style="{StaticResource SettingsTab}" Tag="Instances"
+                            Click="Tab_Click" Content="{DynamicResource Settings_Tab_Instances}" Height="30" Margin="2,0,0,0" />
                     <Button x:Name="PersonalizationTab" Style="{StaticResource SettingsTab}" Tag="Personalization"
                             Click="Tab_Click" Content="{DynamicResource Settings_Tab_Personalization}" Height="30" Margin="2,0,0,0" />
                 </StackPanel>
@@ -304,6 +306,58 @@
                                                  Margin="0,0,20,8" />
                                 </WrapPanel>
                             </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- 实例管理 -->
+                <StackPanel x:Name="InstancesPanel" Visibility="Collapsed">
+                    <Border Style="{StaticResource SectionCard}">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Instances_Filter}" />
+                                <ComboBox x:Name="InstanceFilterBox" Grid.Column="1" Width="180" Height="34"
+                                          HorizontalAlignment="Left" SelectionChanged="InstanceFilterBox_SelectionChanged">
+                                    <ComboBoxItem Content="{DynamicResource Filter_All}" Tag="All" />
+                                    <ComboBoxItem Content="{DynamicResource Filter_Primary}" Tag="Primary" />
+                                    <ComboBoxItem Content="{DynamicResource Filter_Secondary}" Tag="Secondary" />
+                                </ComboBox>
+                            </Grid>
+                            <ItemsControl x:Name="InstanceList" Margin="0,10,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
+                                                BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,6">
+                                            <Border.ContextMenu>
+                                                <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                                    <MenuItem Header="{DynamicResource Ctx_EditTags}" Click="InstanceEditTags_Click" />
+                                                    <MenuItem Header="{DynamicResource Ctx_SetPrimary}" Click="InstanceSetPrimary_Click" />
+                                                    <MenuItem Header="{DynamicResource Ctx_Remove}" Click="InstanceRemove_Click" />
+                                                </ContextMenu>
+                                            </Border.ContextMenu>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Image Source="{Binding Icon}" Width="32" Height="32"
+                                                       VerticalAlignment="Center"
+                                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                                                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{Binding PrimaryTag}" FontSize="12"
+                                                               Foreground="{DynamicResource TextSecondary}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </Border>
                 </StackPanel>
