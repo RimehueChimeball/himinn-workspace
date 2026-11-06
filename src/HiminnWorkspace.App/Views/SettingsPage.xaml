@@ -107,48 +107,48 @@
                             </StackPanel>
                         </Grid>
 
-                        <!-- 背景板（选项换行显示） -->
+                        <!-- 背景板：第一行标签，第二行纯色（单选+输入），第三行图片（单选+浏览） -->
                         <StackPanel Margin="0,0,0,10">
                             <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Background}"
                                        Margin="0,0,0,8" />
-                            <WrapPanel>
+
+                            <!-- 纯色 -->
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
                                 <RadioButton x:Name="SolidRadio" Content="{DynamicResource Settings_Background_Solid}"
-                                             GroupName="BackgroundMode" Checked="BackgroundMode_Checked" Margin="0,0,20,8" />
+                                             GroupName="BackgroundMode" Checked="BackgroundMode_Checked"
+                                             VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ui:TextBox x:Name="BackgroundColorBox" Width="110" MaxLength="7"
+                                                TextChanged="BackgroundColorBox_TextChanged" />
+                                    <Border x:Name="BackgroundColorPreview" Width="28" Height="24"
+                                            CornerRadius="4" Margin="8,0,0,0"
+                                            BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" />
+                                    <ui:Button Margin="8,0,0,0" Content="{DynamicResource Settings_Reset}"
+                                               Click="ResetBackgroundColor_Click" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- 图片 -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
                                 <RadioButton x:Name="ImageRadio" Content="{DynamicResource Settings_Background_Image}"
-                                             GroupName="BackgroundMode" Checked="BackgroundMode_Checked" Margin="0,0,20,8" />
-                            </WrapPanel>
+                                             GroupName="BackgroundMode" Checked="BackgroundMode_Checked"
+                                             VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ui:Button Content="{DynamicResource Settings_Background_Browse}"
+                                               Click="BrowseWallpaper_Click" />
+                                    <ui:TextBox x:Name="WallpaperPathBox" Width="300" Margin="8,0,0,0"
+                                                IsReadOnly="True" />
+                                </StackPanel>
+                            </Grid>
                         </StackPanel>
-
-                        <!-- 纯色 -->
-                        <Grid Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="110" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Background_Solid}" />
-                            <ui:TextBox x:Name="BackgroundColorBox" Grid.Column="1" Width="120" MaxLength="7"
-                                        TextChanged="BackgroundColorBox_TextChanged" />
-                            <Border x:Name="BackgroundColorPreview" Grid.Column="2" Width="32" Height="24"
-                                    CornerRadius="4" Margin="8,0,0,0"
-                                    BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" />
-                            <ui:Button Grid.Column="3" Margin="8,0,0,0" Content="{DynamicResource Settings_Reset}"
-                                       Click="ResetBackgroundColor_Click" />
-                        </Grid>
-
-                        <!-- 图片 -->
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="110" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Background_Image}" />
-                            <ui:Button Grid.Column="1" Content="{DynamicResource Settings_Background_Browse}"
-                                       Click="BrowseWallpaper_Click" />
-                            <ui:TextBox x:Name="WallpaperPathBox" Grid.Column="2" Margin="8,0,0,0" IsReadOnly="True" />
-                        </Grid>
                     </StackPanel>
                 </StackPanel>
             </Border>

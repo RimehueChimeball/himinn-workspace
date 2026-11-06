@@ -148,7 +148,7 @@ public sealed class ThemeManager
         {
             SetBrush("WindowBg", Color.FromRgb(0xF3, 0xF3, 0xF3));
             SetBrush("CardBg", cardOverride ?? Colors.White);
-            SetBrush("SettingsCardBg", cardOverride ?? Color.FromArgb(0x99, 0xFF, 0xFF, 0xFF));
+            SetBrush("SettingsCardBg", cardOverride ?? Color.FromArgb(0x80, 0xFF, 0xFF, 0xFF));
             SetBrush("CardBorder", Color.FromRgb(0xE2, 0xE2, 0xE2));
             SetBrush("SideBarBg", Color.FromArgb(0x99, 0xFF, 0xFF, 0xFF));
             SetBrush("TextPrimary", Color.FromRgb(0x1B, 0x1B, 0x1B));
@@ -164,7 +164,7 @@ public sealed class ThemeManager
         {
             SetBrush("WindowBg", Color.FromRgb(0x1E, 0x1E, 0x1E));
             SetBrush("CardBg", cardOverride ?? Color.FromRgb(0x2D, 0x2D, 0x2D));
-            SetBrush("SettingsCardBg", cardOverride ?? Color.FromArgb(0x99, 0x00, 0x00, 0x00));
+            SetBrush("SettingsCardBg", cardOverride ?? Color.FromArgb(0x80, 0x00, 0x00, 0x00));
             SetBrush("CardBorder", Color.FromRgb(0x3C, 0x3C, 0x3C));
             SetBrush("SideBarBg", Color.FromArgb(0x99, 0x00, 0x00, 0x00));
             SetBrush("TextPrimary", Color.FromRgb(0xFF, 0xFF, 0xFF));
