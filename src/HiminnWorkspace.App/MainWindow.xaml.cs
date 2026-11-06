@@ -1,218 +1,167 @@
-using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.IO;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Input;
-using HiminnWorkspace.App.Dialogs;
-using HiminnWorkspace.App.Models;
-using HiminnWorkspace.App.Services;
-using Microsoft.Win32;
-using Wpf.Ui.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Shell;
+using HiminnWorkspace.App.Helpers;
 
 namespace HiminnWorkspace.App;
 
-public partial class MainWindow : FluentWindow
+public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 {
-    private readonly ObservableCollection<AppItem> _items = new();
-    private readonly ICollectionView _view;
-    private string _selectedTag = "全部";
-    private string _searchText = string.Empty;
-
     public MainWindow()
     {
         InitializeComponent();
 
-        _view = CollectionViewSource.GetDefaultView(_items);
-        _view.Filter = FilterItem;
-        AppGrid.ItemsSource = _view;
-
-        foreach (var saved in Storage.Load())
+        var chrome = new WindowChrome
         {
-            _items.Add(CreateItem(saved.ExecutablePath, saved.Name, saved.Tags));
-        }
-
-        RefreshTags();
-    }
-
-    private static AppItem CreateItem(string path, string name, IEnumerable<string> tags)
-    {
-        var item = new AppItem
-        {
-            Name = name,
-            ExecutablePath = path,
-            Icon = IconExtractor.GetIcon(path),
+            CornerRadius = new CornerRadius(0),
+            GlassFrameThickness = new Thickness(0),
+            CaptionHeight = 40,
+            ResizeBorderThickness = new Thickness(8),
+            UseAeroCaptionButtons = false,
         };
+        WindowChrome.SetWindowChrome(this, chrome);
+        WindowChrome.SetIsHitTestVisibleInChrome(SettingsButton, true);
+        WindowChrome.SetIsHitTestVisibleInChrome(MinimizeButton, true);
+        WindowChrome.SetIsHitTestVisibleInChrome(MaximizeButton, true);
+        WindowChrome.SetIsHitTestVisibleInChrome(CloseButton, true);
 
-        foreach (var tag in tags)
+        StateChanged += OnWindowStateChanged;
+        SettingsManager.Changed += () => Dispatcher.BeginInvoke(ApplyAppearance);
+        ThemeManager.ThemeChanged += () => Dispatcher.BeginInvoke(ApplyAppearance);
+
+        Loaded += (_, _) =>
         {
-            item.Tags.Add(tag);
-        }
-
-        return item;
-    }
-
-    private bool FilterItem(object obj)
-    {
-        if (obj is not AppItem item)
-        {
-            return false;
-        }
-
-        if (_selectedTag == "未分类")
-        {
-            if (item.Tags.Count > 0)
-            {
-                return false;
-            }
-        }
-        else if (_selectedTag != "全部" && !item.Tags.Contains(_selectedTag))
-        {
-            return false;
-        }
-
-        if (_searchText.Length > 0 &&
-            !item.Name.Contains(_searchText, StringComparison.OrdinalIgnoreCase) &&
-            !item.ExecutablePath.Contains(_searchText, StringComparison.OrdinalIgnoreCase))
-        {
-            return false;
-        }
-
-        return true;
-    }
-
-    private void RefreshTags()
-    {
-        var tags = new List<string> { "全部", "未分类" };
-        tags.AddRange(_items
-            .SelectMany(i => i.Tags)
-            .Distinct()
-            .OrderBy(t => t, StringComparer.CurrentCulture));
-
-        TagList.ItemsSource = tags;
-
-        _selectedTag = tags.Contains(_selectedTag) ? _selectedTag : "全部";
-        TagList.SelectedItem = _selectedTag;
-
-        _view.Refresh();
-        UpdateStatus();
-    }
-
-    private void UpdateStatus()
-    {
-        StatusText.Text = $"{_view.Cast<object>().Count()} 个应用";
-    }
-
-    private void AddFiles(IEnumerable<string> files)
-    {
-        var changed = false;
-
-        foreach (var file in files)
-        {
-            var ext = Path.GetExtension(file).ToLowerInvariant();
-            if (ext is not (".exe" or ".lnk" or ".url"))
-            {
-                continue;
-            }
-
-            if (_items.Any(i => string.Equals(i.ExecutablePath, file, StringComparison.OrdinalIgnoreCase)))
-            {
-                continue;
-            }
-
-            var name = Path.GetFileNameWithoutExtension(file);
-            _items.Add(CreateItem(file, name, Array.Empty<string>()));
-            changed = true;
-        }
-
-        if (changed)
-        {
-            RefreshTags();
-            Storage.Save(_items);
-        }
-    }
-
-    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        _searchText = SearchBox.Text.Trim();
-        _view.Refresh();
-        UpdateStatus();
-    }
-
-    private void TagList_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (TagList.SelectedItem is string tag)
-        {
-            _selectedTag = tag;
-            _view.Refresh();
-            UpdateStatus();
-        }
-    }
-
-    private void AddButton_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new OpenFileDialog
-        {
-            Title = "选择要添加的应用",
-            Filter = "应用 (*.exe;*.lnk;*.url)|*.exe;*.lnk;*.url",
-            Multiselect = true,
+            ApplyAppearance();
+            ShowPage(0);
         };
-
-        if (dialog.ShowDialog(this) == true)
-        {
-            AddFiles(dialog.FileNames);
-        }
     }
 
-    private void Window_Drop(object sender, DragEventArgs e)
+    /// <summary>应用背景层、内容区蒙层、标题栏配色与字体。</summary>
+    private void ApplyAppearance()
     {
-        if (e.Data.GetDataPresent(DataFormats.FileDrop) &&
-            e.Data.GetData(DataFormats.FileDrop) is string[] files)
-        {
-            AddFiles(files);
-            e.Handled = true;
-        }
-    }
+        var settings = SettingsManager.LoadSettings();
+        var custom = string.Equals(settings.ThemeMode, "Custom", StringComparison.OrdinalIgnoreCase);
 
-    private void Card_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
-    {
-        if (sender is FrameworkElement { DataContext: AppItem item })
-        {
-            Launcher.Launch(item.ExecutablePath);
-        }
-    }
+        var useImage = string.Equals(settings.BackgroundMode, "Image", StringComparison.OrdinalIgnoreCase) &&
+                       !string.IsNullOrWhiteSpace(settings.WallpaperPath) &&
+                       File.Exists(settings.WallpaperPath);
 
-    private void EditTags_Click(object sender, RoutedEventArgs e)
-    {
-        if ((sender as FrameworkElement)?.DataContext is not AppItem item)
+        // 背景层
+        if (useImage)
         {
-            return;
-        }
-
-        var dialog = new TagDialog(item.Tags) { Owner = this };
-        if (dialog.ShowDialog() == true)
-        {
-            item.Tags.Clear();
-            foreach (var tag in dialog.Tags)
+            try
             {
-                item.Tags.Add(tag);
+                BackgroundImage.Source = new BitmapImage(new Uri(settings.WallpaperPath));
+                BackgroundColorLayer.Background = Brushes.Transparent;
             }
-
-            RefreshTags();
-            Storage.Save(_items);
+            catch
+            {
+                BackgroundImage.Source = null;
+                BackgroundColorLayer.Background = new SolidColorBrush(
+                    ThemeManager.ParseColor(settings.BackgroundColor, Color.FromRgb(0xF3, 0xF3, 0xF3)));
+            }
         }
-    }
-
-    private void RemoveItem_Click(object sender, RoutedEventArgs e)
-    {
-        if ((sender as FrameworkElement)?.DataContext is not AppItem item)
+        else
         {
-            return;
+            BackgroundImage.Source = null;
+            BackgroundColorLayer.Background = new SolidColorBrush(
+                ThemeManager.ParseColor(settings.BackgroundColor, Color.FromRgb(0xF3, 0xF3, 0xF3)));
         }
 
-        _items.Remove(item);
-        RefreshTags();
-        Storage.Save(_items);
+        // 内容区：纯色/常规模式透明（显露背景板颜色）；图片模式加半透明蒙层保证可读；自定义背景模式完全透明
+        var light = IsCurrentLight(settings);
+        if (custom)
+        {
+            ContentOverlay.Background = Brushes.Transparent;
+        }
+        else if (useImage)
+        {
+            ContentOverlay.Background = new SolidColorBrush(
+                light ? Color.FromArgb(0x99, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x80, 0x00, 0x00, 0x00));
+        }
+        else
+        {
+            ContentOverlay.Background = Brushes.Transparent;
+        }
+
+        // 标题栏：普通模式主题色不透明；自定义模式按“纯色覆盖 + 透明度”绘制
+        var themeColor = ThemeManager.ParseColor(settings.ThemeColor, Color.FromRgb(0x6D, 0xBB, 0xFF));
+        if (custom)
+        {
+            if (settings.TitleBarOverlay && settings.TitleBarOverlayOpacity > 0)
+            {
+                var alpha = (byte)Math.Round(Math.Clamp(settings.TitleBarOverlayOpacity, 0, 100) / 100.0 * 255);
+                TitleBarBorder.Background = new SolidColorBrush(
+                    Color.FromArgb(alpha, themeColor.R, themeColor.G, themeColor.B));
+            }
+            else
+            {
+                TitleBarBorder.Background = Brushes.Transparent;
+            }
+        }
+        else
+        {
+            TitleBarBorder.Background = new SolidColorBrush(themeColor);
+        }
+
+        // 字体：页面字体全局；标题栏字体单独
+        var pageFont = string.IsNullOrWhiteSpace(settings.PageFontFamily)
+            ? new FontFamily("Segoe UI, Microsoft YaHei")
+            : new FontFamily(settings.PageFontFamily);
+
+        if (Application.Current is not null)
+        {
+            Application.Current.Resources["DefaultFontFamily"] = pageFont;
+        }
+
+        FontFamily = pageFont;
+        TitleLabel.FontFamily = string.IsNullOrWhiteSpace(settings.TitleBarFontFamily)
+            ? pageFont
+            : new FontFamily(settings.TitleBarFontFamily);
     }
+
+    private static bool IsCurrentLight(UserSettings settings)
+    {
+        return settings.ThemeMode switch
+        {
+            "Light" => true,
+            "Dark" => false,
+            "Custom" => string.Equals(settings.CustomScheme, "Custom")
+                ? ThemeManager.IsLightColor(ThemeManager.ParseColor(settings.CustomControlColor, Colors.White))
+                : !string.Equals(settings.CustomScheme, "Dark", StringComparison.OrdinalIgnoreCase),
+            _ => ThemeManager.IsSystemLight(),
+        };
+    }
+
+    private void OnWindowStateChanged(object? sender, EventArgs e)
+    {
+        var maximized = WindowState == WindowState.Maximized;
+        MaximizeGlyph.Text = maximized ? "\uE923" : "\uE922";
+    }
+
+    private void ShowPage(int index)
+    {
+        var isHome = index == 0;
+        HomeView.Visibility = isHome ? Visibility.Visible : Visibility.Collapsed;
+        SettingsView.Visibility = isHome ? Visibility.Collapsed : Visibility.Visible;
+        HomeNavButton.Style = (Style)FindResource(isHome ? "NavButtonSelected" : "NavButton");
+        SettingsNavButton.Style = (Style)FindResource(isHome ? "NavButton" : "NavButtonSelected");
+    }
+
+    private void HomeNav_Click(object sender, RoutedEventArgs e) => ShowPage(0);
+
+    private void SettingsNav_Click(object sender, RoutedEventArgs e) => ShowPage(1);
+
+    private void Settings_Click(object sender, RoutedEventArgs e) => ShowPage(1);
+
+    private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void Maximize_Click(object sender, RoutedEventArgs e)
+    {
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+    }
+
+    private void Close_Click(object sender, RoutedEventArgs e) => Close();
 }

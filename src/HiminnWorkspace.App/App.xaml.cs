@@ -1,13 +1,14 @@
-﻿using System.Configuration;
-using System.Data;
 using System.Windows;
+using HiminnWorkspace.App.Helpers;
 
 namespace HiminnWorkspace.App;
 
-/// <summary>
-/// Interaction logic for App.xaml
-/// </summary>
+/// <summary>应用入口：启动时应用已保存的主题。</summary>
 public partial class App : Application
 {
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        ThemeManager.Initialize();
+    }
 }
-
