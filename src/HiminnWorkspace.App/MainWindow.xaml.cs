@@ -1,5 +1,7 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shell;
@@ -17,7 +19,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         {
             CornerRadius = new CornerRadius(0),
             GlassFrameThickness = new Thickness(0),
-            CaptionHeight = 40,
+            CaptionHeight = 0,
             ResizeBorderThickness = new Thickness(8),
             UseAeroCaptionButtons = false,
         };
@@ -86,10 +88,10 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             ContentOverlay.Background = Brushes.Transparent;
         }
 
-        // 标题栏：普通模式主题色不透明；自定义模式按“纯色覆盖 + 透明度”绘制
-        var themeColor = ThemeManager.ParseColor(settings.ThemeColor, Color.FromRgb(0x6D, 0xBB, 0xFF));
+        // 标题栏：浅色/深色方案使用方案标题栏色（DynamicResource）；自定义模式按“纯色覆盖 + 透明度”绘制
         if (custom)
         {
+            var themeColor = ThemeManager.ParseColor(settings.ThemeColor, Color.FromRgb(0x6D, 0xBB, 0xFF));
             if (settings.TitleBarOverlay && settings.TitleBarOverlayOpacity > 0)
             {
                 var alpha = (byte)Math.Round(Math.Clamp(settings.TitleBarOverlayOpacity, 0, 100) / 100.0 * 255);
@@ -103,7 +105,8 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         }
         else
         {
-            TitleBarBorder.Background = new SolidColorBrush(themeColor);
+            // 恢复 XAML 中的 DynamicResource 绑定（方案标题栏色）
+            TitleBarBorder.ClearValue(BackgroundProperty);
         }
 
         // 字体：页面字体全局；标题栏字体单独
@@ -139,6 +142,43 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     {
         var maximized = WindowState == WindowState.Maximized;
         MaximizeGlyph.Text = maximized ? "\uE923" : "\uE922";
+    }
+
+    private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        // 点击按钮区域（含其内部图标）不触发窗口拖动
+        var source = e.OriginalSource as DependencyObject;
+        while (source is not null)
+        {
+            if (source is Button)
+            {
+                return;
+            }
+
+            if (source is Visual)
+            {
+                source = VisualTreeHelper.GetParent(source);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        if (e.ClickCount == 2)
+        {
+            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+            return;
+        }
+
+        try
+        {
+            DragMove();
+        }
+        catch
+        {
+            // 拖动中断（如松开鼠标）时忽略
+        }
     }
 
     private void ShowPage(int index)

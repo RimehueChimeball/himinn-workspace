@@ -31,18 +31,22 @@ public sealed class ThemeManager
         switch (mode)
         {
             case "Light":
+                ApplyThemeColor(ParseColor(AppDefaults.ThemeColor, Color.FromRgb(0x6D, 0xBB, 0xFF)));
                 ApplyPalette(true);
                 ApplyUiTheme(true);
                 break;
             case "Dark":
+                ApplyThemeColor(ParseColor(AppDefaults.ThemeColor, Color.FromRgb(0x6D, 0xBB, 0xFF)));
                 ApplyPalette(false);
                 ApplyUiTheme(false);
                 break;
             case "Custom":
+                ApplyThemeColor(ParseColor(settings.ThemeColor, Color.FromRgb(0x6D, 0xBB, 0xFF)));
                 ApplyCustomScheme(settings);
                 break;
             default:
                 var light = IsSystemLight();
+                ApplyThemeColor(ParseColor(AppDefaults.ThemeColor, Color.FromRgb(0x6D, 0xBB, 0xFF)));
                 ApplyPalette(light);
                 ApplyUiTheme(light);
                 break;
@@ -120,6 +124,11 @@ public sealed class ThemeManager
             ApplyPalette(true);
             ApplyUiTheme(true);
         }
+
+        // 自定义背景模式：标题栏为半透明主题色覆盖，文字与按钮统一为白色风格
+        SetBrush("TitleBarForeground", Colors.White);
+        SetBrush("TitleBarButtonHover", Color.FromArgb(0x20, 0xFF, 0xFF, 0xFF));
+        SetBrush("TitleBarButtonPressed", Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF));
     }
 
     /// <summary>
@@ -137,6 +146,10 @@ public sealed class ThemeManager
             SetBrush("TextSecondary", Color.FromRgb(0x6B, 0x6B, 0x6B));
             SetBrush("HoverBg", Color.FromRgb(0xE8, 0xE8, 0xE8));
             SetBrush("ChipBg", Colors.White);
+            SetBrush("TitleBarBg", Color.FromRgb(0xED, 0xED, 0xED));
+            SetBrush("TitleBarForeground", Color.FromRgb(0x1B, 0x1B, 0x1B));
+            SetBrush("TitleBarButtonHover", Color.FromRgb(0xDC, 0xDC, 0xDC));
+            SetBrush("TitleBarButtonPressed", Color.FromRgb(0xCF, 0xCF, 0xCF));
         }
         else
         {
@@ -148,6 +161,10 @@ public sealed class ThemeManager
             SetBrush("TextSecondary", Color.FromRgb(0xA3, 0xA3, 0xA3));
             SetBrush("HoverBg", Color.FromRgb(0x38, 0x38, 0x38));
             SetBrush("ChipBg", Color.FromRgb(0x2A, 0x2A, 0x2A));
+            SetBrush("TitleBarBg", Color.FromRgb(0x2A, 0x2A, 0x2A));
+            SetBrush("TitleBarForeground", Color.FromRgb(0xFF, 0xFF, 0xFF));
+            SetBrush("TitleBarButtonHover", Color.FromRgb(0x38, 0x38, 0x38));
+            SetBrush("TitleBarButtonPressed", Color.FromRgb(0x44, 0x44, 0x44));
         }
     }
 

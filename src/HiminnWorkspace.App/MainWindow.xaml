@@ -23,7 +23,8 @@
         <DockPanel>
             <!-- 厚标题栏（参考外观，40px） -->
             <Border x:Name="TitleBarBorder" DockPanel.Dock="Top" Height="40"
-                    Background="{DynamicResource ThemeColor}">
+                    Background="{DynamicResource TitleBarBg}"
+                    MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -34,10 +35,10 @@
                     <StackPanel Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
                         <Border Width="22" Height="22" CornerRadius="4" Background="#33FFFFFF">
                             <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE80F;" FontSize="12"
-                                       Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                       Foreground="{DynamicResource TitleBarForeground}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <Label x:Name="TitleLabel" Content="{DynamicResource App_Title}"
-                               Foreground="White" FontSize="14" FontWeight="Bold"
+                               Foreground="{DynamicResource TitleBarForeground}" FontSize="14" FontWeight="Bold"
                                VerticalAlignment="Center" Margin="8,0,0,0" />
                     </StackPanel>
 
@@ -45,22 +46,22 @@
                         <Button x:Name="SettingsButton" Style="{StaticResource TitleBarButton}"
                                 Click="Settings_Click" ToolTip="{DynamicResource Tip_Settings}">
                             <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE713;" FontSize="14"
-                                       Foreground="White" VerticalAlignment="Center" />
+                                       Foreground="{DynamicResource TitleBarForeground}" VerticalAlignment="Center" />
                         </Button>
                         <Button x:Name="MinimizeButton" Style="{StaticResource TitleBarButton}"
                                 Click="Minimize_Click" ToolTip="{DynamicResource Tip_Minimize}">
                             <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE921;" FontSize="10"
-                                       Foreground="White" VerticalAlignment="Center" />
+                                       Foreground="{DynamicResource TitleBarForeground}" VerticalAlignment="Center" />
                         </Button>
                         <Button x:Name="MaximizeButton" Style="{StaticResource TitleBarButton}"
                                 Click="Maximize_Click" ToolTip="{DynamicResource Tip_Maximize}">
                             <TextBlock x:Name="MaximizeGlyph" FontFamily="Segoe MDL2 Assets" Text="&#xE922;"
-                                       FontSize="10" Foreground="White" VerticalAlignment="Center" />
+                                       FontSize="10" Foreground="{DynamicResource TitleBarForeground}" VerticalAlignment="Center" />
                         </Button>
                         <Button x:Name="CloseButton" Style="{StaticResource TitleBarCloseButton}"
                                 Click="Close_Click" ToolTip="{DynamicResource Tip_Close}">
                             <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8BB;" FontSize="10"
-                                       Foreground="White" VerticalAlignment="Center" />
+                                       Foreground="{DynamicResource TitleBarForeground}" VerticalAlignment="Center" />
                         </Button>
                     </StackPanel>
                 </Grid>

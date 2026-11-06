@@ -66,7 +66,10 @@ public partial class SettingsPage : UserControl
 
     private void UpdateCustomPanelVisibility(string? mode)
     {
-        CustomPanel.Visibility = mode == "Custom" ? Visibility.Visible : Visibility.Collapsed;
+        var visible = mode == "Custom" ? Visibility.Visible : Visibility.Collapsed;
+        CustomPanel.Visibility = visible;
+        BackgroundCard.Visibility = visible;
+        ThemeColorCard.Visibility = visible;
     }
 
     // ---------- 主题模式 ----------

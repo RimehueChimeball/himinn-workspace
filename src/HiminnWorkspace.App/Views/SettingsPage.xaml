@@ -105,8 +105,8 @@
                 </StackPanel>
             </Border>
 
-            <!-- 背景板 -->
-            <Border Style="{StaticResource SectionCard}">
+            <!-- 背景板（仅自定义背景模式显示） -->
+            <Border x:Name="BackgroundCard" Style="{StaticResource SectionCard}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_Background}" />
                     <WrapPanel Margin="0,0,0,10">
@@ -149,8 +149,8 @@
                 </StackPanel>
             </Border>
 
-            <!-- 主题色 -->
-            <Border Style="{StaticResource SectionCard}">
+            <!-- 主题色（仅自定义背景模式显示） -->
+            <Border x:Name="ThemeColorCard" Style="{StaticResource SectionCard}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="110" />
