@@ -178,21 +178,27 @@
                                     </Grid>
                                 </StackPanel>
 
-                                <!-- 自定义模式方案 -->
-                                <StackPanel>
+                                <!-- 自定义模式方案（单行：标签 + 按钮组） -->
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
                                     <TextBlock Style="{StaticResource SettingLabel}" Text="自定义模式方案"
-                                               Margin="0,0,0,8" />
-                                    <StackPanel Orientation="Horizontal">
+                                               VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                         <ui:Button Content="保存当前为方案" Click="SaveScheme_Click" />
                                         <ui:Button Content="导入方案" Click="ImportScheme_Click" Margin="8,0,0,0" />
                                         <Button Style="{StaticResource SettingsTab}" Width="32" Height="32"
                                                 Margin="8,0,0,0" Click="OpenSchemesFolder_Click"
                                                 ToolTip="打开方案文件夹">
-                                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8B7;"
-                                                       FontSize="14" Foreground="{DynamicResource TextPrimary}" />
+                                            <Path Data="M3,4 L9,4 L11,6 L15,6 L15,14 L3,14 Z"
+                                                  Fill="Transparent" Stroke="{DynamicResource TextPrimary}"
+                                                  StrokeThickness="1.4" Width="16" Height="16"
+                                                  Stretch="Uniform" />
                                         </Button>
                                     </StackPanel>
-                                </StackPanel>
+                                </Grid>
                             </StackPanel>
                         </StackPanel>
                     </Border>

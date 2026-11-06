@@ -188,18 +188,11 @@ public partial class SettingsPage : UserControl
 
     private void SaveScheme_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new SaveFileDialog
-        {
-            Title = "保存自定义模式方案",
-            Filter = "方案文件|*.json",
-            InitialDirectory = SettingsManager.GetSchemesDirectory(),
-            FileName = $"自定义方案-{DateTime.Now:yyyyMMdd-HHmmss}.json",
-        };
-
-        if (dialog.ShowDialog(Window.GetWindow(this)) == true)
-        {
-            SettingsManager.SaveSchemeFile(dialog.FileName, SettingsManager.LoadSettings());
-        }
+        // 保存在设置文件同目录的 schemes 文件夹中，文件名为时间戳
+        var directory = SettingsManager.GetSchemesDirectory();
+        var path = System.IO.Path.Combine(directory, $"自定义方案-{DateTime.Now:yyyyMMdd-HHmmss}.json");
+        SettingsManager.SaveSchemeFile(path, SettingsManager.LoadSettings());
+        MessageBox.Show($"方案已保存到：\n{path}", "保存成功", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private void ImportScheme_Click(object sender, RoutedEventArgs e)
