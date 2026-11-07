@@ -66,7 +66,6 @@ public partial class MainWindow : Window
     private WinForms.NotifyIcon? _trayIcon;
     private bool _exiting;
     private bool _startActive;
-    private WindowChrome? _windowChrome;
 
     public MainWindow()
     {
@@ -81,7 +80,6 @@ public partial class MainWindow : Window
             UseAeroCaptionButtons = false,
         };
         WindowChrome.SetWindowChrome(this, chrome);
-        _windowChrome = chrome;
         WindowChrome.SetIsHitTestVisibleInChrome(HomeButton, true);
         WindowChrome.SetIsHitTestVisibleInChrome(SettingsButton, true);
         WindowChrome.SetIsHitTestVisibleInChrome(MinimizeButton, true);
@@ -111,11 +109,6 @@ public partial class MainWindow : Window
                 // 开始页全屏观感：隐藏标题栏与侧边任务栏
                 TitleBarBorder.Visibility = Visibility.Collapsed;
                 NavBorder.Visibility = Visibility.Collapsed;
-                // 禁用窗口拖动区，避免顶部点击被截获导致按钮点不到
-                if (_windowChrome is not null)
-                {
-                    _windowChrome.CaptionHeight = 0;
-                }
             }
         };
 
@@ -124,11 +117,6 @@ public partial class MainWindow : Window
             _startActive = false;
             StartView.Visibility = Visibility.Collapsed;
             TitleBarBorder.Visibility = Visibility.Visible;
-            if (_windowChrome is not null)
-            {
-                _windowChrome.CaptionHeight = 40;
-            }
-
             RefreshTaskBar();
             HomeView.PlayIntroAnimation();
         };

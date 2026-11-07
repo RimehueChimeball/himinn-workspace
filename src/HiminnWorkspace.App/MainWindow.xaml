@@ -109,10 +109,8 @@
                 <Border x:Name="ContentOverlay" />
                 <views:HomePage x:Name="HomeView" />
                 <views:SettingsPage x:Name="SettingsView" Visibility="Collapsed" />
+                <views:StartPage x:Name="StartView" Visibility="Collapsed" />
             </Grid>
         </DockPanel>
-
-        <!-- 开始页：全窗口覆盖（含标题栏/任务栏区域，避免点击被其截获） -->
-        <views:StartPage x:Name="StartView" Visibility="Collapsed" />
     </Grid>
 </Window>
