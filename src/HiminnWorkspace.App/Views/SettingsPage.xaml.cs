@@ -516,12 +516,13 @@ public partial class SettingsPage : UserControl
             return;
         }
 
+        var (target, targetExt) = ShortcutResolver.Resolve(path);
         item.Name = string.IsNullOrWhiteSpace(dialog.ResultDisplayName)
-            ? System.IO.Path.GetFileNameWithoutExtension(path)
+            ? System.IO.Path.GetFileNameWithoutExtension(target)
             : dialog.ResultDisplayName;
-        item.ExecutablePath = path;
-        item.Extension = System.IO.Path.GetExtension(path).ToLowerInvariant();
-        item.Icon = IconExtractor.GetIcon(path);
+        item.ExecutablePath = target;
+        item.Extension = targetExt;
+        item.Icon = IconExtractor.GetIcon(target);
 
         Storage.Save(_instanceItems);
         LoadInstances();
@@ -541,14 +542,15 @@ public partial class SettingsPage : UserControl
             return;
         }
 
+        var (target, targetExt) = ShortcutResolver.Resolve(path);
         _instanceItems.Add(new AppItem
         {
             Name = string.IsNullOrWhiteSpace(dialog.ResultDisplayName)
-                ? System.IO.Path.GetFileNameWithoutExtension(path)
+                ? System.IO.Path.GetFileNameWithoutExtension(target)
                 : dialog.ResultDisplayName,
-            ExecutablePath = path,
-            Extension = System.IO.Path.GetExtension(path).ToLowerInvariant(),
-            Icon = IconExtractor.GetIcon(path),
+            ExecutablePath = target,
+            Extension = targetExt,
+            Icon = IconExtractor.GetIcon(target),
         });
 
         Storage.Save(_instanceItems);

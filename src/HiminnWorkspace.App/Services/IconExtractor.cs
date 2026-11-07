@@ -108,73 +108,69 @@ public static class IconExtractor
 
     private static BitmapSource? ExtractIcon(string path)
     {
-        var target = ResolveIconTarget(path);
-        if (string.IsNullOrWhiteSpace(target))
-        {
-            return null;
-        }
-
-        // 1) 256px：系统图标 Jumbo 列表
-        var jumbo = TryGetJumboIcon(target);
-        if (jumbo is not null)
-        {
-            return jumbo;
-        }
-
-        // 2) 回退 32px
-        return TryGetLargeIcon(target);
-    }
-
-    /// <summary>快捷方式解析为原始目标（避免快捷方式角标）；.url 用其 IconFile。</summary>
-    private static string? ResolveIconTarget(string path)
-    {
         try
         {
-            var ext = Path.GetExtension(path).ToLowerInvariant();
-
-            if (ext == ".lnk")
-            {
-                var shellType = Type.GetTypeFromProgID("WScript.Shell");
-                if (shellType is not null)
-                {
-                    dynamic shell = Activator.CreateInstance(shellType)!;
-                    dynamic shortcut = shell.CreateShortcut(path);
-                    string target = shortcut.TargetPath;
-                    if (!string.IsNullOrWhiteSpace(target) && File.Exists(target))
-                    {
-                        return target;
-                    }
-                }
-
-                return path;
-            }
-
-            if (ext == ".url")
-            {
-                foreach (var line in File.ReadAllLines(path))
-                {
-                    if (line.StartsWith("IconFile=", StringComparison.OrdinalIgnoreCase))
-                    {
-                        var iconFile = line["IconFile=".Length..].Trim();
-                        if (!string.IsNullOrWhiteSpace(iconFile))
-                        {
-                            iconFile = Environment.ExpandEnvironmentVariables(iconFile);
-                            if (File.Exists(iconFile))
-                            {
-                                return iconFile;
-                            }
-                        }
-                    }
-                }
-
-                return path;
-            }
-
-            return path;
+            var (target, _) = ShortcutResolver.Resolve(path);
+            return TryGetJumboIcon(target)
+                   ?? TryGetLargeIcon(target)
+                   ?? TryGetDefaultIcon();
         }
         catch
         {
-            return path;
+            LogFailure(path);
+            return TryGetDefaultIcon();
+        }
+    }
+
+    private static BitmapSource? TryGetDefaultIcon()
+    {
+        try
+        {
+            var info = new SHFILEINFO();
+            var result = SHGetFileInfo(
+                string.Empty,
+                0,
+                ref info,
+                (uint)Marshal.SizeOf<SHFILEINFO>(),
+                SHGFI_ICON | SHGFI_LARGEICON);
+
+            if (result == IntPtr.Zero || info.hIcon == IntPtr.Zero)
+            {
+                return null;
+            }
+
+            try
+            {
+                var bitmap = Imaging.CreateBitmapSourceFromHIcon(
+                    info.hIcon,
+                    Int32Rect.Empty,
+                    BitmapSizeOptions.FromEmptyOptions());
+                bitmap.Freeze();
+                return bitmap;
+            }
+            finally
+            {
+                DestroyIcon(info.hIcon);
+            }
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static void LogFailure(string path)
+    {
+        try
+        {
+            Directory.CreateDirectory(IconDirectory);
+            File.AppendAllText(
+                Path.Combine(IconDirectory, "failed.log"),
+                $"{DateTime.Now:O} {path}{Environment.NewLine}");
+        }
+        catch
+        {
+            // 忽略
         }
     }
 

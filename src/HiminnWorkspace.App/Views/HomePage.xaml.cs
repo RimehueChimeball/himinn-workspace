@@ -299,23 +299,32 @@ public partial class HomePage : UserControl
         var changed = false;
         foreach (var file in files)
         {
-            var ext = Path.GetExtension(file).ToLowerInvariant();
-            if (ext is not (".exe" or ".lnk" or ".url"))
+            var fileExt = Path.GetExtension(file).ToLowerInvariant();
+            if (fileExt is not (".exe" or ".lnk" or ".url"))
             {
                 continue;
             }
 
-            if (_items.Any(i => string.Equals(i.ExecutablePath, file, StringComparison.OrdinalIgnoreCase)))
+            var isUrl = fileExt == ".url";
+            var (target, targetExt) = ShortcutResolver.Resolve(file);
+            if (!isUrl && !File.Exists(target))
+            {
+                continue;
+            }
+
+            if (_items.Any(i => string.Equals(i.ExecutablePath, target, StringComparison.OrdinalIgnoreCase)))
             {
                 continue;
             }
 
             _items.Add(new AppItem
             {
-                Name = Path.GetFileNameWithoutExtension(file),
-                ExecutablePath = file,
-                Extension = ext,
-                Icon = IconExtractor.GetIcon(file),
+                Name = isUrl
+                    ? Path.GetFileNameWithoutExtension(file)
+                    : Path.GetFileNameWithoutExtension(target),
+                ExecutablePath = target,
+                Extension = isUrl ? ".url" : targetExt,
+                Icon = IconExtractor.GetIcon(target),
             });
             changed = true;
         }
