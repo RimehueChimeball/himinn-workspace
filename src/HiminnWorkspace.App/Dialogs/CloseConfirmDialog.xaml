@@ -3,12 +3,16 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         Title="{DynamicResource CloseAsk_Title}"
-        SizeToContent="WidthAndHeight"
+        Width="380"
+        SizeToContent="Height"
+        MinWidth="0"
+        MinHeight="0"
+        Background="{DynamicResource WindowBg}"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         PreviewKeyDown="Window_PreviewKeyDown"
         ShowInTaskbar="False">
-    <StackPanel Margin="16" MinWidth="320">
+    <StackPanel Margin="16">
         <!-- 第一行：提示文本 -->
         <TextBlock Text="{DynamicResource CloseAsk_Message}" TextWrapping="Wrap"
                    FontSize="13" LineHeight="20" />
