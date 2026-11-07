@@ -23,6 +23,7 @@ public static class AppDefaults
     public const string Language = "";
     public const bool CloseToTray = true;
     public const bool AskOnClose = true;
+    public const bool SkipStartPage = false;
 
     /// <summary>默认任务栏按钮：主页、设置。</summary>
     public static List<TaskBarItem> CreateDefaultTaskBarItems() => new()
@@ -67,6 +68,9 @@ public sealed class UserSettings
 
     /// <summary>关闭窗口时弹窗询问。</summary>
     public bool AskOnClose { get; set; } = AppDefaults.AskOnClose;
+
+    /// <summary>跳过开始页直接进主页。</summary>
+    public bool SkipStartPage { get; set; } = AppDefaults.SkipStartPage;
 }
 
 /// <summary>任务栏按钮条目。</summary>
@@ -143,6 +147,7 @@ public static class SettingsManager
     public static void SaveLanguage(string language) => Save(s => s.Language = language);
     public static void SaveCloseToTray(bool closeToTray) => Save(s => s.CloseToTray = closeToTray);
     public static void SaveAskOnClose(bool ask) => Save(s => s.AskOnClose = ask);
+    public static void SaveSkipStartPage(bool skip) => Save(s => s.SkipStartPage = skip);
 
     /// <summary>自定义模式方案目录（%LOCALAPPDATA%\HiminnWorkspace\schemes）。</summary>
     public static string GetSchemesDirectory()

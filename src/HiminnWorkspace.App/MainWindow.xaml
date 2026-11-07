@@ -111,5 +111,8 @@
                 <views:SettingsPage x:Name="SettingsView" Visibility="Collapsed" />
             </Grid>
         </DockPanel>
+
+        <!-- 开始页覆盖层 -->
+        <views:StartPage x:Name="StartView" Visibility="Collapsed" />
     </Grid>
 </Window>

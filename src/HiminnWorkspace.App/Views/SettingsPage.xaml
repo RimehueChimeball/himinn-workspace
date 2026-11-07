@@ -352,6 +352,15 @@
                             </Grid>
                         </StackPanel>
                     </Border>
+
+                    <!-- 通用：启动 -->
+                    <Border Style="{StaticResource SectionCard}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_Startup}" />
+                            <CheckBox x:Name="SkipStartPageCheck" Content="{DynamicResource Settings_SkipStartPage}"
+                                      Checked="SkipStartPageCheck_Changed" Unchecked="SkipStartPageCheck_Changed" />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
 
                 <!-- 实例管理 -->

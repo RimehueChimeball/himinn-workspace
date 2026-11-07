@@ -181,6 +181,9 @@ public partial class SettingsPage : UserControl
         CloseToTrayRadio.IsChecked = s.CloseToTray;
         CloseExitRadio.IsChecked = !s.CloseToTray;
         AskOnCloseCheck.IsChecked = s.AskOnClose;
+
+        // 启动
+        SkipStartPageCheck.IsChecked = s.SkipStartPage;
     }
 
     private void UpdateCustomPanelVisibility(string? mode)
@@ -312,6 +315,16 @@ public partial class SettingsPage : UserControl
     private void Restart_Click(object sender, RoutedEventArgs e) => App.Restart();
 
     private void ExitDirect_Click(object sender, RoutedEventArgs e) => Application.Current.Shutdown();
+
+    private void SkipStartPageCheck_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_initializing)
+        {
+            return;
+        }
+
+        SettingsManager.SaveSkipStartPage(SkipStartPageCheck.IsChecked == true);
+    }
 
     private void Language_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {

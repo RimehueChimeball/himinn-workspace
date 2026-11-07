@@ -195,6 +195,9 @@ public partial class HomePage : UserControl
     private static string Loc(string key) =>
         Application.Current?.TryFindResource(key) as string ?? key;
 
+    /// <summary>重播主页进入动画（开始页进入主页时使用）。</summary>
+    public void PlayIntroAnimation() => Animations.SlideInUp(TileGrid, 18, 320);
+
     private void NavigateTo(List<string> path)
     {
         _path.Clear();

@@ -99,6 +99,23 @@ public partial class MainWindow : Window
             ApplyAppearance();
             RefreshTaskBar();
             ShowPage(0);
+
+            var settings = SettingsManager.LoadSettings();
+            if (!settings.SkipStartPage)
+            {
+                StartView.Visibility = Visibility.Visible;
+            }
+        };
+
+        StartView.EnterRequested += () =>
+        {
+            StartView.Visibility = Visibility.Collapsed;
+            HomeView.PlayIntroAnimation();
+        };
+        StartView.SettingsRequested += () =>
+        {
+            StartView.Visibility = Visibility.Collapsed;
+            ShowPage(1);
         };
 
         CreateTrayIcon();

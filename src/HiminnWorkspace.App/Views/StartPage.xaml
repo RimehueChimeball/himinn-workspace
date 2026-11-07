@@ -1,0 +1,45 @@
+<UserControl x:Class="HiminnWorkspace.App.Views.StartPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <Grid Background="{DynamicResource WindowBg}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*" />
+            <ColumnDefinition Width="7*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- 左侧 30% 全幅背景：公告区 -->
+        <Border Grid.Column="0" Background="{DynamicResource SettingsCardBg}"
+                BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,1,0">
+            <StackPanel VerticalAlignment="Center" Margin="36,0">
+                <TextBlock Text="{DynamicResource About_Name}" FontSize="26" FontWeight="Bold"
+                           Foreground="{DynamicResource TextPrimary}" />
+                <TextBlock Text="{DynamicResource Start_Notice}" FontSize="13"
+                           Foreground="{DynamicResource TextSecondary}"
+                           TextWrapping="Wrap" LineHeight="22" Margin="0,14,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- 右侧 70%：居中图标按钮 U+F5B0 -->
+        <Button Grid.Column="1" Click="Enter_Click"
+                HorizontalAlignment="Center" VerticalAlignment="Center"
+                ToolTip="{DynamicResource Start_Tip}" Background="Transparent" BorderThickness="0">
+            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xF5B0;" FontSize="56"
+                       Foreground="{DynamicResource TextPrimary}" />
+        </Button>
+
+        <!-- 顶部不顶边居中菜单按钮 -->
+        <Button Grid.ColumnSpan="2" Click="Menu_Click"
+                HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,0"
+                ToolTip="{DynamicResource Start_Menu}" Background="Transparent" BorderThickness="0">
+            <Button.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="{DynamicResource Nav_Home}" Click="MenuEnter_Click" />
+                    <MenuItem Header="{DynamicResource Nav_Settings}" Click="MenuSettings_Click" />
+                </ContextMenu>
+            </Button.ContextMenu>
+            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE700;" FontSize="16"
+                       Foreground="{DynamicResource TextPrimary}" />
+        </Button>
+    </Grid>
+</UserControl>
