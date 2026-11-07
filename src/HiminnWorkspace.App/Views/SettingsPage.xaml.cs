@@ -166,9 +166,38 @@ public partial class SettingsPage : UserControl
         SetTab(InstancesTab, tab == "Instances");
         SetTab(PersonalizationTab, tab == "Personalization");
 
+        // 通用进入动画：当前分类的卡片逐个向上滑动 + 淡入
+        var panel = tab switch
+        {
+            "About" => (FrameworkElement)AboutPanel,
+            "System" => SystemPanel,
+            "Instances" => InstancesPanel,
+            _ => PersonalizationPanel,
+        };
+        AnimatePanelChildren(panel);
+
         if (tab == "Instances")
         {
             LoadInstances();
+        }
+    }
+
+    private static void AnimatePanelChildren(FrameworkElement panel)
+    {
+        if (panel is not Panel container)
+        {
+            return;
+        }
+
+        var index = 0;
+        foreach (UIElement child in container.Children)
+        {
+            Animations.SlideInUp(child, 18, 220, index * 40);
+            index++;
+            if (index >= 8)
+            {
+                break;
+            }
         }
     }
 

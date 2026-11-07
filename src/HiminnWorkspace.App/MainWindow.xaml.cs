@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Shell;
 using HiminnWorkspace.App.Helpers;
@@ -204,11 +205,47 @@ public partial class MainWindow : Window
         RefreshTaskBar();
     }
 
-    /// <summary>按设置刷新任务栏按钮与显隐。</summary>
+    /// <summary>按设置刷新任务栏按钮与显隐（显示时向右滑出、隐藏时向左滑出）。</summary>
     private void RefreshTaskBar()
     {
         var settings = SettingsManager.LoadSettings();
-        NavBorder.Visibility = settings.TaskBarVisible ? Visibility.Visible : Visibility.Collapsed;
+
+        if (settings.TaskBarVisible)
+        {
+            if (NavBorder.Visibility != Visibility.Visible)
+            {
+                NavBorder.Visibility = Visibility.Visible;
+                NavBorder.Opacity = 0;
+                var transform = new TranslateTransform(-76, 0);
+                NavBorder.RenderTransform = transform;
+                transform.BeginAnimation(TranslateTransform.XProperty,
+                    new DoubleAnimation(-76, 0, TimeSpan.FromMilliseconds(240))
+                    {
+                        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                    });
+                NavBorder.BeginAnimation(OpacityProperty,
+                    new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(240)));
+            }
+        }
+        else if (NavBorder.Visibility == Visibility.Visible)
+        {
+            var transform = NavBorder.RenderTransform as TranslateTransform ?? new TranslateTransform();
+            NavBorder.RenderTransform = transform;
+            var slide = new DoubleAnimation(0, -76, TimeSpan.FromMilliseconds(220))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn },
+            };
+            slide.Completed += (_, _) =>
+            {
+                if (!SettingsManager.LoadSettings().TaskBarVisible)
+                {
+                    NavBorder.Visibility = Visibility.Collapsed;
+                }
+            };
+            transform.BeginAnimation(TranslateTransform.XProperty, slide);
+            NavBorder.BeginAnimation(OpacityProperty,
+                new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(220)));
+        }
 
         _navItems.Clear();
         foreach (var item in settings.TaskBarItems)
@@ -268,6 +305,9 @@ public partial class MainWindow : Window
         {
             item.IsSelected = string.Equals(item.Page, _currentPage, StringComparison.OrdinalIgnoreCase);
         }
+
+        // 页面切换动画：向上滑动 + 淡入
+        Animations.SlideInUp(isHome ? (FrameworkElement)HomeView : SettingsView, 14, 220);
     }
 
     private void NavItem_Click(object sender, RoutedEventArgs e)

@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using HiminnWorkspace.App.Dialogs;
+using HiminnWorkspace.App.Helpers;
 using HiminnWorkspace.App.Models;
 using HiminnWorkspace.App.Services;
 using Microsoft.Win32;
@@ -51,6 +52,8 @@ public partial class HomePage : UserControl
         }
 
         Refresh();
+
+        Loaded += (_, _) => Animations.SlideInUp(TileGrid, 18, 240);
     }
 
     private static List<string> SplitPath(string? primaryTag)
@@ -148,8 +151,7 @@ public partial class HomePage : UserControl
         _path.AddRange(path);
         Refresh();
 
-        ContentLayer.Opacity = 0.2;
-        ContentLayer.BeginAnimation(OpacityProperty, new DoubleAnimation(0.2, 1, TimeSpan.FromMilliseconds(180)));
+        Animations.SlideInUp(ContentLayer, 14, 200);
     }
 
     private void Tile_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
