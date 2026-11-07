@@ -17,29 +17,32 @@
                     BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,1,0">
                 <Grid>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <StackPanel VerticalAlignment="Center" Margin="36,0">
+
+                    <!-- 告示切换按钮（文本上方，水平居中，尺寸加大） -->
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center"
+                                Margin="0,16,0,0">
+                        <Button x:Name="Notice1Button" Click="Notice1_Click" Width="44" Height="44"
+                                Background="Transparent" BorderThickness="0" ToolTip="1">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8B7;" FontSize="18"
+                                       Foreground="{DynamicResource TextPrimary}" />
+                        </Button>
+                        <Button x:Name="Notice2Button" Click="Notice2_Click" Width="44" Height="44"
+                                Background="Transparent" BorderThickness="0" ToolTip="2" Margin="10,0,0,0">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8A9;" FontSize="18"
+                                       Foreground="{DynamicResource TextPrimary}" />
+                        </Button>
+                    </StackPanel>
+
+                    <!-- 告示文本（垂直居中） -->
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="36,0">
                         <TextBlock Text="{DynamicResource About_Name}" FontSize="26" FontWeight="Bold"
                                    Foreground="{DynamicResource TextPrimary}" />
                         <TextBlock x:Name="NoticeText" Text="{DynamicResource Start_Notice1}" FontSize="13"
                                    Foreground="{DynamicResource TextSecondary}"
                                    TextWrapping="Wrap" LineHeight="22" Margin="0,14,0,0" />
-                    </StackPanel>
-                    <!-- 告示切换按钮（左侧告示板水平居中） -->
-                    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center"
-                                Margin="0,0,0,20">
-                        <Button x:Name="Notice1Button" Click="Notice1_Click" Width="34" Height="34"
-                                Background="Transparent" BorderThickness="0" ToolTip="1">
-                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8B7;" FontSize="14"
-                                       Foreground="{DynamicResource TextPrimary}" />
-                        </Button>
-                        <Button x:Name="Notice2Button" Click="Notice2_Click" Width="34" Height="34"
-                                Background="Transparent" BorderThickness="0" ToolTip="2" Margin="8,0,0,0">
-                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8A9;" FontSize="14"
-                                       Foreground="{DynamicResource TextPrimary}" />
-                        </Button>
                     </StackPanel>
                 </Grid>
             </Border>

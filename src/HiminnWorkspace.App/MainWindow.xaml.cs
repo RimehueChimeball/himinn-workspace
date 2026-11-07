@@ -104,12 +104,17 @@ public partial class MainWindow : Window
             if (!settings.SkipStartPage)
             {
                 StartView.Visibility = Visibility.Visible;
+                // 开始页全屏观感：隐藏标题栏与侧边任务栏
+                TitleBarBorder.Visibility = Visibility.Collapsed;
+                NavBorder.Visibility = Visibility.Collapsed;
             }
         };
 
         StartView.EnterRequested += () =>
         {
             StartView.Visibility = Visibility.Collapsed;
+            TitleBarBorder.Visibility = Visibility.Visible;
+            RefreshTaskBar();
             HomeView.PlayIntroAnimation();
         };
 
