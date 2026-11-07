@@ -12,6 +12,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shell;
 using HiminnWorkspace.App.Helpers;
 using HiminnWorkspace.App.Services;
+using WinForms = System.Windows.Forms;
 
 namespace HiminnWorkspace.App;
 
@@ -61,6 +62,8 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<NavItemViewModel> _navItems = new();
     private string _currentPage = "Home";
     private bool _settingsTempVisible;
+    private WinForms.NotifyIcon? _trayIcon;
+    private bool _exiting;
 
     public MainWindow()
     {
@@ -96,6 +99,59 @@ public partial class MainWindow : Window
             RefreshTaskBar();
             ShowPage(0);
         };
+
+        CreateTrayIcon();
+    }
+
+    /// <summary>创建托盘图标（右键菜单：打开/退出；双击打开）。</summary>
+    private void CreateTrayIcon()
+    {
+        try
+        {
+            _trayIcon = new WinForms.NotifyIcon
+            {
+                Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath ?? string.Empty),
+                Visible = true,
+                Text = "希敏工作空间",
+            };
+
+            var menu = new WinForms.ContextMenuStrip();
+            menu.Items.Add("打开", null, (_, _) => ShowFromTray());
+            menu.Items.Add("退出", null, (_, _) => ExitFromTray());
+            _trayIcon.ContextMenuStrip = menu;
+            _trayIcon.DoubleClick += (_, _) => ShowFromTray();
+        }
+        catch
+        {
+            // 托盘创建失败不影响主窗口使用
+        }
+    }
+
+    private void ShowFromTray()
+    {
+        Show();
+        WindowState = WindowState.Normal;
+        Activate();
+    }
+
+    private void ExitFromTray()
+    {
+        _exiting = true;
+        _trayIcon?.Dispose();
+        _trayIcon = null;
+        Close();
+    }
+
+    /// <summary>关闭窗口时最小化到托盘常驻，真正退出走托盘菜单。</summary>
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        if (!_exiting)
+        {
+            e.Cancel = true;
+            Hide();
+        }
+
+        base.OnClosing(e);
     }
 
     /// <summary>恢复 WS_CAPTION/SYSMENU（DWM 最大化/最小化动画需要）并设置 Windows 11 系统圆角。</summary>
