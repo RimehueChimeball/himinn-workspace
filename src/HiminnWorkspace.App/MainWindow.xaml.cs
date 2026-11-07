@@ -119,7 +119,14 @@ public partial class MainWindow : Window
             menu.Items.Add("打开", null, (_, _) => ShowFromTray());
             menu.Items.Add("退出", null, (_, _) => ExitFromTray());
             _trayIcon.ContextMenuStrip = menu;
-            _trayIcon.DoubleClick += (_, _) => ShowFromTray();
+            _trayIcon.MouseClick += (_, e) =>
+            {
+                // 左键与右键效果相同：弹出菜单
+                if (e.Button == WinForms.MouseButtons.Left)
+                {
+                    _trayIcon.ContextMenuStrip?.Show(WinForms.Cursor.Position);
+                }
+            };
         }
         catch
         {
@@ -127,7 +134,8 @@ public partial class MainWindow : Window
         }
     }
 
-    private void ShowFromTray()
+    /// <summary>显示主窗口并激活（托盘/单实例共用）。</summary>
+    public void ShowFromTray()
     {
         Show();
         WindowState = WindowState.Normal;
@@ -142,13 +150,52 @@ public partial class MainWindow : Window
         Close();
     }
 
-    /// <summary>关闭窗口时最小化到托盘常驻，真正退出走托盘菜单。</summary>
+    /// <summary>关闭窗口：按设置隐藏到托盘/直接退出；可选弹窗询问。</summary>
     protected override void OnClosing(CancelEventArgs e)
     {
-        if (!_exiting)
+        if (_exiting)
+        {
+            base.OnClosing(e);
+            return;
+        }
+
+        var settings = SettingsManager.LoadSettings();
+        var closeToTray = settings.CloseToTray;
+
+        if (settings.AskOnClose)
+        {
+            var result = MessageBox.Show(
+                Loc("CloseAsk_Message"),
+                Loc("CloseAsk_Title"),
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (result == MessageBoxResult.Yes)
+            {
+                e.Cancel = true;
+                Hide();
+            }
+            else
+            {
+                _exiting = true;
+                _trayIcon?.Dispose();
+                _trayIcon = null;
+            }
+
+            base.OnClosing(e);
+            return;
+        }
+
+        if (closeToTray)
         {
             e.Cancel = true;
             Hide();
+        }
+        else
+        {
+            _exiting = true;
+            _trayIcon?.Dispose();
+            _trayIcon = null;
         }
 
         base.OnClosing(e);

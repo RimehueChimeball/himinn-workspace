@@ -113,6 +113,15 @@ public static class LocalizationManager
         ["Input_MoveHint"] = "输入集合路径（如 /游戏/FPS），留空移回根目录。",
         ["Ctx_EditCollection"] = "编辑集合",
         ["Home_EditModeHint"] = "编辑集合模式：拖动实例到集合图标即可自动分类，再次点击编辑集合退出。",
+        ["Home_EmptyState"] = "主页还是空的\r\n拖入程序或右键添加，开始整理你的桌面。",
+        ["Instance_Missing"] = "文件缺失",
+        ["Settings_CloseBehavior"] = "关闭行为",
+        ["Settings_CloseWhen"] = "关闭窗口时",
+        ["Settings_CloseBehavior_Hide"] = "隐藏到托盘",
+        ["Settings_CloseBehavior_Exit"] = "直接退出",
+        ["Settings_AskOnClose"] = "关闭时询问",
+        ["CloseAsk_Title"] = "关闭希敏工作空间",
+        ["CloseAsk_Message"] = "关闭窗口时隐藏到托盘，还是直接退出？\r\n\r\n选择“是”隐藏到托盘，选择“否”直接退出。",
     };
 
     private static readonly Dictionary<string, string> EnUs = new()
@@ -215,6 +224,15 @@ public static class LocalizationManager
         ["Input_MoveHint"] = "Enter the collection path (e.g. /Games/FPS), empty to move back to root.",
         ["Ctx_EditCollection"] = "Edit Collection",
         ["Home_EditModeHint"] = "Edit collection mode: drag an instance onto a collection icon to categorize it; click Edit Collection again to exit.",
+        ["Home_EmptyState"] = "Home is empty\r\nDrag programs here or right-click to add.",
+        ["Instance_Missing"] = "File missing",
+        ["Settings_CloseBehavior"] = "Close Behavior",
+        ["Settings_CloseWhen"] = "When closing the window",
+        ["Settings_CloseBehavior_Hide"] = "Hide to Tray",
+        ["Settings_CloseBehavior_Exit"] = "Exit Directly",
+        ["Settings_AskOnClose"] = "Ask when closing",
+        ["CloseAsk_Title"] = "Close Himinn Workspace",
+        ["CloseAsk_Message"] = "Hide the window to the tray, or exit directly?\r\n\r\nYes = hide to tray, No = exit.",
     };
 
     private static ResourceDictionary? _strings;

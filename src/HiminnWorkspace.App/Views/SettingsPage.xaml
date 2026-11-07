@@ -329,6 +329,29 @@
                             </Grid>
                         </StackPanel>
                     </Border>
+
+                    <!-- 系统：关闭行为 -->
+                    <Border Style="{StaticResource SectionCard}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_CloseBehavior}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_CloseWhen}" />
+                                <WrapPanel Grid.Column="1">
+                                    <RadioButton x:Name="CloseToTrayRadio" Content="{DynamicResource Settings_CloseBehavior_Hide}"
+                                                 GroupName="CloseBehavior" Checked="CloseBehavior_Checked" Margin="0,0,20,8" />
+                                    <RadioButton x:Name="CloseExitRadio" Content="{DynamicResource Settings_CloseBehavior_Exit}"
+                                                 GroupName="CloseBehavior" Checked="CloseBehavior_Checked" Margin="0,0,20,8" />
+                                </WrapPanel>
+                            </Grid>
+                            <CheckBox x:Name="AskOnCloseCheck" Content="{DynamicResource Settings_AskOnClose}"
+                                      Checked="AskOnCloseCheck_Changed" Unchecked="AskOnCloseCheck_Changed"
+                                      Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
 
                 <!-- 实例管理 -->
@@ -400,6 +423,19 @@
                                                     <TextBlock Text="{Binding ExecutablePath}" FontSize="11"
                                                                Foreground="{DynamicResource TextSecondary}"
                                                                TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{DynamicResource Instance_Missing}" FontSize="11"
+                                                               Foreground="Red">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding FileMissing}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
                                                 </StackPanel>
                                                 <Button Grid.Column="2" Content="{DynamicResource Ctx_EditDetails}"
                                                         Click="InstanceEditDetails_Click" Tag="{Binding}"

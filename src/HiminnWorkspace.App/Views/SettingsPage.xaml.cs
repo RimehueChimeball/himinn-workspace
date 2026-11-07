@@ -148,6 +148,11 @@ public partial class SettingsPage : UserControl
             ?? LanguageBox.Items[0];
         LanguageBox.SelectedItem = currentLanguage;
         AboutLanguageBox.SelectedItem = currentLanguage;
+
+        // 关闭行为
+        CloseToTrayRadio.IsChecked = s.CloseToTray;
+        CloseExitRadio.IsChecked = !s.CloseToTray;
+        AskOnCloseCheck.IsChecked = s.AskOnClose;
     }
 
     private void UpdateCustomPanelVisibility(string? mode)
@@ -256,6 +261,26 @@ public partial class SettingsPage : UserControl
         ThemeManager.Refresh();
     }
 
+    private void CloseBehavior_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_initializing)
+        {
+            return;
+        }
+
+        SettingsManager.SaveCloseToTray(CloseToTrayRadio.IsChecked == true);
+    }
+
+    private void AskOnCloseCheck_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_initializing)
+        {
+            return;
+        }
+
+        SettingsManager.SaveAskOnClose(AskOnCloseCheck.IsChecked == true);
+    }
+
     private void Language_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_initializing || _updatingLanguage)
@@ -307,7 +332,12 @@ public partial class SettingsPage : UserControl
                 Name = saved.Name,
                 ExecutablePath = saved.ExecutablePath,
                 PrimaryTag = saved.PrimaryTag,
-                Icon = IconExtractor.GetIcon(saved.ExecutablePath),
+                CustomIconPath = saved.CustomIconPath,
+                Extension = saved.Extension,
+                FileMissing = !System.IO.File.Exists(saved.ExecutablePath),
+                Icon = !string.IsNullOrWhiteSpace(saved.CustomIconPath)
+                    ? IconExtractor.GetCustomIcon(saved.CustomIconPath) ?? IconExtractor.GetIcon(saved.ExecutablePath)
+                    : IconExtractor.GetIcon(saved.ExecutablePath),
             };
             foreach (var tag in saved.Tags)
             {

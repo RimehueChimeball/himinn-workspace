@@ -26,6 +26,9 @@ public class AppItem : INotifyPropertyChanged
     /// <summary>自定义图标路径（为空表示使用程序原始图标）。</summary>
     public string? CustomIconPath { get; set; }
 
+    /// <summary>目标文件缺失标记（实例页展示用）。</summary>
+    public bool FileMissing { get; set; }
+
     public string Name
     {
         get => _name;

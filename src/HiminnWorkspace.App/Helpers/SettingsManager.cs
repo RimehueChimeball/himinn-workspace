@@ -21,6 +21,8 @@ public static class AppDefaults
     public const double PanelOpacity = 50;
     public const string HomeLabelStyle = "System";
     public const string Language = "";
+    public const bool CloseToTray = true;
+    public const bool AskOnClose = true;
 
     /// <summary>默认任务栏按钮：主页、设置。</summary>
     public static List<TaskBarItem> CreateDefaultTaskBarItems() => new()
@@ -59,6 +61,12 @@ public sealed class UserSettings
 
     /// <summary>界面语言（zh-CN / en-US / 其他来自 Lang/*.json）。</summary>
     public string Language { get; set; } = AppDefaults.Language;
+
+    /// <summary>关闭窗口时隐藏到托盘（true）或直接退出（false）。</summary>
+    public bool CloseToTray { get; set; } = AppDefaults.CloseToTray;
+
+    /// <summary>关闭窗口时弹窗询问。</summary>
+    public bool AskOnClose { get; set; } = AppDefaults.AskOnClose;
 }
 
 /// <summary>任务栏按钮条目。</summary>
@@ -133,6 +141,8 @@ public static class SettingsManager
     public static void SavePanelOpacity(double opacity) => Save(s => s.PanelOpacity = opacity);
     public static void SaveHomeLabelStyle(string style) => Save(s => s.HomeLabelStyle = style);
     public static void SaveLanguage(string language) => Save(s => s.Language = language);
+    public static void SaveCloseToTray(bool closeToTray) => Save(s => s.CloseToTray = closeToTray);
+    public static void SaveAskOnClose(bool ask) => Save(s => s.AskOnClose = ask);
 
     /// <summary>自定义模式方案目录（%LOCALAPPDATA%\HiminnWorkspace\schemes）。</summary>
     public static string GetSchemesDirectory()

@@ -163,6 +163,7 @@ public partial class HomePage : UserControl
         }
 
         TileGrid.ItemsSource = tiles;
+        EmptyState.Visibility = tiles.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
         if (_path.Count > 0)
         {

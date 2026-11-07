@@ -34,6 +34,7 @@
                            Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
             </Border>
 
+            <Grid>
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <ScrollViewer.ContextMenu>
                     <ContextMenu>
@@ -151,6 +152,12 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ScrollViewer>
+                <Grid x:Name="EmptyState" Visibility="Collapsed" Background="Transparent">
+                    <TextBlock Text="{DynamicResource Home_EmptyState}" FontSize="15" TextAlignment="Center"
+                               Foreground="{DynamicResource TextSecondary}" LineHeight="24"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
+            </Grid>
         </DockPanel>
 
         <!-- 搜索层：空白处下滑呼出 -->
