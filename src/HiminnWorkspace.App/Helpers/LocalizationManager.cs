@@ -111,6 +111,8 @@ public static class LocalizationManager
         ["Ctx_EditDetails"] = "编辑详细…",
         ["Ctx_MoveToCollection"] = "移动到集合…",
         ["Input_MoveHint"] = "输入集合路径（如 /游戏/FPS），留空移回根目录。",
+        ["Ctx_EditCollection"] = "编辑集合",
+        ["Home_EditModeHint"] = "编辑集合模式：拖动实例到集合图标即可自动分类，再次点击编辑集合退出。",
     };
 
     private static readonly Dictionary<string, string> EnUs = new()
@@ -211,6 +213,8 @@ public static class LocalizationManager
         ["Ctx_EditDetails"] = "Edit Details…",
         ["Ctx_MoveToCollection"] = "Move to Collection…",
         ["Input_MoveHint"] = "Enter the collection path (e.g. /Games/FPS), empty to move back to root.",
+        ["Ctx_EditCollection"] = "Edit Collection",
+        ["Home_EditModeHint"] = "Edit collection mode: drag an instance onto a collection icon to categorize it; click Edit Collection again to exit.",
     };
 
     private static ResourceDictionary? _strings;

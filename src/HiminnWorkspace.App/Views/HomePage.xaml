@@ -25,10 +25,20 @@
                 </StackPanel>
             </Grid>
 
+            <!-- 编辑集合模式提示 -->
+            <Border x:Name="EditModeHint" DockPanel.Dock="Top" Visibility="Collapsed"
+                    Margin="16,6,16,0" Padding="10,6"
+                    Background="{DynamicResource SettingsCardBg}" BorderBrush="{DynamicResource CardBorder}"
+                    BorderThickness="1" CornerRadius="6">
+                <TextBlock Text="{DynamicResource Home_EditModeHint}" FontSize="12"
+                           Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+            </Border>
+
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <ScrollViewer.ContextMenu>
                     <ContextMenu>
                         <MenuItem Header="{DynamicResource Ctx_AddApp}" Click="AddApp_Click" />
+                        <MenuItem Header="{DynamicResource Ctx_EditCollection}" Click="ToggleEditCollection_Click" />
                     </ContextMenu>
                 </ScrollViewer.ContextMenu>
                 <ItemsControl x:Name="TileGrid" Margin="10,4,10,10">

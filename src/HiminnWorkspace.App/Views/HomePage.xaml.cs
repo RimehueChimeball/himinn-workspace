@@ -35,6 +35,7 @@ public partial class HomePage : UserControl
     private Point? _tileDragStart;
     private TileItem? _tileDragItem;
     private bool _suppressTileClick;
+    private bool _editMode;
 
     public HomePage()
     {
@@ -130,7 +131,7 @@ public partial class HomePage : UserControl
             foreach (var app in _items)
             {
                 var segments = SplitPath(app.PrimaryTag);
-                if (segments.Count > childPath.Count && StartsWithPath(segments, childPath))
+                if (segments.Count >= childPath.Count && StartsWithPath(segments, childPath))
                 {
                     preview.Add(app.Icon);
                     if (preview.Count >= 9)
@@ -240,8 +241,26 @@ public partial class HomePage : UserControl
             _tileDragStart = null;
             _tileDragItem = null;
             _suppressTileClick = true;
+
+            var source = sender as FrameworkElement;
+            if (source is not null)
+            {
+                source.Opacity = 0.4;
+            }
+
             DragDrop.DoDragDrop((DependencyObject)sender, dragged, DragDropEffects.Move);
+
+            if (source is not null)
+            {
+                source.Opacity = 1.0;
+            }
         }
+    }
+
+    private void ToggleEditCollection_Click(object sender, RoutedEventArgs e)
+    {
+        _editMode = !_editMode;
+        EditModeHint.Visibility = _editMode ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void Collection_Drop(object sender, DragEventArgs e)
