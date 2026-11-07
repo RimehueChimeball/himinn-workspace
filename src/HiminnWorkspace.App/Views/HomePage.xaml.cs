@@ -351,6 +351,34 @@ public partial class HomePage : UserControl
             return;
         }
 
+        // 集合移入另一个集合（嵌套移动）
+        if (target.IsCollection && dragged.IsCollection)
+        {
+            if (string.Equals(target.FullPath, dragged.FullPath, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            var collectionSegments = SplitPath(dragged.FullPath);
+            var targetSegments = SplitPath(target.FullPath);
+            var newPrefix = targetSegments.Concat(new[] { dragged.Name }).ToList();
+            foreach (var app in _items)
+            {
+                var segs = SplitPath(app.PrimaryTag);
+                if (segs.Count >= collectionSegments.Count && StartsWithPath(segs, collectionSegments))
+                {
+                    var rest = segs.Skip(collectionSegments.Count).ToList();
+                    var newSegs = newPrefix.Concat(rest).ToList();
+                    app.PrimaryTag = "/" + string.Join('/', newSegs);
+                }
+            }
+
+            Storage.Save(_items);
+            Refresh();
+            e.Handled = true;
+            return;
+        }
+
         if (!target.IsCollection || dragged.IsCollection || dragged.App is null)
         {
             return;
