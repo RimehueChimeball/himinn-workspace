@@ -136,8 +136,8 @@ public partial class HomePage : UserControl
         {
             CollectionHeader.Visibility = Visibility.Visible;
             CollectionTitle.Text = _path[^1];
-            // 上级是主页用主页图标；更深的层级用左箭头
-            BackGlyph.Text = _path.Count == 1 ? "\uE80F" : "\uE72B";
+            // 统一返回按钮：上级是主页显示叉叉，否则左箭头
+            BackGlyph.Text = _path.Count == 1 ? "\uE711" : "\uE72B";
         }
         else
         {

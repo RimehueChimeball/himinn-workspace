@@ -382,6 +382,7 @@
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
                                                 <Image Source="{Binding Icon}" Width="32" Height="32"
                                                        VerticalAlignment="Center"
@@ -391,6 +392,12 @@
                                                     <TextBlock Text="{Binding PrimaryTag}" FontSize="12"
                                                                Foreground="{DynamicResource TextSecondary}" />
                                                 </StackPanel>
+                                                <Button Grid.Column="2" Content="{DynamicResource Ctx_EditTags}"
+                                                        Click="InstanceEditTags_Click" Tag="{Binding}"
+                                                        VerticalAlignment="Center" />
+                                                <Button Grid.Column="3" Content="{DynamicResource Settings_TaskBar_Delete}"
+                                                        Click="InstanceRemove_Click" Tag="{Binding}"
+                                                        Margin="6,0,0,0" VerticalAlignment="Center" />
                                             </Grid>
                                         </Border>
                                     </DataTemplate>

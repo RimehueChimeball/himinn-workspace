@@ -6,11 +6,20 @@ using System.Windows.Media.Imaging;
 
 namespace HiminnWorkspace.App.Services;
 
-/// <summary>通过 Windows Shell 接口提取文件图标。</summary>
+/// <summary>
+/// 通过 Windows Shell 接口提取文件图标：优先 256px 大图标，快捷方式解析原始目标（无角标），
+/// 进程内按路径缓存。
+/// </summary>
 public static class IconExtractor
 {
-    private const uint SHGFI_ICON = 0x000000100;
-    private const uint SHGFI_LARGEICON = 0x000000000;
+    private const uint SHGFI_ICON = 0x100;
+    private const uint SHGFI_LARGEICON = 0x0;
+    private const uint SHGFI_SYSICONINDEX = 0x4000;
+    private const int SHIL_JUMBO = 0x4;
+    private const uint ILD_TRANSPARENT = 0x1;
+
+    private static readonly Dictionary<string, BitmapSource?> Cache = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly object Gate = new();
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
     private struct SHFILEINFO
@@ -26,6 +35,37 @@ public static class IconExtractor
         public string szTypeName;
     }
 
+    /// <summary>IImageList（comctl32）的 COM 接口，声明到 GetIcon 为止（vtable 顺序正确即可）。</summary>
+    [ComImport]
+    [Guid("46EB5926-582E-4017-9FDF-E8998DAA0950")]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IImageList
+    {
+        [PreserveSig]
+        int Add(IntPtr hbmImage, IntPtr hbmMask, ref int pi);
+
+        [PreserveSig]
+        int ReplaceIcon(int i, IntPtr hicon, ref int pi);
+
+        [PreserveSig]
+        int SetOverlayImage(int iImage, int iOverlay);
+
+        [PreserveSig]
+        int Replace(int i, IntPtr hbmImage, IntPtr hbmMask);
+
+        [PreserveSig]
+        int AddMasked(IntPtr hbmImage, int crMask, ref int pi);
+
+        [PreserveSig]
+        int Draw(IntPtr pimldp);
+
+        [PreserveSig]
+        int Remove(int i);
+
+        [PreserveSig]
+        int GetIcon(int i, uint flags, out IntPtr picon);
+    }
+
     [DllImport("shell32.dll", CharSet = CharSet.Auto)]
     private static extern IntPtr SHGetFileInfo(
         string pszPath,
@@ -34,16 +74,154 @@ public static class IconExtractor
         uint cbFileInfo,
         uint uFlags);
 
+    [DllImport("shell32.dll", EntryPoint = "#727")]
+    private static extern int SHGetImageList(int iImageList, ref Guid riid, out IImageList ppv);
+
     [DllImport("user32.dll")]
     private static extern bool DestroyIcon(IntPtr hIcon);
 
     public static BitmapSource? GetIcon(string path)
     {
-        if (!File.Exists(path))
+        if (string.IsNullOrWhiteSpace(path))
         {
             return null;
         }
 
+        lock (Gate)
+        {
+            if (Cache.TryGetValue(path, out var cached))
+            {
+                return cached;
+            }
+
+            var icon = ExtractIcon(path);
+            Cache[path] = icon;
+            return icon;
+        }
+    }
+
+    private static BitmapSource? ExtractIcon(string path)
+    {
+        var target = ResolveIconTarget(path);
+        if (string.IsNullOrWhiteSpace(target))
+        {
+            return null;
+        }
+
+        // 1) 256px：系统图标 Jumbo 列表
+        var jumbo = TryGetJumboIcon(target);
+        if (jumbo is not null)
+        {
+            return jumbo;
+        }
+
+        // 2) 回退 32px
+        return TryGetLargeIcon(target);
+    }
+
+    /// <summary>快捷方式解析为原始目标（避免快捷方式角标）；.url 用其 IconFile。</summary>
+    private static string? ResolveIconTarget(string path)
+    {
+        try
+        {
+            var ext = Path.GetExtension(path).ToLowerInvariant();
+
+            if (ext == ".lnk")
+            {
+                var shellType = Type.GetTypeFromProgID("WScript.Shell");
+                if (shellType is not null)
+                {
+                    dynamic shell = Activator.CreateInstance(shellType)!;
+                    dynamic shortcut = shell.CreateShortcut(path);
+                    string target = shortcut.TargetPath;
+                    if (!string.IsNullOrWhiteSpace(target) && File.Exists(target))
+                    {
+                        return target;
+                    }
+                }
+
+                return path;
+            }
+
+            if (ext == ".url")
+            {
+                foreach (var line in File.ReadAllLines(path))
+                {
+                    if (line.StartsWith("IconFile=", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var iconFile = line["IconFile=".Length..].Trim();
+                        if (!string.IsNullOrWhiteSpace(iconFile))
+                        {
+                            iconFile = Environment.ExpandEnvironmentVariables(iconFile);
+                            if (File.Exists(iconFile))
+                            {
+                                return iconFile;
+                            }
+                        }
+                    }
+                }
+
+                return path;
+            }
+
+            return path;
+        }
+        catch
+        {
+            return path;
+        }
+    }
+
+    private static BitmapSource? TryGetJumboIcon(string path)
+    {
+        try
+        {
+            var info = new SHFILEINFO();
+            var result = SHGetFileInfo(
+                path,
+                0,
+                ref info,
+                (uint)Marshal.SizeOf<SHFILEINFO>(),
+                SHGFI_SYSICONINDEX);
+
+            if (result == IntPtr.Zero)
+            {
+                return null;
+            }
+
+            var iid = typeof(IImageList).GUID;
+            if (SHGetImageList(SHIL_JUMBO, ref iid, out var imageList) != 0 || imageList is null)
+            {
+                return null;
+            }
+
+            if (imageList.GetIcon(info.iIcon, ILD_TRANSPARENT, out var hIcon) != 0 || hIcon == IntPtr.Zero)
+            {
+                return null;
+            }
+
+            try
+            {
+                var bitmap = Imaging.CreateBitmapSourceFromHIcon(
+                    hIcon,
+                    Int32Rect.Empty,
+                    BitmapSizeOptions.FromEmptyOptions());
+                bitmap.Freeze();
+                return bitmap;
+            }
+            finally
+            {
+                DestroyIcon(hIcon);
+            }
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static BitmapSource? TryGetLargeIcon(string path)
+    {
         var info = new SHFILEINFO();
         var result = SHGetFileInfo(
             path,
