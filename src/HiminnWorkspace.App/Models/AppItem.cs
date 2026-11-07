@@ -20,6 +20,9 @@ public class AppItem : INotifyPropertyChanged
     /// <summary>主标签（集合路径，如 "游戏/FPS"），留空表示在顶层主页。</summary>
     public string? PrimaryTag { get; set; }
 
+    /// <summary>文件后缀元数据（如 .exe / .lnk / .url），用于分类与辅助参数。</summary>
+    public string Extension { get; set; } = string.Empty;
+
     public string Name
     {
         get => _name;

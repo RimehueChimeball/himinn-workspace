@@ -71,21 +71,47 @@
                                         </ContextMenu>
                                     </Border.ContextMenu>
                                     <Grid>
+                                        <!-- 文件夹字形（集合且无预览内容时） -->
                                         <TextBlock x:Name="FolderGlyph" FontFamily="Segoe MDL2 Assets"
-                                                   Text="&#xE8B7;" FontSize="30"
+                                                   Text="&#xE8B7;" FontSize="26"
                                                    Foreground="{DynamicResource TextPrimary}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="Visibility" Value="Collapsed" />
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsCollection}" Value="True">
+                                                        <DataTrigger Binding="{Binding ShowFolderGlyph}" Value="True">
                                                             <Setter Property="Visibility" Value="Visible" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
                                             </TextBlock.Style>
                                         </TextBlock>
+                                        <!-- 集合内容预览（3x3） -->
+                                        <ItemsControl x:Name="PreviewGrid" ItemsSource="{Binding Preview}" Margin="4">
+                                            <ItemsControl.Style>
+                                                <Style TargetType="ItemsControl">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding ShowPreview}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ItemsControl.Style>
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <UniformGrid Columns="3" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Image Source="{Binding}" Width="15" Height="15" Margin="1.5"
+                                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <!-- 实例图标 -->
                                         <Image x:Name="AppIcon" Source="{Binding Icon}" Width="40" Height="40"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                                RenderOptions.BitmapScalingMode="HighQuality">

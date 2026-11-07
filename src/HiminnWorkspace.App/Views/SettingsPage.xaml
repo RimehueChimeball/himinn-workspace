@@ -338,11 +338,14 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <ui:TextBox x:Name="InstanceSearchBox" PlaceholderText="{DynamicResource Instance_SearchPlaceholder}"
                                             TextChanged="InstanceSearchBox_TextChanged" />
                                 <ui:Button Grid.Column="1" Content="{DynamicResource Filter_Edit}"
                                            Click="EditFilter_Click" Margin="8,0,0,0" />
+                                <ui:Button Grid.Column="2" Content="{DynamicResource Instance_Add}"
+                                           Click="AddInstance_Click" Margin="8,0,0,0" />
                             </Grid>
                             <ItemsControl x:Name="FilterChipBar" Margin="0,8,0,0">
                                 <ItemsControl.ItemsPanel>
@@ -374,6 +377,7 @@
                                             <Border.ContextMenu>
                                                 <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
                                                     <MenuItem Header="{DynamicResource Ctx_EditTags}" Click="InstanceEditTags_Click" />
+                                                    <MenuItem Header="{DynamicResource Ctx_EditDetails}" Click="InstanceEditDetails_Click" />
                                                     <MenuItem Header="{DynamicResource Ctx_Remove}" Click="InstanceRemove_Click" />
                                                 </ContextMenu>
                                             </Border.ContextMenu>
@@ -381,6 +385,7 @@
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
@@ -391,11 +396,17 @@
                                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
                                                     <TextBlock Text="{Binding PrimaryTag}" FontSize="12"
                                                                Foreground="{DynamicResource TextSecondary}" />
+                                                    <TextBlock Text="{Binding ExecutablePath}" FontSize="11"
+                                                               Foreground="{DynamicResource TextSecondary}"
+                                                               TextTrimming="CharacterEllipsis" />
                                                 </StackPanel>
-                                                <Button Grid.Column="2" Content="{DynamicResource Ctx_EditTags}"
-                                                        Click="InstanceEditTags_Click" Tag="{Binding}"
+                                                <Button Grid.Column="2" Content="{DynamicResource Ctx_EditDetails}"
+                                                        Click="InstanceEditDetails_Click" Tag="{Binding}"
                                                         VerticalAlignment="Center" />
-                                                <Button Grid.Column="3" Content="{DynamicResource Settings_TaskBar_Delete}"
+                                                <Button Grid.Column="3" Content="{DynamicResource Ctx_EditTags}"
+                                                        Click="InstanceEditTags_Click" Tag="{Binding}"
+                                                        Margin="6,0,0,0" VerticalAlignment="Center" />
+                                                <Button Grid.Column="4" Content="{DynamicResource Settings_TaskBar_Delete}"
                                                         Click="InstanceRemove_Click" Tag="{Binding}"
                                                         Margin="6,0,0,0" VerticalAlignment="Center" />
                                             </Grid>

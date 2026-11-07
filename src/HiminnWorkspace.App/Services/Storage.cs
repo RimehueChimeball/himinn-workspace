@@ -21,6 +21,7 @@ public static class Storage
         public string ExecutablePath { get; set; } = string.Empty;
         public List<string> Tags { get; set; } = new();
         public string? PrimaryTag { get; set; }
+        public string Extension { get; set; } = string.Empty;
     }
 
     public static IReadOnlyList<SavedApp> Load()
@@ -53,6 +54,9 @@ public static class Storage
                     ExecutablePath = i.ExecutablePath,
                     Tags = i.Tags.ToList(),
                     PrimaryTag = i.PrimaryTag,
+                    Extension = string.IsNullOrWhiteSpace(i.Extension)
+                        ? Path.GetExtension(i.ExecutablePath).ToLowerInvariant()
+                        : i.Extension,
                 })
                 .ToList();
             File.WriteAllText(FilePath, JsonSerializer.Serialize(list, JsonOptions));

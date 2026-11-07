@@ -20,7 +20,10 @@ public sealed class TileItem
     public string Name { get; init; } = string.Empty;
     public string FullPath { get; init; } = string.Empty;
     public AppItem? App { get; init; }
+    public List<ImageSource?> Preview { get; init; } = new();
     public ImageSource? Icon => App?.Icon;
+    public bool ShowPreview => IsCollection && Preview.Count > 0;
+    public bool ShowFolderGlyph => IsCollection && Preview.Count == 0;
 }
 
 /// <summary>移动端风格主页：集合（tag 路径）、实例网格、空白处下滑搜索。</summary>
@@ -41,6 +44,7 @@ public partial class HomePage : UserControl
                 Name = saved.Name,
                 ExecutablePath = saved.ExecutablePath,
                 PrimaryTag = saved.PrimaryTag,
+                Extension = saved.Extension,
                 Icon = IconExtractor.GetIcon(saved.ExecutablePath),
             };
             foreach (var tag in saved.Tags)
@@ -110,11 +114,27 @@ public partial class HomePage : UserControl
 
         foreach (var name in collections)
         {
+            var childPath = _path.Append(name).ToList();
+            var preview = new List<ImageSource?>();
+            foreach (var app in _items)
+            {
+                var segments = SplitPath(app.PrimaryTag);
+                if (app.Icon is not null && segments.Count > childPath.Count && StartsWithPath(segments, childPath))
+                {
+                    preview.Add(app.Icon);
+                    if (preview.Count >= 9)
+                    {
+                        break;
+                    }
+                }
+            }
+
             tiles.Add(new TileItem
             {
                 IsCollection = true,
                 Name = name,
-                FullPath = string.Join('/', _path.Append(name)),
+                FullPath = string.Join('/', childPath),
+                Preview = preview,
             });
         }
 
@@ -294,6 +314,7 @@ public partial class HomePage : UserControl
             {
                 Name = Path.GetFileNameWithoutExtension(file),
                 ExecutablePath = file,
+                Extension = ext,
                 Icon = IconExtractor.GetIcon(file),
             });
             changed = true;

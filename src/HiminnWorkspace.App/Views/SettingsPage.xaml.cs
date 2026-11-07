@@ -497,6 +497,64 @@ public partial class SettingsPage : UserControl
         }
     }
 
+    private void InstanceEditDetails_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not AppItem item)
+        {
+            return;
+        }
+
+        var dialog = new InstanceEditDialog(item.Name, item.ExecutablePath) { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var path = dialog.ResultFilePath;
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return;
+        }
+
+        item.Name = string.IsNullOrWhiteSpace(dialog.ResultDisplayName)
+            ? System.IO.Path.GetFileNameWithoutExtension(path)
+            : dialog.ResultDisplayName;
+        item.ExecutablePath = path;
+        item.Extension = System.IO.Path.GetExtension(path).ToLowerInvariant();
+        item.Icon = IconExtractor.GetIcon(path);
+
+        Storage.Save(_instanceItems);
+        LoadInstances();
+    }
+
+    private void AddInstance_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new InstanceEditDialog(string.Empty, string.Empty) { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var path = dialog.ResultFilePath;
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return;
+        }
+
+        _instanceItems.Add(new AppItem
+        {
+            Name = string.IsNullOrWhiteSpace(dialog.ResultDisplayName)
+                ? System.IO.Path.GetFileNameWithoutExtension(path)
+                : dialog.ResultDisplayName,
+            ExecutablePath = path,
+            Extension = System.IO.Path.GetExtension(path).ToLowerInvariant(),
+            Icon = IconExtractor.GetIcon(path),
+        });
+
+        Storage.Save(_instanceItems);
+        LoadInstances();
+    }
+
     private void InstanceRemove_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.DataContext is not AppItem item)

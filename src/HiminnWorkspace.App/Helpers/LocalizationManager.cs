@@ -103,6 +103,11 @@ public static class LocalizationManager
         ["Filter_Tags"] = "标签条件（同时满足）",
         ["Filter_Edit"] = "编辑筛选",
         ["Instance_SearchPlaceholder"] = "搜索实例…",
+        ["Instance_Add"] = "添加实例…",
+        ["InstanceEdit_Title"] = "编辑实例详情",
+        ["InstanceEdit_DisplayName"] = "备注（显示名称）",
+        ["InstanceEdit_Path"] = "目标文件路径",
+        ["Ctx_EditDetails"] = "编辑详细…",
     };
 
     private static readonly Dictionary<string, string> EnUs = new()
@@ -195,6 +200,11 @@ public static class LocalizationManager
         ["Filter_Tags"] = "Tag Conditions (all must match)",
         ["Filter_Edit"] = "Edit Filter",
         ["Instance_SearchPlaceholder"] = "Search instances…",
+        ["Instance_Add"] = "Add Instance…",
+        ["InstanceEdit_Title"] = "Instance Details",
+        ["InstanceEdit_DisplayName"] = "Note (Display Name)",
+        ["InstanceEdit_Path"] = "Target File Path",
+        ["Ctx_EditDetails"] = "Edit Details…",
     };
 
     private static ResourceDictionary? _strings;
