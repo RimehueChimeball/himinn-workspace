@@ -39,6 +39,7 @@ public partial class SettingsPage : UserControl
     };
 
     private bool _initializing = true;
+    private bool _loaded;
     private bool _updatingLanguage;
     private string _currentTab = "About";
     private readonly ObservableCollection<AppItem> _instanceItems = new();
@@ -60,6 +61,19 @@ public partial class SettingsPage : UserControl
         LoadSettings();
         ShowTab("About");
         _initializing = false;
+
+        Loaded += (_, _) =>
+        {
+            _loaded = true;
+            var panel = _currentTab switch
+            {
+                "About" => (FrameworkElement)AboutPanel,
+                "System" => SystemPanel,
+                "Instances" => InstancesPanel,
+                _ => PersonalizationPanel,
+            };
+            AnimatePanelChildren(panel);
+        };
     }
 
     private void PopulateFonts()
@@ -166,15 +180,18 @@ public partial class SettingsPage : UserControl
         SetTab(InstancesTab, tab == "Instances");
         SetTab(PersonalizationTab, tab == "Personalization");
 
-        // 通用进入动画：当前分类的卡片逐个向上滑动 + 淡入
-        var panel = tab switch
+        // 通用进入动画：当前分类的卡片逐个向上滑动 + 淡入（窗口加载后播放，避免首次跳变）
+        if (_loaded)
         {
-            "About" => (FrameworkElement)AboutPanel,
-            "System" => SystemPanel,
-            "Instances" => InstancesPanel,
-            _ => PersonalizationPanel,
-        };
-        AnimatePanelChildren(panel);
+            var panel = tab switch
+            {
+                "About" => (FrameworkElement)AboutPanel,
+                "System" => SystemPanel,
+                "Instances" => InstancesPanel,
+                _ => PersonalizationPanel,
+            };
+            AnimatePanelChildren(panel);
+        }
 
         if (tab == "Instances")
         {
@@ -192,7 +209,7 @@ public partial class SettingsPage : UserControl
         var index = 0;
         foreach (UIElement child in container.Children)
         {
-            Animations.SlideInUp(child, 18, 220, index * 40);
+            Animations.SlideInUp(child, 22, 380, index * 60);
             index++;
             if (index >= 8)
             {

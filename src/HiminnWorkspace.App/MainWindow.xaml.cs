@@ -307,7 +307,7 @@ public partial class MainWindow : Window
         }
 
         // 页面切换动画：向上滑动 + 淡入
-        Animations.SlideInUp(isHome ? (FrameworkElement)HomeView : SettingsView, 14, 220);
+        Animations.SlideInUp(isHome ? (FrameworkElement)HomeView : SettingsView, 14, 280);
     }
 
     private void NavItem_Click(object sender, RoutedEventArgs e)

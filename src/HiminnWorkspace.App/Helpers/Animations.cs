@@ -18,7 +18,7 @@ public static class Animations
         }
 
         element.Opacity = 0;
-        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var ease = new QuadraticEase { EasingMode = EasingMode.EaseOut };
 
         var opacity = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(milliseconds))
         {
@@ -41,7 +41,7 @@ public static class Animations
         var opacity = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(milliseconds))
         {
             BeginTime = TimeSpan.FromMilliseconds(delayMilliseconds),
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut },
         };
         element.BeginAnimation(UIElement.OpacityProperty, opacity);
     }

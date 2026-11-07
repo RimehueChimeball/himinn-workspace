@@ -53,7 +53,7 @@ public partial class HomePage : UserControl
 
         Refresh();
 
-        Loaded += (_, _) => Animations.SlideInUp(TileGrid, 18, 240);
+        Loaded += (_, _) => Animations.SlideInUp(TileGrid, 18, 320);
     }
 
     private static List<string> SplitPath(string? primaryTag)
@@ -151,7 +151,7 @@ public partial class HomePage : UserControl
         _path.AddRange(path);
         Refresh();
 
-        Animations.SlideInUp(ContentLayer, 14, 200);
+        Animations.SlideInUp(ContentLayer, 14, 300);
     }
 
     private void Tile_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
