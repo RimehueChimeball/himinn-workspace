@@ -22,6 +22,7 @@ public static class Storage
         public List<string> Tags { get; set; } = new();
         public string? PrimaryTag { get; set; }
         public string Extension { get; set; } = string.Empty;
+        public string? CustomIconPath { get; set; }
     }
 
     public static IReadOnlyList<SavedApp> Load()
@@ -57,13 +58,18 @@ public static class Storage
                     Extension = string.IsNullOrWhiteSpace(i.Extension)
                         ? Path.GetExtension(i.ExecutablePath).ToLowerInvariant()
                         : i.Extension,
+                    CustomIconPath = i.CustomIconPath,
                 })
                 .ToList();
             File.WriteAllText(FilePath, JsonSerializer.Serialize(list, JsonOptions));
+            Changed?.Invoke();
         }
         catch
         {
             // 持久化失败不打断使用
         }
     }
+
+    /// <summary>数据保存后触发（供页面自动刷新）。</summary>
+    public static event Action? Changed;
 }

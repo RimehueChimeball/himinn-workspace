@@ -107,7 +107,10 @@ public static class LocalizationManager
         ["InstanceEdit_Title"] = "编辑实例详情",
         ["InstanceEdit_DisplayName"] = "备注（显示名称）",
         ["InstanceEdit_Path"] = "目标文件路径",
+        ["InstanceEdit_UseCustomIcon"] = "使用自定义图标",
         ["Ctx_EditDetails"] = "编辑详细…",
+        ["Ctx_MoveToCollection"] = "移动到集合…",
+        ["Input_MoveHint"] = "输入集合路径（如 /游戏/FPS），留空移回根目录。",
     };
 
     private static readonly Dictionary<string, string> EnUs = new()
@@ -204,7 +207,10 @@ public static class LocalizationManager
         ["InstanceEdit_Title"] = "Instance Details",
         ["InstanceEdit_DisplayName"] = "Note (Display Name)",
         ["InstanceEdit_Path"] = "Target File Path",
+        ["InstanceEdit_UseCustomIcon"] = "Use Custom Icon",
         ["Ctx_EditDetails"] = "Edit Details…",
+        ["Ctx_MoveToCollection"] = "Move to Collection…",
+        ["Input_MoveHint"] = "Enter the collection path (e.g. /Games/FPS), empty to move back to root.",
     };
 
     private static ResourceDictionary? _strings;

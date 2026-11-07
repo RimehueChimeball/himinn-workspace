@@ -32,11 +32,21 @@ public partial class HomePage : UserControl
     private readonly ObservableCollection<AppItem> _items = new();
     private readonly List<string> _path = new();
     private Point? _dragStart;
+    private Point? _tileDragStart;
+    private TileItem? _tileDragItem;
+    private bool _suppressTileClick;
 
     public HomePage()
     {
         InitializeComponent();
+        ReloadFromStorage();
+        Loaded += (_, _) => Animations.SlideInUp(TileGrid, 18, 320);
+        Storage.Changed += () => Dispatcher.BeginInvoke(ReloadFromStorage);
+    }
 
+    private void ReloadFromStorage()
+    {
+        _items.Clear();
         foreach (var saved in Storage.Load())
         {
             var item = new AppItem
@@ -45,7 +55,10 @@ public partial class HomePage : UserControl
                 ExecutablePath = saved.ExecutablePath,
                 PrimaryTag = saved.PrimaryTag,
                 Extension = saved.Extension,
-                Icon = IconExtractor.GetIcon(saved.ExecutablePath),
+                CustomIconPath = saved.CustomIconPath,
+                Icon = !string.IsNullOrWhiteSpace(saved.CustomIconPath)
+                    ? IconExtractor.GetCustomIcon(saved.CustomIconPath) ?? IconExtractor.GetIcon(saved.ExecutablePath)
+                    : IconExtractor.GetIcon(saved.ExecutablePath),
             };
             foreach (var tag in saved.Tags)
             {
@@ -56,8 +69,6 @@ public partial class HomePage : UserControl
         }
 
         Refresh();
-
-        Loaded += (_, _) => Animations.SlideInUp(TileGrid, 18, 320);
     }
 
     private static List<string> SplitPath(string? primaryTag)
@@ -119,7 +130,7 @@ public partial class HomePage : UserControl
             foreach (var app in _items)
             {
                 var segments = SplitPath(app.PrimaryTag);
-                if (app.Icon is not null && segments.Count > childPath.Count && StartsWithPath(segments, childPath))
+                if (segments.Count > childPath.Count && StartsWithPath(segments, childPath))
                 {
                     preview.Add(app.Icon);
                     if (preview.Count >= 9)
@@ -176,6 +187,12 @@ public partial class HomePage : UserControl
 
     private void Tile_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
+        if (_suppressTileClick)
+        {
+            _suppressTileClick = false;
+            return;
+        }
+
         if (sender is not FrameworkElement { Tag: TileItem tile })
         {
             return;
@@ -191,6 +208,80 @@ public partial class HomePage : UserControl
         {
             Launcher.Launch(tile.App.ExecutablePath);
         }
+    }
+
+    private void Tile_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: TileItem tile })
+        {
+            _tileDragStart = e.GetPosition(this);
+            _tileDragItem = tile;
+            _suppressTileClick = false;
+        }
+    }
+
+    private void Tile_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (_tileDragStart is null || _tileDragItem is null || e.LeftButton != MouseButtonState.Pressed)
+        {
+            return;
+        }
+
+        if (_tileDragItem.IsCollection)
+        {
+            return;
+        }
+
+        var position = e.GetPosition(this);
+        if (Math.Abs(position.X - _tileDragStart.Value.X) > 12 ||
+            Math.Abs(position.Y - _tileDragStart.Value.Y) > 12)
+        {
+            var dragged = _tileDragItem;
+            _tileDragStart = null;
+            _tileDragItem = null;
+            _suppressTileClick = true;
+            DragDrop.DoDragDrop((DependencyObject)sender, dragged, DragDropEffects.Move);
+        }
+    }
+
+    private void Collection_Drop(object sender, DragEventArgs e)
+    {
+        if (e.Data.GetData(typeof(TileItem)) is not TileItem dragged ||
+            dragged.IsCollection || dragged.App is null)
+        {
+            return;
+        }
+
+        if ((sender as FrameworkElement)?.Tag is not TileItem target || !target.IsCollection)
+        {
+            return;
+        }
+
+        dragged.App.PrimaryTag = target.FullPath;
+        Storage.Save(_items);
+        Refresh();
+        e.Handled = true;
+    }
+
+    private void MoveToCollection_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not TileItem { App: { } app })
+        {
+            return;
+        }
+
+        var dialog = new InputDialog(app.PrimaryTag ?? string.Empty) { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var text = dialog.InputText.Trim();
+        app.PrimaryTag = string.IsNullOrWhiteSpace(text) || text is "/" or "\\"
+            ? null
+            : "/" + text.Trim('/', '\\').Replace('\\', '/');
+        Storage.Save(_items);
+        Refresh();
     }
 
     private void BackButton_Click(object sender, RoutedEventArgs e)

@@ -4,19 +4,28 @@ using Microsoft.Win32;
 
 namespace HiminnWorkspace.App.Dialogs;
 
-/// <summary>实例详情编辑对话框：备注（显示名）+ 目标文件路径。</summary>
+/// <summary>实例详情编辑对话框：备注（显示名）+ 目标文件路径 + 可选自定义图标。</summary>
 public partial class InstanceEditDialog : Wpf.Ui.Controls.FluentWindow
 {
-    public InstanceEditDialog(string displayName, string filePath)
+    public InstanceEditDialog(string displayName, string filePath, string? customIconPath = null)
     {
         InitializeComponent();
         DisplayNameBox.Text = displayName;
         PathBox.Text = filePath;
+        CustomIconBox.Text = customIconPath ?? string.Empty;
+        UseCustomIconCheck.IsChecked = !string.IsNullOrWhiteSpace(customIconPath);
+        CustomIconRow.IsEnabled = UseCustomIconCheck.IsChecked == true;
+        UseCustomIconCheck.Checked += (_, _) => CustomIconRow.IsEnabled = true;
+        UseCustomIconCheck.Unchecked += (_, _) => CustomIconRow.IsEnabled = false;
     }
 
     public string ResultDisplayName => DisplayNameBox.Text.Trim();
 
     public string ResultFilePath => PathBox.Text.Trim();
+
+    public bool ResultUseCustomIcon => UseCustomIconCheck.IsChecked == true;
+
+    public string ResultCustomIconPath => ResultUseCustomIcon ? CustomIconBox.Text.Trim() : string.Empty;
 
     private void Browse_Click(object sender, RoutedEventArgs e)
     {
@@ -34,6 +43,21 @@ public partial class InstanceEditDialog : Wpf.Ui.Controls.FluentWindow
             {
                 DisplayNameBox.Text = Path.GetFileNameWithoutExtension(dialog.FileName);
             }
+        }
+    }
+
+    private void BrowseIcon_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "选择图标",
+            Filter = "图标/图片 (*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif)|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif|程序 (*.exe;*.dll)|*.exe;*.dll",
+            Multiselect = false,
+        };
+
+        if (dialog.ShowDialog(this) == true)
+        {
+            CustomIconBox.Text = dialog.FileName;
         }
     }
 

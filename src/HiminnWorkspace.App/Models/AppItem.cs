@@ -23,6 +23,9 @@ public class AppItem : INotifyPropertyChanged
     /// <summary>文件后缀元数据（如 .exe / .lnk / .url），用于分类与辅助参数。</summary>
     public string Extension { get; set; } = string.Empty;
 
+    /// <summary>自定义图标路径（为空表示使用程序原始图标）。</summary>
+    public string? CustomIconPath { get; set; }
+
     public string Name
     {
         get => _name;

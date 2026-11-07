@@ -106,6 +106,36 @@ public static class IconExtractor
         }
     }
 
+    /// <summary>加载用户指定的自定义图标（图片/ico 直接加载，其他按系统图标提取）。</summary>
+    public static BitmapSource? GetCustomIcon(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+        {
+            return null;
+        }
+
+        try
+        {
+            var ext = Path.GetExtension(path).ToLowerInvariant();
+            if (ext is ".png" or ".jpg" or ".jpeg" or ".bmp" or ".gif" or ".ico")
+            {
+                var bitmap = new BitmapImage();
+                bitmap.BeginInit();
+                bitmap.UriSource = new Uri(path);
+                bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                bitmap.EndInit();
+                bitmap.Freeze();
+                return bitmap;
+            }
+
+            return GetIcon(path);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     private static BitmapSource? ExtractIcon(string path)
     {
         try

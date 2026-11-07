@@ -43,10 +43,24 @@
                                 <!-- 图标（唯一可点击区域） -->
                                 <Border Width="64" Height="64" CornerRadius="14" HorizontalAlignment="Center"
                                         Background="{DynamicResource CardBg}" Cursor="Hand"
-                                        Tag="{Binding}" MouseLeftButtonUp="Tile_MouseLeftButtonUp">
+                                        Tag="{Binding}" MouseLeftButtonUp="Tile_MouseLeftButtonUp"
+                                        AllowDrop="True" Drop="Collection_Drop"
+                                        PreviewMouseLeftButtonDown="Tile_MouseLeftButtonDown"
+                                        PreviewMouseMove="Tile_MouseMove">
                                     <Border.ContextMenu>
                                         <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
                                             <MenuItem Header="{DynamicResource Ctx_EditTags}" Click="EditTags_Click">
+                                                <MenuItem.Style>
+                                                    <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding App}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </MenuItem.Style>
+                                            </MenuItem>
+                                            <MenuItem Header="{DynamicResource Ctx_MoveToCollection}" Click="MoveToCollection_Click">
                                                 <MenuItem.Style>
                                                     <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
                                                         <Style.Triggers>

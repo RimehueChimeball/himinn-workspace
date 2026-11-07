@@ -62,6 +62,7 @@ public partial class SettingsPage : UserControl
         LoadSettings();
         ShowTab("About");
         _initializing = false;
+        Storage.Changed += () => Dispatcher.BeginInvoke(LoadInstances);
 
         Loaded += (_, _) =>
         {
@@ -504,7 +505,10 @@ public partial class SettingsPage : UserControl
             return;
         }
 
-        var dialog = new InstanceEditDialog(item.Name, item.ExecutablePath) { Owner = Window.GetWindow(this) };
+        var dialog = new InstanceEditDialog(item.Name, item.ExecutablePath, item.CustomIconPath)
+        {
+            Owner = Window.GetWindow(this),
+        };
         if (dialog.ShowDialog() != true)
         {
             return;
@@ -522,7 +526,12 @@ public partial class SettingsPage : UserControl
             : dialog.ResultDisplayName;
         item.ExecutablePath = target;
         item.Extension = targetExt;
-        item.Icon = IconExtractor.GetIcon(target);
+        item.CustomIconPath = dialog.ResultUseCustomIcon && !string.IsNullOrWhiteSpace(dialog.ResultCustomIconPath)
+            ? dialog.ResultCustomIconPath
+            : null;
+        item.Icon = !string.IsNullOrWhiteSpace(item.CustomIconPath)
+            ? IconExtractor.GetCustomIcon(item.CustomIconPath) ?? IconExtractor.GetIcon(target)
+            : IconExtractor.GetIcon(target);
 
         Storage.Save(_instanceItems);
         LoadInstances();
@@ -543,6 +552,9 @@ public partial class SettingsPage : UserControl
         }
 
         var (target, targetExt) = ShortcutResolver.Resolve(path);
+        var customIcon = dialog.ResultUseCustomIcon && !string.IsNullOrWhiteSpace(dialog.ResultCustomIconPath)
+            ? dialog.ResultCustomIconPath
+            : null;
         _instanceItems.Add(new AppItem
         {
             Name = string.IsNullOrWhiteSpace(dialog.ResultDisplayName)
@@ -550,7 +562,10 @@ public partial class SettingsPage : UserControl
                 : dialog.ResultDisplayName,
             ExecutablePath = target,
             Extension = targetExt,
-            Icon = IconExtractor.GetIcon(target),
+            CustomIconPath = customIcon,
+            Icon = !string.IsNullOrWhiteSpace(customIcon)
+                ? IconExtractor.GetCustomIcon(customIcon) ?? IconExtractor.GetIcon(target)
+                : IconExtractor.GetIcon(target),
         });
 
         Storage.Save(_instanceItems);
