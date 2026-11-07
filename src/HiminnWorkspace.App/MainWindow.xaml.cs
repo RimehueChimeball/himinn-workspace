@@ -10,6 +10,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Shell;
 using HiminnWorkspace.App.Helpers;
+using HiminnWorkspace.App.Services;
 
 namespace HiminnWorkspace.App;
 
@@ -19,6 +20,7 @@ public sealed class NavItemViewModel : INotifyPropertyChanged
     public string Title { get; init; } = string.Empty;
     public string Icon { get; init; } = string.Empty;
     public string Page { get; init; } = string.Empty;
+    public string ExecutablePath { get; init; } = string.Empty;
 
     private bool _isSelected;
     public bool IsSelected
@@ -57,6 +59,7 @@ public partial class MainWindow : Window
 
     private readonly ObservableCollection<NavItemViewModel> _navItems = new();
     private string _currentPage = "Home";
+    private bool _settingsTempVisible;
 
     public MainWindow()
     {
@@ -78,11 +81,12 @@ public partial class MainWindow : Window
         WindowChrome.SetIsHitTestVisibleInChrome(CloseButton, true);
 
         NavItems.ItemsSource = _navItems;
-        SettingsView.GoHomeRequested += () => ShowPage(0);
+        SettingsView.GoHomeRequested += OnSettingsGoHome;
 
         StateChanged += OnWindowStateChanged;
         SettingsManager.Changed += () => Dispatcher.BeginInvoke(ApplyAppearance);
         ThemeManager.ThemeChanged += () => Dispatcher.BeginInvoke(ApplyAppearance);
+        LocalizationManager.LanguageChanged += () => Dispatcher.BeginInvoke(RefreshTaskBar);
 
         Loaded += (_, _) =>
         {
@@ -247,18 +251,46 @@ public partial class MainWindow : Window
                 new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(220)));
         }
 
-        _navItems.Clear();
-        foreach (var item in settings.TaskBarItems)
+        // 固定按钮 + 当前打开页面的临时按钮（设置页未固定到任务栏时动态出现）
+        var items = new List<TaskBarItem>(settings.TaskBarItems);
+        if (_settingsTempVisible &&
+            !items.Any(i => string.Equals(i.Page, "Settings", StringComparison.OrdinalIgnoreCase)))
         {
+            items.Add(new TaskBarItem
+            {
+                Id = "__temp_settings",
+                Title = "设置",
+                Icon = "\uE713",
+                Page = "Settings",
+            });
+        }
+
+        _navItems.Clear();
+        foreach (var item in items)
+        {
+            var title = item.Page switch
+            {
+                "Home" => Loc("Nav_Home"),
+                "Settings" => Loc("Nav_Settings"),
+                _ => item.Title,
+            };
+
             _navItems.Add(new NavItemViewModel
             {
-                Title = item.Title,
+                Title = title,
                 Icon = string.IsNullOrWhiteSpace(item.Icon) ? "\uE8B7" : item.Icon,
                 Page = item.Page,
+                ExecutablePath = item.ExecutablePath,
                 IsSelected = string.Equals(item.Page, _currentPage, StringComparison.OrdinalIgnoreCase),
             });
         }
+
+        // 通用动画：任务栏按钮整体刷新
+        Animations.SlideInUp(NavItems, 12, 260);
     }
+
+    private static string Loc(string key) =>
+        Application.Current?.TryFindResource(key) as string ?? key;
 
     private static Brush GetWindowBg()
     {
@@ -297,9 +329,16 @@ public partial class MainWindow : Window
     private void ShowPage(int index)
     {
         _currentPage = index == 0 ? "Home" : "Settings";
+        if (index == 1)
+        {
+            _settingsTempVisible = true;
+        }
+
         var isHome = index == 0;
         HomeView.Visibility = isHome ? Visibility.Visible : Visibility.Collapsed;
         SettingsView.Visibility = isHome ? Visibility.Collapsed : Visibility.Visible;
+
+        RefreshTaskBar();
 
         foreach (var item in _navItems)
         {
@@ -308,6 +347,20 @@ public partial class MainWindow : Window
 
         // 页面切换动画：向上滑动 + 淡入
         Animations.SlideInUp(isHome ? (FrameworkElement)HomeView : SettingsView, 14, 280);
+    }
+
+    /// <summary>设置页关闭按钮（X）：未固定到任务栏时移除临时按钮，再回主页。</summary>
+    private void OnSettingsGoHome()
+    {
+        var settings = SettingsManager.LoadSettings();
+        var isFixed = settings.TaskBarItems.Any(i =>
+            string.Equals(i.Page, "Settings", StringComparison.OrdinalIgnoreCase));
+        if (!isFixed)
+        {
+            _settingsTempVisible = false;
+        }
+
+        ShowPage(0);
     }
 
     private void NavItem_Click(object sender, RoutedEventArgs e)
@@ -325,7 +378,10 @@ public partial class MainWindow : Window
         {
             ShowPage(1);
         }
-        // 自定义按钮暂不处理（半成品）
+        else if (!string.IsNullOrWhiteSpace(item.ExecutablePath))
+        {
+            Launcher.Launch(item.ExecutablePath);
+        }
     }
 
     private void Home_Click(object sender, RoutedEventArgs e) => ShowPage(0);

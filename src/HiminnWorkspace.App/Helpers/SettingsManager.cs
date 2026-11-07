@@ -68,8 +68,11 @@ public sealed class TaskBarItem
     public string Title { get; set; } = string.Empty;
     public string Icon { get; set; } = string.Empty;
 
-    /// <summary>内置页面：Home / Settings；自定义按钮暂不生效（半成品）。</summary>
+    /// <summary>内置页面：Home / Settings；空字符串表示运行程序。</summary>
     public string Page { get; set; } = string.Empty;
+
+    /// <summary>运行程序的路径（Page 为空时使用）。</summary>
+    public string ExecutablePath { get; set; } = string.Empty;
 }
 
 /// <summary>设置的本地持久化（JSON，存放于 %LOCALAPPDATA%\HiminnWorkspace）。</summary>

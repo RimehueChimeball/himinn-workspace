@@ -204,9 +204,9 @@ public sealed class ThemeManager
             var effect = new System.Windows.Media.Effects.DropShadowEffect
             {
                 Color = Colors.Black,
-                BlurRadius = 2.5,
+                BlurRadius = 4,
                 ShadowDepth = 0,
-                Opacity = 0.9,
+                Opacity = 1,
             };
             effect.Freeze();
             app.Resources["HomeLabelEffect"] = effect;

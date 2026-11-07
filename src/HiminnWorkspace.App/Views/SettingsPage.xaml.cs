@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using HiminnWorkspace.App.Dialogs;
 using HiminnWorkspace.App.Helpers;
@@ -43,7 +44,7 @@ public partial class SettingsPage : UserControl
     private bool _updatingLanguage;
     private string _currentTab = "About";
     private readonly ObservableCollection<AppItem> _instanceItems = new();
-    private List<TaskBarItem> _taskBarItems = new();
+    private readonly ObservableCollection<TaskBarItem> _taskBarItems = new();
 
     public SettingsPage()
     {
@@ -126,9 +127,14 @@ public partial class SettingsPage : UserControl
         ImageRadio.IsChecked = s.BackgroundMode == "Image";
         WallpaperPathBox.Text = s.WallpaperPath ?? string.Empty;
 
-        // 任务栏
-        TaskBarVisibleCheck.IsChecked = s.TaskBarVisible;
-        _taskBarItems = new List<TaskBarItem>(s.TaskBarItems);
+        // 任务栏（勾选=隐藏任务栏）
+        TaskBarVisibleCheck.IsChecked = !s.TaskBarVisible;
+        _taskBarItems.Clear();
+        foreach (var item in s.TaskBarItems)
+        {
+            _taskBarItems.Add(item);
+        }
+
         TaskBarItemList.ItemsSource = _taskBarItems;
 
         // 主页实例显示名称样式
@@ -234,7 +240,8 @@ public partial class SettingsPage : UserControl
             return;
         }
 
-        SettingsManager.SaveTaskBarVisible(TaskBarVisibleCheck.IsChecked == true);
+        // 勾选“隐藏任务栏”表示任务栏不可见
+        SettingsManager.SaveTaskBarVisible(TaskBarVisibleCheck.IsChecked != true);
     }
 
     private void HomeLabelStyle_Checked(object sender, RoutedEventArgs e)
@@ -509,10 +516,19 @@ public partial class SettingsPage : UserControl
             return;
         }
 
-        _taskBarItems.RemoveAll(i => i.Id == item.Id);
-        TaskBarItemList.ItemsSource = null;
-        TaskBarItemList.ItemsSource = _taskBarItems;
-        SettingsManager.SaveTaskBarItems(_taskBarItems);
+        // 主页按钮常驻，不允许删除
+        if (string.Equals(item.Page, "Home", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var existing = _taskBarItems.FirstOrDefault(i => i.Id == item.Id);
+        if (existing is not null)
+        {
+            _taskBarItems.Remove(existing);
+        }
+
+        SettingsManager.SaveTaskBarItems(_taskBarItems.ToList());
     }
 
     private void AddTaskBarItem_Click(object sender, RoutedEventArgs e)
@@ -532,9 +548,92 @@ public partial class SettingsPage : UserControl
         });
 
         NewTaskBarTitleBox.Clear();
-        TaskBarItemList.ItemsSource = null;
-        TaskBarItemList.ItemsSource = _taskBarItems;
-        SettingsManager.SaveTaskBarItems(_taskBarItems);
+        SettingsManager.SaveTaskBarItems(_taskBarItems.ToList());
+    }
+
+    private void AddTaskBarApp_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Add App",
+            Filter = "应用 (*.exe;*.lnk;*.url)|*.exe;*.lnk;*.url",
+            Multiselect = false,
+        };
+
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true)
+        {
+            return;
+        }
+
+        var path = dialog.FileName;
+        _taskBarItems.Add(new TaskBarItem
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Title = System.IO.Path.GetFileNameWithoutExtension(path),
+            Icon = "\uE8B7",
+            Page = string.Empty,
+            ExecutablePath = path,
+        });
+
+        SettingsManager.SaveTaskBarItems(_taskBarItems.ToList());
+    }
+
+    // ---------- 任务栏拖动排序 ----------
+
+    private TaskBarItem? _draggingTaskBarItem;
+
+    private void TaskBarDragHandle_MouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is TaskBarItem item)
+        {
+            _draggingTaskBarItem = item;
+            (sender as UIElement)?.CaptureMouse();
+        }
+    }
+
+    private void TaskBarDragHandle_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (_draggingTaskBarItem is null || e.LeftButton != MouseButtonState.Pressed)
+        {
+            return;
+        }
+
+        var position = e.GetPosition(TaskBarItemList);
+        var targetIndex = FindTaskBarTargetIndex(position.Y);
+        var currentIndex = _taskBarItems.IndexOf(_draggingTaskBarItem);
+        if (targetIndex >= 0 && currentIndex >= 0 && targetIndex != currentIndex)
+        {
+            _taskBarItems.Move(currentIndex, targetIndex);
+        }
+    }
+
+    private void TaskBarDragHandle_MouseUp(object sender, MouseButtonEventArgs e)
+    {
+        if (_draggingTaskBarItem is null)
+        {
+            return;
+        }
+
+        (sender as UIElement)?.ReleaseMouseCapture();
+        _draggingTaskBarItem = null;
+        SettingsManager.SaveTaskBarItems(_taskBarItems.ToList());
+    }
+
+    private int FindTaskBarTargetIndex(double y)
+    {
+        for (var i = 0; i < _taskBarItems.Count; i++)
+        {
+            if (TaskBarItemList.ItemContainerGenerator.ContainerFromItem(_taskBarItems[i]) is FrameworkElement container)
+            {
+                var top = container.TranslatePoint(new Point(0, 0), TaskBarItemList).Y;
+                if (y < top + container.ActualHeight / 2)
+                {
+                    return i;
+                }
+            }
+        }
+
+        return _taskBarItems.Count - 1;
     }
 
     // ---------- 自定义模式方案 ----------
