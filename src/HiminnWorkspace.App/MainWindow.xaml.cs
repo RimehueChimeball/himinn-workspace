@@ -10,6 +10,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Shell;
+using HiminnWorkspace.App.Dialogs;
 using HiminnWorkspace.App.Helpers;
 using HiminnWorkspace.App.Services;
 using WinForms = System.Windows.Forms;
@@ -164,22 +165,27 @@ public partial class MainWindow : Window
 
         if (settings.AskOnClose)
         {
-            var result = MessageBox.Show(
-                Loc("CloseAsk_Message"),
-                Loc("CloseAsk_Title"),
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question);
-
-            if (result == MessageBoxResult.Yes)
+            var dialog = new CloseConfirmDialog(settings.AskOnClose) { Owner = this };
+            if (dialog.ShowDialog() != true)
             {
+                // 取消：不关闭
                 e.Cancel = true;
-                Hide();
+                base.OnClosing(e);
+                return;
             }
-            else
+
+            SettingsManager.SaveAskOnClose(dialog.ResultAskOnClose);
+
+            if (dialog.ResultAction == CloseAction.Exit)
             {
                 _exiting = true;
                 _trayIcon?.Dispose();
                 _trayIcon = null;
+            }
+            else
+            {
+                e.Cancel = true;
+                Hide();
             }
 
             base.OnClosing(e);

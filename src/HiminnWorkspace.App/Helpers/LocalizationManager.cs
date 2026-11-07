@@ -121,7 +121,8 @@ public static class LocalizationManager
         ["Settings_CloseBehavior_Exit"] = "直接退出",
         ["Settings_AskOnClose"] = "关闭时询问",
         ["CloseAsk_Title"] = "关闭希敏工作空间",
-        ["CloseAsk_Message"] = "关闭窗口时隐藏到托盘，还是直接退出？\r\n\r\n选择“是”隐藏到托盘，选择“否”直接退出。",
+        ["CloseAsk_Message"] = "关闭窗口时隐藏到托盘，还是直接退出？",
+        ["CloseAsk_Cancel"] = "取消",
     };
 
     private static readonly Dictionary<string, string> EnUs = new()
@@ -232,7 +233,8 @@ public static class LocalizationManager
         ["Settings_CloseBehavior_Exit"] = "Exit Directly",
         ["Settings_AskOnClose"] = "Ask when closing",
         ["CloseAsk_Title"] = "Close Himinn Workspace",
-        ["CloseAsk_Message"] = "Hide the window to the tray, or exit directly?\r\n\r\nYes = hide to tray, No = exit.",
+        ["CloseAsk_Message"] = "Hide the window to the tray, or exit directly?",
+        ["CloseAsk_Cancel"] = "Cancel",
     };
 
     private static ResourceDictionary? _strings;

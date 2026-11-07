@@ -1,0 +1,23 @@
+<ui:FluentWindow x:Class="HiminnWorkspace.App.Dialogs.CloseConfirmDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="{DynamicResource CloseAsk_Title}"
+        Width="430"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        ShowInTaskbar="False">
+    <StackPanel Margin="16">
+        <TextBlock Text="{DynamicResource CloseAsk_Message}" TextWrapping="Wrap"
+                   FontSize="13" LineHeight="22" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <ui:Button Content="{DynamicResource CloseAsk_Cancel}" Click="Cancel_Click" />
+            <ui:Button Content="{DynamicResource Settings_CloseBehavior_Hide}" Appearance="Primary"
+                       Click="HideToTray_Click" Margin="8,0,0,0" />
+            <ui:Button Content="{DynamicResource Settings_CloseBehavior_Exit}" Click="Exit_Click" Margin="8,0,0,0" />
+        </StackPanel>
+        <CheckBox x:Name="AskOnCloseCheck" Content="{DynamicResource Settings_AskOnClose}" Margin="0,12,0,0" />
+    </StackPanel>
+</ui:FluentWindow>

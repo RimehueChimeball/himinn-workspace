@@ -345,11 +345,11 @@
                                                  GroupName="CloseBehavior" Checked="CloseBehavior_Checked" Margin="0,0,20,8" />
                                     <RadioButton x:Name="CloseExitRadio" Content="{DynamicResource Settings_CloseBehavior_Exit}"
                                                  GroupName="CloseBehavior" Checked="CloseBehavior_Checked" Margin="0,0,20,8" />
+                                    <CheckBox x:Name="AskOnCloseCheck" Content="{DynamicResource Settings_AskOnClose}"
+                                              Checked="AskOnCloseCheck_Changed" Unchecked="AskOnCloseCheck_Changed"
+                                              VerticalAlignment="Center" Margin="0,0,0,8" />
                                 </WrapPanel>
                             </Grid>
-                            <CheckBox x:Name="AskOnCloseCheck" Content="{DynamicResource Settings_AskOnClose}"
-                                      Checked="AskOnCloseCheck_Changed" Unchecked="AskOnCloseCheck_Changed"
-                                      Margin="0,4,0,0" />
                         </StackPanel>
                     </Border>
                 </StackPanel>
