@@ -17,22 +17,27 @@
         <TextBlock Text="{DynamicResource CloseAsk_Message}" TextWrapping="Wrap"
                    FontSize="13" LineHeight="20" />
 
-        <!-- 第二行：单选按钮组 -->
-        <WrapPanel Margin="0,10,0,0">
+        <!-- 第二行：单选按钮组（居中） -->
+        <WrapPanel HorizontalAlignment="Center" Margin="0,10,0,0">
             <RadioButton x:Name="HideToTrayRadio" Content="{DynamicResource Settings_CloseBehavior_Hide}"
                          GroupName="CloseAction" IsChecked="True" Margin="0,0,20,0" />
             <RadioButton x:Name="ExitRadio" Content="{DynamicResource Settings_CloseBehavior_Exit}"
                          GroupName="CloseAction" />
         </WrapPanel>
 
-        <!-- 第三行：复选框 -->
-        <CheckBox x:Name="AskOnCloseCheck" Content="{DynamicResource Settings_AskOnClose}" Margin="0,10,0,0" />
-
-        <!-- 最后一行：取消 / 确定 -->
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-            <ui:Button Content="{DynamicResource CloseAsk_Cancel}" Click="Cancel_Click" />
-            <ui:Button Content="{DynamicResource EditTag_Confirm}" Appearance="Primary"
-                       Click="Ok_Click" Margin="8,0,0,0" />
-        </StackPanel>
+        <!-- 第三行：复选框（居左）与取消/确定（居右）同行 -->
+        <Grid Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <CheckBox x:Name="AskOnCloseCheck" Content="{DynamicResource Settings_AskOnClose}"
+                      VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                <ui:Button Content="{DynamicResource CloseAsk_Cancel}" Click="Cancel_Click" />
+                <ui:Button Content="{DynamicResource EditTag_Confirm}" Appearance="Primary"
+                           Click="Ok_Click" Margin="8,0,0,0" />
+            </StackPanel>
+        </Grid>
     </StackPanel>
 </ui:FluentWindow>
