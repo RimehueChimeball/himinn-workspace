@@ -671,19 +671,40 @@ public partial class SettingsPage : UserControl
                 row.Opacity = 0.4;
             }
 
-            // 跟随光标的浮动副本（淡入）
+            // 跟随光标的浮动副本（图标 + 名称，淡入）
             var background = Application.Current?.TryFindResource("CardBg") as Brush ?? Brushes.White;
             var borderBrush = Application.Current?.TryFindResource("CardBorder") as Brush ?? Brushes.Gray;
+            var iconText = string.IsNullOrWhiteSpace(item.Icon) ? "\uE8B7" : item.Icon;
             var floating = new Border
             {
                 Background = background,
                 BorderBrush = borderBrush,
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(6),
-                Padding = new Thickness(10, 4, 10, 4),
+                Padding = new Thickness(10, 5, 12, 5),
                 Opacity = 0,
                 IsHitTestVisible = false,
-                Child = new TextBlock { Text = item.Title, FontSize = 12 },
+                Child = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Children =
+                    {
+                        new TextBlock
+                        {
+                            Text = iconText,
+                            FontFamily = new FontFamily("Segoe MDL2 Assets"),
+                            FontSize = 14,
+                            VerticalAlignment = VerticalAlignment.Center,
+                        },
+                        new TextBlock
+                        {
+                            Text = item.Title,
+                            FontSize = 12,
+                            Margin = new Thickness(8, 0, 0, 0),
+                            VerticalAlignment = VerticalAlignment.Center,
+                        },
+                    },
+                },
             };
             DragLayer.Children.Add(floating);
             _dragFloating = floating;
