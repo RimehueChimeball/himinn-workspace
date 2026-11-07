@@ -112,11 +112,6 @@ public partial class MainWindow : Window
             StartView.Visibility = Visibility.Collapsed;
             HomeView.PlayIntroAnimation();
         };
-        StartView.SettingsRequested += () =>
-        {
-            StartView.Visibility = Visibility.Collapsed;
-            ShowPage(1);
-        };
 
         CreateTrayIcon();
     }
@@ -333,6 +328,8 @@ public partial class MainWindow : Window
 
         FontFamily = pageFont;
         TitleLabel.FontFamily = pageFont;
+
+        StartView.ApplyBackground(useImage ? settings.WallpaperPath : null, GetWindowBg());
 
         RefreshTaskBar();
     }

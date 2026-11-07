@@ -1,33 +1,70 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace HiminnWorkspace.App.Views;
 
-/// <summary>开始页：光遇风格（左侧 30% 公告、右侧居中进入按钮、顶部菜单）。</summary>
+/// <summary>开始页：光遇风格（左侧 30% 告示板、右侧居中进入按钮、告示切换）。</summary>
 public partial class StartPage : UserControl
 {
     /// <summary>请求进入主页。</summary>
     public event Action? EnterRequested;
 
-    /// <summary>请求打开设置。</summary>
-    public event Action? SettingsRequested;
-
     public StartPage()
     {
         InitializeComponent();
+        UpdateNoticeButtons(1);
     }
 
-    private void Enter_Click(object sender, RoutedEventArgs e) => EnterRequested?.Invoke();
-
-    private void Menu_Click(object sender, RoutedEventArgs e)
+    /// <summary>设置开始页背景：有壁纸用图片，否则用主题窗口背景。</summary>
+    public void ApplyBackground(string? wallpaperPath, Brush fallback)
     {
-        if (sender is FrameworkElement element && element.ContextMenu is not null)
+        if (!string.IsNullOrWhiteSpace(wallpaperPath) && File.Exists(wallpaperPath))
         {
-            element.ContextMenu.IsOpen = true;
+            try
+            {
+                var bitmap = new BitmapImage(new Uri(wallpaperPath));
+                bitmap.Freeze();
+                BackgroundImage.Source = bitmap;
+                BackgroundImage.Visibility = Visibility.Visible;
+                RootGrid.Background = Brushes.Transparent;
+                return;
+            }
+            catch
+            {
+                // 加载失败回退纯色
+            }
         }
+
+        BackgroundImage.Source = null;
+        BackgroundImage.Visibility = Visibility.Collapsed;
+        RootGrid.Background = fallback;
     }
 
-    private void MenuEnter_Click(object sender, RoutedEventArgs e) => EnterRequested?.Invoke();
+    private void Enter_MouseUp(object sender, MouseButtonEventArgs e) => EnterRequested?.Invoke();
 
-    private void MenuSettings_Click(object sender, RoutedEventArgs e) => SettingsRequested?.Invoke();
+    private void Notice1_Click(object sender, RoutedEventArgs e)
+    {
+        NoticeText.Text = Loc("Start_Notice1");
+        UpdateNoticeButtons(1);
+    }
+
+    private void Notice2_Click(object sender, RoutedEventArgs e)
+    {
+        NoticeText.Text = Loc("Start_Notice2");
+        UpdateNoticeButtons(2);
+    }
+
+    private static string Loc(string key) =>
+        Application.Current?.TryFindResource(key) as string ?? key;
+
+    private void UpdateNoticeButtons(int selected)
+    {
+        var highlight = Application.Current?.TryFindResource("ThemeColorSelected") as Brush;
+        Notice1Button.Background = selected == 1 ? highlight : Brushes.Transparent;
+        Notice2Button.Background = selected == 2 ? highlight : Brushes.Transparent;
+    }
 }
