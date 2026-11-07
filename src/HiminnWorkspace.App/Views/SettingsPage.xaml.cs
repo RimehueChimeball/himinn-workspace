@@ -665,7 +665,13 @@ public partial class SettingsPage : UserControl
             _draggingTaskBarItem = item;
             (sender as UIElement)?.CaptureMouse();
 
-            // 拖动跟随副本
+            // 源行变淡，指示正在拖动
+            if ((sender as FrameworkElement)?.Parent is FrameworkElement row)
+            {
+                row.Opacity = 0.4;
+            }
+
+            // 跟随光标的浮动副本（淡入）
             var background = Application.Current?.TryFindResource("CardBg") as Brush ?? Brushes.White;
             var borderBrush = Application.Current?.TryFindResource("CardBorder") as Brush ?? Brushes.Gray;
             var floating = new Border
@@ -675,12 +681,13 @@ public partial class SettingsPage : UserControl
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(6),
                 Padding = new Thickness(10, 4, 10, 4),
-                Opacity = 0.9,
+                Opacity = 0,
                 IsHitTestVisible = false,
                 Child = new TextBlock { Text = item.Title, FontSize = 12 },
             };
             DragLayer.Children.Add(floating);
             _dragFloating = floating;
+            Animations.FadeIn(floating, 120);
             UpdateDragFloating(e.GetPosition(DragLayer));
         }
     }
@@ -703,15 +710,8 @@ public partial class SettingsPage : UserControl
             return;
         }
 
+        // 拖动期间列表保持不动，只有浮动副本跟随，松手后再重排
         UpdateDragFloating(e.GetPosition(DragLayer));
-
-        var position = e.GetPosition(TaskBarItemList);
-        var targetIndex = FindTaskBarTargetIndex(position.Y);
-        var currentIndex = _taskBarItems.IndexOf(_draggingTaskBarItem);
-        if (targetIndex >= 0 && currentIndex >= 0 && targetIndex != currentIndex)
-        {
-            _taskBarItems.Move(currentIndex, targetIndex);
-        }
     }
 
     private void TaskBarDragHandle_MouseUp(object sender, MouseButtonEventArgs e)
@@ -722,14 +722,28 @@ public partial class SettingsPage : UserControl
         }
 
         (sender as UIElement)?.ReleaseMouseCapture();
-        _draggingTaskBarItem = null;
+
+        var position = e.GetPosition(TaskBarItemList);
+        var targetIndex = FindTaskBarTargetIndex(position.Y);
+        var currentIndex = _taskBarItems.IndexOf(_draggingTaskBarItem);
+        if (targetIndex >= 0 && currentIndex >= 0 && targetIndex != currentIndex)
+        {
+            _taskBarItems.Move(currentIndex, targetIndex);
+        }
+
+        if ((sender as FrameworkElement)?.Parent is FrameworkElement row)
+        {
+            row.Opacity = 1.0;
+        }
 
         if (_dragFloating is not null)
         {
-            DragLayer.Children.Remove(_dragFloating);
+            var floating = _dragFloating;
             _dragFloating = null;
+            Animations.FadeOut(floating, 120, () => DragLayer.Children.Remove(floating));
         }
 
+        _draggingTaskBarItem = null;
         SettingsManager.SaveTaskBarItems(_taskBarItems.ToList());
     }
 
