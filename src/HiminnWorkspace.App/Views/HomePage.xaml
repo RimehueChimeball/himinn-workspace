@@ -57,17 +57,6 @@
                                                     </Style>
                                                 </MenuItem.Style>
                                             </MenuItem>
-                                            <MenuItem Header="{DynamicResource Ctx_SetPrimary}" Click="SetPrimary_Click">
-                                                <MenuItem.Style>
-                                                    <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding App}" Value="{x:Null}">
-                                                                <Setter Property="Visibility" Value="Collapsed" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </MenuItem.Style>
-                                            </MenuItem>
                                             <MenuItem Header="{DynamicResource Ctx_Remove}" Click="RemoveItem_Click">
                                                 <MenuItem.Style>
                                                     <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">

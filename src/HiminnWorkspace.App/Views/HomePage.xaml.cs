@@ -311,34 +311,22 @@ public partial class HomePage : UserControl
             return;
         }
 
-        var dialog = new TagDialog(item.Tags) { Owner = Window.GetWindow(this) };
+        var existing = _items
+            .SelectMany(i => i.Tags)
+            .Concat(_items.SelectMany(i => SplitPath(i.PrimaryTag)))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var dialog = new TagEditorDialog(item.Tags, item.PrimaryTag, existing) { Owner = Window.GetWindow(this) };
         if (dialog.ShowDialog() == true)
         {
             item.Tags.Clear();
-            foreach (var tag in dialog.Tags)
+            foreach (var tag in dialog.ResultSecondaryTags)
             {
                 item.Tags.Add(tag);
             }
 
-            Storage.Save(_items);
-            Refresh();
-        }
-    }
-
-    private void SetPrimary_Click(object sender, RoutedEventArgs e)
-    {
-        if ((sender as FrameworkElement)?.DataContext is not TileItem { App: { } item })
-        {
-            return;
-        }
-
-        var dialog = new InputDialog(item.PrimaryTag ?? string.Empty) { Owner = Window.GetWindow(this) };
-        if (dialog.ShowDialog() == true)
-        {
-            var text = dialog.InputText.Trim();
-            item.PrimaryTag = string.IsNullOrWhiteSpace(text) || text is "/" or "\\"
-                ? null
-                : "/" + text.Trim('/', '\\').Replace('\\', '/');
+            item.PrimaryTag = dialog.ResultPrimaryTag;
             Storage.Save(_items);
             Refresh();
         }

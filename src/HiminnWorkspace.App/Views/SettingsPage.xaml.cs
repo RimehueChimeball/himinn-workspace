@@ -13,6 +13,14 @@ namespace HiminnWorkspace.App.Views;
 /// <summary>预设主题色。</summary>
 public sealed record AccentOption(string Name, string Hex);
 
+/// <summary>实例页筛选条件按钮。</summary>
+public sealed class FilterChip
+{
+    public string Key { get; init; } = string.Empty;
+    public string Label { get; init; } = string.Empty;
+    public bool Enabled { get; init; }
+}
+
 /// <summary>设置页：顶部导航（返回/关于/系统/个性化）。</summary>
 public partial class SettingsPage : UserControl
 {
@@ -50,7 +58,6 @@ public partial class SettingsPage : UserControl
         AboutLanguageBox.DisplayMemberPath = nameof(LanguageOption.Name);
 
         LoadSettings();
-        InstanceFilterBox.SelectedItem = InstanceFilterBox.Items[0];
         ShowTab("About");
         _initializing = false;
     }
@@ -231,6 +238,11 @@ public partial class SettingsPage : UserControl
 
     // ---------- 实例管理 ----------
 
+    private string _primaryFilter = "/*";
+    private List<string> _filterTags = new();
+    private readonly HashSet<string> _disabledChips = new();
+    private string _instanceSearch = string.Empty;
+
     private void LoadInstances()
     {
         _instanceItems.Clear();
@@ -251,30 +263,155 @@ public partial class SettingsPage : UserControl
             _instanceItems.Add(item);
         }
 
+        BuildFilterBar();
         ApplyInstanceFilter();
+    }
+
+    private void BuildFilterBar()
+    {
+        var chips = new List<FilterChip>
+        {
+            new()
+            {
+                Key = "primary",
+                Label = string.IsNullOrWhiteSpace(_primaryFilter) ? "/*" : _primaryFilter,
+                Enabled = !_disabledChips.Contains("primary"),
+            },
+        };
+
+        foreach (var tag in _filterTags)
+        {
+            chips.Add(new FilterChip
+            {
+                Key = "tag:" + tag,
+                Label = tag,
+                Enabled = !_disabledChips.Contains("tag:" + tag),
+            });
+        }
+
+        FilterChipBar.ItemsSource = chips;
     }
 
     private void ApplyInstanceFilter()
     {
-        var tag = (InstanceFilterBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "All";
-
         IEnumerable<AppItem> items = _instanceItems;
-        if (tag == "Primary")
+
+        if (!string.IsNullOrWhiteSpace(_instanceSearch))
         {
-            items = items.Where(i => !string.IsNullOrWhiteSpace(i.PrimaryTag));
+            items = items.Where(i =>
+                i.Name.Contains(_instanceSearch, StringComparison.OrdinalIgnoreCase) ||
+                i.ExecutablePath.Contains(_instanceSearch, StringComparison.OrdinalIgnoreCase));
         }
-        else if (tag == "Secondary")
+
+        if (!_disabledChips.Contains("primary") && !string.Equals(_primaryFilter, "/*", StringComparison.Ordinal))
         {
-            items = items.Where(i => i.Tags.Count > 0);
+            items = items.Where(i => MatchesPrimaryFilter(i.PrimaryTag, _primaryFilter));
+        }
+
+        foreach (var tag in _filterTags)
+        {
+            if (_disabledChips.Contains("tag:" + tag))
+            {
+                continue;
+            }
+
+            items = items.Where(i =>
+                i.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase) ||
+                SplitPath(i.PrimaryTag).Contains(tag, StringComparer.OrdinalIgnoreCase));
         }
 
         InstanceList.ItemsSource = items.OrderBy(i => i.Name, StringComparer.CurrentCulture).ToList();
     }
 
-    private void InstanceFilterBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private static List<string> SplitPath(string? primaryTag)
     {
-        if (!_initializing)
+        if (string.IsNullOrWhiteSpace(primaryTag))
         {
+            return new List<string>();
+        }
+
+        var trimmed = primaryTag.Trim().TrimStart('/', '\\').TrimEnd('/', '\\');
+        return trimmed.Length == 0
+            ? new List<string>()
+            : trimmed.Split('/', StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).ToList();
+    }
+
+    private static bool MatchesPrimaryFilter(string? primaryTag, string pattern)
+    {
+        var segments = SplitPath(primaryTag);
+
+        if (string.Equals(pattern, "/*", StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        if (string.Equals(pattern, "/", StringComparison.Ordinal))
+        {
+            return segments.Count == 0;
+        }
+
+        var isPrefix = pattern.EndsWith('*');
+        var core = pattern.Trim('/').TrimEnd('*').Trim('/');
+        var patternSegments = core.Split('/', StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).ToList();
+
+        if (segments.Count < patternSegments.Count)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < patternSegments.Count; i++)
+        {
+            if (!string.Equals(segments[i], patternSegments[i], StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+        }
+
+        return isPrefix || segments.Count == patternSegments.Count;
+    }
+
+    private void FilterChip_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is not FilterChip chip)
+        {
+            return;
+        }
+
+        if (!_disabledChips.Remove(chip.Key))
+        {
+            _disabledChips.Add(chip.Key);
+        }
+
+        BuildFilterBar();
+        ApplyInstanceFilter();
+    }
+
+    private void InstanceSearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_initializing)
+        {
+            return;
+        }
+
+        _instanceSearch = InstanceSearchBox.Text.Trim();
+        ApplyInstanceFilter();
+    }
+
+    private void EditFilter_Click(object sender, RoutedEventArgs e)
+    {
+        var existing = _instanceItems
+            .SelectMany(i => i.Tags)
+            .Concat(_instanceItems.SelectMany(i => SplitPath(i.PrimaryTag)))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var dialog = new FilterDialog(_primaryFilter, _filterTags, existing) { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() == true)
+        {
+            _primaryFilter = dialog.ResultPrimaryFilter;
+            _filterTags = dialog.ResultTags;
+            _disabledChips.Clear();
+            BuildFilterBar();
             ApplyInstanceFilter();
         }
     }
@@ -286,34 +423,22 @@ public partial class SettingsPage : UserControl
             return;
         }
 
-        var dialog = new TagDialog(item.Tags) { Owner = Window.GetWindow(this) };
+        var existing = _instanceItems
+            .SelectMany(i => i.Tags)
+            .Concat(_instanceItems.SelectMany(i => SplitPath(i.PrimaryTag)))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var dialog = new TagEditorDialog(item.Tags, item.PrimaryTag, existing) { Owner = Window.GetWindow(this) };
         if (dialog.ShowDialog() == true)
         {
             item.Tags.Clear();
-            foreach (var tag in dialog.Tags)
+            foreach (var tag in dialog.ResultSecondaryTags)
             {
                 item.Tags.Add(tag);
             }
 
-            Storage.Save(_instanceItems);
-            LoadInstances();
-        }
-    }
-
-    private void InstanceSetPrimary_Click(object sender, RoutedEventArgs e)
-    {
-        if ((sender as FrameworkElement)?.DataContext is not AppItem item)
-        {
-            return;
-        }
-
-        var dialog = new InputDialog(item.PrimaryTag ?? string.Empty) { Owner = Window.GetWindow(this) };
-        if (dialog.ShowDialog() == true)
-        {
-            var text = dialog.InputText.Trim();
-            item.PrimaryTag = string.IsNullOrWhiteSpace(text) || text is "/" or "\\"
-                ? null
-                : "/" + text.Trim('/', '\\').Replace('\\', '/');
+            item.PrimaryTag = dialog.ResultPrimaryTag;
             Storage.Save(_instanceItems);
             LoadInstances();
         }

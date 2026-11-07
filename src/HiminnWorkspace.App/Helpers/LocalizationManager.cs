@@ -89,6 +89,19 @@ public static class LocalizationManager
         ["Ctx_AddApp"] = "添加应用…",
         ["Input_Title"] = "设置主标签",
         ["Input_Hint"] = "输入集合路径（如：游戏/FPS），留空恢复顶层主页。",
+        ["TagEditor_Title"] = "编辑标签",
+        ["TagEditor_Primary"] = "主标签",
+        ["TagEditor_ClearPrimary"] = "清除主标签",
+        ["TagEditor_PrimaryHint"] = "点击下方标签池中的标签按顺序搭建主标签路径；被选为路径的标签会从次标签中移除。",
+        ["TagEditor_TagPool"] = "标签池",
+        ["TagEditor_Secondary"] = "次标签",
+        ["Tag_RuleHint"] = "标签命名规则：不能包含 / \\ : * ? \" < > | 等字符，不能为空。",
+        ["Filter_Title"] = "编辑筛选",
+        ["Filter_Primary"] = "主标签筛选",
+        ["Filter_PrimaryHint"] = "语法：/ 没有主标签；/* 全部；/游戏 仅该主标签；/游戏/* 该主标签下的全部。",
+        ["Filter_Tags"] = "标签条件（同时满足）",
+        ["Filter_Edit"] = "编辑筛选",
+        ["Instance_SearchPlaceholder"] = "搜索实例…",
     };
 
     private static readonly Dictionary<string, string> EnUs = new()
@@ -167,6 +180,19 @@ public static class LocalizationManager
         ["Ctx_AddApp"] = "Add App…",
         ["Input_Title"] = "Set Primary Tag",
         ["Input_Hint"] = "Enter the collection path (e.g. Games/FPS), leave empty to return to the top level.",
+        ["TagEditor_Title"] = "Edit Tags",
+        ["TagEditor_Primary"] = "Primary Tag",
+        ["TagEditor_ClearPrimary"] = "Clear Primary",
+        ["TagEditor_PrimaryHint"] = "Click tags in the pool in order to build the primary path; selected tags are removed from secondary tags.",
+        ["TagEditor_TagPool"] = "Tag Pool",
+        ["TagEditor_Secondary"] = "Secondary Tags",
+        ["Tag_RuleHint"] = "Tag naming: cannot contain / \\ : * ? \" < > |, or be empty.",
+        ["Filter_Title"] = "Edit Filter",
+        ["Filter_Primary"] = "Primary Tag Filter",
+        ["Filter_PrimaryHint"] = "Syntax: / = no primary tag; /* = all; /Games = exact primary tag; /Games/* = everything under Games.",
+        ["Filter_Tags"] = "Tag Conditions (all must match)",
+        ["Filter_Edit"] = "Edit Filter",
+        ["Instance_SearchPlaceholder"] = "Search instances…",
     };
 
     private static ResourceDictionary? _strings;
