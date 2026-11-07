@@ -18,21 +18,11 @@ public partial class CloseConfirmDialog : Wpf.Ui.Controls.FluentWindow
         AskOnCloseCheck.IsChecked = askOnClose;
     }
 
-    public CloseAction ResultAction { get; private set; } = CloseAction.HideToTray;
+    public CloseAction ResultAction => ExitRadio.IsChecked == true ? CloseAction.Exit : CloseAction.HideToTray;
 
     public bool ResultAskOnClose => AskOnCloseCheck.IsChecked == true;
 
-    private void HideToTray_Click(object sender, RoutedEventArgs e)
-    {
-        ResultAction = CloseAction.HideToTray;
-        DialogResult = true;
-    }
-
-    private void Exit_Click(object sender, RoutedEventArgs e)
-    {
-        ResultAction = CloseAction.Exit;
-        DialogResult = true;
-    }
+    private void Ok_Click(object sender, RoutedEventArgs e) => DialogResult = true;
 
     private void Cancel_Click(object sender, RoutedEventArgs e) => DialogResult = false;
 
