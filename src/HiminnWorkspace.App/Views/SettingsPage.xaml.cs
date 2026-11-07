@@ -656,6 +656,7 @@ public partial class SettingsPage : UserControl
     // ---------- 任务栏拖动排序 ----------
 
     private TaskBarItem? _draggingTaskBarItem;
+    private FrameworkElement? _dragFloating;
 
     private void TaskBarDragHandle_MouseDown(object sender, MouseButtonEventArgs e)
     {
@@ -663,7 +664,36 @@ public partial class SettingsPage : UserControl
         {
             _draggingTaskBarItem = item;
             (sender as UIElement)?.CaptureMouse();
+
+            // 拖动跟随副本
+            var background = Application.Current?.TryFindResource("CardBg") as Brush ?? Brushes.White;
+            var borderBrush = Application.Current?.TryFindResource("CardBorder") as Brush ?? Brushes.Gray;
+            var floating = new Border
+            {
+                Background = background,
+                BorderBrush = borderBrush,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(10, 4, 10, 4),
+                Opacity = 0.9,
+                IsHitTestVisible = false,
+                Child = new TextBlock { Text = item.Title, FontSize = 12 },
+            };
+            DragLayer.Children.Add(floating);
+            _dragFloating = floating;
+            UpdateDragFloating(e.GetPosition(DragLayer));
         }
+    }
+
+    private void UpdateDragFloating(Point position)
+    {
+        if (_dragFloating is null)
+        {
+            return;
+        }
+
+        Canvas.SetLeft(_dragFloating, position.X + 14);
+        Canvas.SetTop(_dragFloating, position.Y - 10);
     }
 
     private void TaskBarDragHandle_MouseMove(object sender, MouseEventArgs e)
@@ -672,6 +702,8 @@ public partial class SettingsPage : UserControl
         {
             return;
         }
+
+        UpdateDragFloating(e.GetPosition(DragLayer));
 
         var position = e.GetPosition(TaskBarItemList);
         var targetIndex = FindTaskBarTargetIndex(position.Y);
@@ -691,6 +723,13 @@ public partial class SettingsPage : UserControl
 
         (sender as UIElement)?.ReleaseMouseCapture();
         _draggingTaskBarItem = null;
+
+        if (_dragFloating is not null)
+        {
+            DragLayer.Children.Remove(_dragFloating);
+            _dragFloating = null;
+        }
+
         SettingsManager.SaveTaskBarItems(_taskBarItems.ToList());
     }
 

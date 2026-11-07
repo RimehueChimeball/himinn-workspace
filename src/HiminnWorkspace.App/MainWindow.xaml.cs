@@ -4,6 +4,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -87,6 +88,7 @@ public partial class MainWindow : Window
         SettingsManager.Changed += () => Dispatcher.BeginInvoke(ApplyAppearance);
         ThemeManager.ThemeChanged += () => Dispatcher.BeginInvoke(ApplyAppearance);
         LocalizationManager.LanguageChanged += () => Dispatcher.BeginInvoke(RefreshTaskBar);
+        PreviewKeyDown += OnPreviewKeyDown;
 
         Loaded += (_, _) =>
         {
@@ -387,6 +389,16 @@ public partial class MainWindow : Window
     private void Home_Click(object sender, RoutedEventArgs e) => ShowPage(0);
 
     private void Settings_Click(object sender, RoutedEventArgs e) => ShowPage(1);
+
+    /// <summary>Esc：编辑集合模式下退出编辑。</summary>
+    private void OnPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && HomeView.IsEditing)
+        {
+            HomeView.ExitEditMode();
+            e.Handled = true;
+        }
+    }
 
     private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
 

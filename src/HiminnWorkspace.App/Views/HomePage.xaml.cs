@@ -259,9 +259,26 @@ public partial class HomePage : UserControl
 
     private void ToggleEditCollection_Click(object sender, RoutedEventArgs e)
     {
-        _editMode = !_editMode;
-        EditModeHint.Visibility = _editMode ? Visibility.Visible : Visibility.Collapsed;
+        if (_editMode)
+        {
+            ExitEditMode();
+        }
+        else
+        {
+            _editMode = true;
+            EditModeHint.Visibility = Visibility.Visible;
+        }
     }
+
+    /// <summary>退出编辑集合模式（供 Esc 键调用）。</summary>
+    public void ExitEditMode()
+    {
+        _editMode = false;
+        EditModeHint.Visibility = Visibility.Collapsed;
+    }
+
+    /// <summary>是否处于编辑集合模式。</summary>
+    public bool IsEditing => _editMode;
 
     private void Collection_Drop(object sender, DragEventArgs e)
     {
@@ -280,27 +297,6 @@ public partial class HomePage : UserControl
         Storage.Save(_items);
         Refresh();
         e.Handled = true;
-    }
-
-    private void MoveToCollection_Click(object sender, RoutedEventArgs e)
-    {
-        if ((sender as FrameworkElement)?.DataContext is not TileItem { App: { } app })
-        {
-            return;
-        }
-
-        var dialog = new InputDialog(app.PrimaryTag ?? string.Empty) { Owner = Window.GetWindow(this) };
-        if (dialog.ShowDialog() != true)
-        {
-            return;
-        }
-
-        var text = dialog.InputText.Trim();
-        app.PrimaryTag = string.IsNullOrWhiteSpace(text) || text is "/" or "\\"
-            ? null
-            : "/" + text.Trim('/', '\\').Replace('\\', '/');
-        Storage.Save(_items);
-        Refresh();
     }
 
     private void BackButton_Click(object sender, RoutedEventArgs e)
@@ -326,7 +322,8 @@ public partial class HomePage : UserControl
             return;
         }
 
-        if (SearchLayer.Visibility == Visibility.Visible)
+        // 编辑集合模式下禁用下滑搜索
+        if (SearchLayer.Visibility == Visibility.Visible || _editMode)
         {
             return;
         }

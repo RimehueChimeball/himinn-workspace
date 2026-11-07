@@ -64,4 +64,16 @@ public partial class InstanceEditDialog : Wpf.Ui.Controls.FluentWindow
     private void Ok_Click(object sender, RoutedEventArgs e) => DialogResult = true;
 
     private void Cancel_Click(object sender, RoutedEventArgs e) => DialogResult = false;
+
+    private void Window_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Escape)
+        {
+            DialogResult = false;
+        }
+        else if (e.Key == System.Windows.Input.Key.Enter)
+        {
+            DialogResult = true;
+        }
+    }
 }

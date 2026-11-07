@@ -7,6 +7,7 @@
         SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
+        PreviewKeyDown="Window_PreviewKeyDown"
         ShowInTaskbar="False">
     <StackPanel Margin="16">
         <!-- 主标签（内容 + 清除按钮，带边框描边容器） -->

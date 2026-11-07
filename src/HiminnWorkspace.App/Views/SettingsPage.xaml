@@ -2,7 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
-    <DockPanel Margin="24,20,24,24">
+    <Grid>
+        <DockPanel Margin="24,20,24,24">
 
         <!-- 顶部：返回按钮 + 标题 + 横向菜单（紧凑，置右） -->
         <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
@@ -451,5 +452,9 @@
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>
-    </DockPanel>
+        </DockPanel>
+
+        <!-- 拖动跟随层 -->
+        <Canvas x:Name="DragLayer" IsHitTestVisible="False" />
+    </Grid>
 </UserControl>
