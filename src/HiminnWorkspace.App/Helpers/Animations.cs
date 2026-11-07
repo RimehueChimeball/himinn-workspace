@@ -17,7 +17,12 @@ public static class Animations
             element.RenderTransform = transform;
         }
 
+        // 清除旧动画并回到起始状态：保证延迟期间元素保持隐藏，避免开始播放时闪烁
+        element.BeginAnimation(UIElement.OpacityProperty, null);
+        transform.BeginAnimation(TranslateTransform.YProperty, null);
         element.Opacity = 0;
+        transform.Y = fromOffset;
+
         var ease = new QuadraticEase { EasingMode = EasingMode.EaseOut };
 
         var opacity = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(milliseconds))
