@@ -67,4 +67,39 @@ public partial class App : Application
         _activateEvent?.Dispose();
         base.OnExit(e);
     }
+
+    /// <summary>重启应用：释放单实例锁后启动新进程并退出当前进程。</summary>
+    public static void Restart()
+    {
+        var exe = Environment.ProcessPath;
+        if (string.IsNullOrEmpty(exe))
+        {
+            return;
+        }
+
+        try
+        {
+            _instanceMutex?.ReleaseMutex();
+            _instanceMutex?.Dispose();
+        }
+        catch
+        {
+            // 忽略
+        }
+
+        _instanceMutex = null;
+        _activateEvent?.Dispose();
+        _activateEvent = null;
+
+        Current.Shutdown();
+
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = true });
+        }
+        catch
+        {
+            // 忽略
+        }
+    }
 }

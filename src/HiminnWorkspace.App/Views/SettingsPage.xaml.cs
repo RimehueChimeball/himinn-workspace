@@ -309,6 +309,10 @@ public partial class SettingsPage : UserControl
         SettingsManager.SaveAskOnClose(AskOnCloseCheck.IsChecked == true);
     }
 
+    private void Restart_Click(object sender, RoutedEventArgs e) => App.Restart();
+
+    private void ExitDirect_Click(object sender, RoutedEventArgs e) => Application.Current.Shutdown();
+
     private void Language_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_initializing || _updatingLanguage)
