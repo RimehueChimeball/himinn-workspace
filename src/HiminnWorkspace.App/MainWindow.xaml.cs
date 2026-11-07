@@ -65,6 +65,7 @@ public partial class MainWindow : Window
     private bool _settingsTempVisible;
     private WinForms.NotifyIcon? _trayIcon;
     private bool _exiting;
+    private bool _startActive;
 
     public MainWindow()
     {
@@ -103,6 +104,7 @@ public partial class MainWindow : Window
             var settings = SettingsManager.LoadSettings();
             if (!settings.SkipStartPage)
             {
+                _startActive = true;
                 StartView.Visibility = Visibility.Visible;
                 // 开始页全屏观感：隐藏标题栏与侧边任务栏
                 TitleBarBorder.Visibility = Visibility.Collapsed;
@@ -112,6 +114,7 @@ public partial class MainWindow : Window
 
         StartView.EnterRequested += () =>
         {
+            _startActive = false;
             StartView.Visibility = Visibility.Collapsed;
             TitleBarBorder.Visibility = Visibility.Visible;
             RefreshTaskBar();
@@ -344,7 +347,12 @@ public partial class MainWindow : Window
     {
         var settings = SettingsManager.LoadSettings();
 
-        if (settings.TaskBarVisible)
+        if (_startActive)
+        {
+            // 开始页期间任务栏保持隐藏，避免遮挡告示按钮
+            NavBorder.Visibility = Visibility.Collapsed;
+        }
+        else if (settings.TaskBarVisible)
         {
             if (NavBorder.Visibility != Visibility.Visible)
             {
