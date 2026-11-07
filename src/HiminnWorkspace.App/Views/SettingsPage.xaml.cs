@@ -349,6 +349,8 @@ public partial class SettingsPage : UserControl
     private List<string> _filterTags = new();
     private readonly HashSet<string> _disabledChips = new();
     private string _instanceSearch = string.Empty;
+    private bool _typeFilterEnabled;
+    private string _typeFilterExtension = string.Empty;
 
     private void LoadInstances()
     {
@@ -433,9 +435,9 @@ public partial class SettingsPage : UserControl
         }
 
         // 文件类型筛选：空 = 无后缀；填写 = 该后缀（.exe 或 exe 均可）
-        if (TypeFilterCheck.IsChecked == true)
+        if (_typeFilterEnabled)
         {
-            var type = TypeFilterBox.Text.Trim().ToLowerInvariant();
+            var type = _typeFilterExtension.Trim().ToLowerInvariant();
             if (type.Length == 0)
             {
                 items = items.Where(i => string.IsNullOrEmpty(i.Extension));
@@ -449,10 +451,6 @@ public partial class SettingsPage : UserControl
 
         InstanceList.ItemsSource = items.OrderBy(i => i.Name, StringComparer.CurrentCulture).ToList();
     }
-
-    private void TypeFilterCheck_Changed(object sender, RoutedEventArgs e) => ApplyInstanceFilter();
-
-    private void TypeFilterBox_TextChanged(object sender, TextChangedEventArgs e) => ApplyInstanceFilter();
 
     private static List<string> SplitPath(string? primaryTag)
     {
@@ -536,11 +534,16 @@ public partial class SettingsPage : UserControl
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        var dialog = new FilterDialog(_primaryFilter, _filterTags, existing) { Owner = Window.GetWindow(this) };
+        var dialog = new FilterDialog(_primaryFilter, _filterTags, existing, _typeFilterEnabled, _typeFilterExtension)
+        {
+            Owner = Window.GetWindow(this),
+        };
         if (dialog.ShowDialog() == true)
         {
             _primaryFilter = dialog.ResultPrimaryFilter;
             _filterTags = dialog.ResultTags;
+            _typeFilterEnabled = dialog.ResultTypeEnabled;
+            _typeFilterExtension = dialog.ResultTypeExtension;
             _disabledChips.Clear();
             BuildFilterBar();
             ApplyInstanceFilter();

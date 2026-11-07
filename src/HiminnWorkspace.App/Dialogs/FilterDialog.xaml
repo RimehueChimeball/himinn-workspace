@@ -51,6 +51,19 @@
         <ListBox x:Name="SuggestionList" MaxHeight="120" Margin="0,4,0,0" Visibility="Collapsed"
                  SelectionChanged="SuggestionList_SelectionChanged" />
 
+        <TextBlock Text="{DynamicResource Instance_FilterType}" FontWeight="SemiBold" Margin="0,12,0,0" />
+        <Grid Margin="0,6,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <CheckBox x:Name="TypeFilterCheck" Content="{DynamicResource Filter_TypeEnable}"
+                      Checked="TypeFilterCheck_Changed" Unchecked="TypeFilterCheck_Changed"
+                      VerticalAlignment="Center" />
+            <ui:TextBox x:Name="TypeFilterBox" Grid.Column="1" Margin="8,0,0,0" IsEnabled="False"
+                        PlaceholderText="{DynamicResource Instance_FilterType_Placeholder}" />
+        </Grid>
+
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
             <ui:Button Content="{DynamicResource EditTag_Cancel}" Click="Cancel_Click" />
             <ui:Button Content="{DynamicResource EditTag_Confirm}" Appearance="Primary" Click="Ok_Click" Margin="8,0,0,0" />

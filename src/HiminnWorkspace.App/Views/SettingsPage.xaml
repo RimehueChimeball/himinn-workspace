@@ -371,18 +371,6 @@
                                 <ui:Button Grid.Column="2" Content="{DynamicResource Instance_Add}"
                                            Click="AddInstance_Click" Margin="8,0,0,0" />
                             </Grid>
-                            <Grid Margin="0,8,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <CheckBox x:Name="TypeFilterCheck" Content="{DynamicResource Instance_FilterType}"
-                                          Checked="TypeFilterCheck_Changed" Unchecked="TypeFilterCheck_Changed"
-                                          VerticalAlignment="Center" />
-                                <ui:TextBox x:Name="TypeFilterBox" Grid.Column="1" Margin="8,0,0,0"
-                                            PlaceholderText="{DynamicResource Instance_FilterType_Placeholder}"
-                                            TextChanged="TypeFilterBox_TextChanged" />
-                            </Grid>
                             <ItemsControl x:Name="FilterChipBar" Margin="0,8,0,0">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>

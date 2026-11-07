@@ -252,7 +252,7 @@ public partial class HomePage : UserControl
             return;
         }
 
-        if (_tileDragItem.IsCollection || _tileDragItem.IsUpButton)
+        if (_tileDragItem.IsUpButton)
         {
             return;
         }
@@ -309,27 +309,43 @@ public partial class HomePage : UserControl
     private void Collection_Drop(object sender, DragEventArgs e)
     {
         if (e.Data.GetData(typeof(TileItem)) is not TileItem dragged ||
-            dragged.IsCollection || dragged.App is null)
-        {
-            return;
-        }
-
-        if ((sender as FrameworkElement)?.Tag is not TileItem target)
+            (sender as FrameworkElement)?.Tag is not TileItem target)
         {
             return;
         }
 
         if (target.IsUpButton)
         {
-            // 拖到“上级页面”：移出当前集合（主标签改为上级路径）
-            dragged.App.PrimaryTag = string.IsNullOrEmpty(target.FullPath) ? null : target.FullPath;
+            if (dragged.IsCollection)
+            {
+                // 集合整体移出嵌套：去掉当前页面这一级前缀
+                var collectionSegments = SplitPath(dragged.FullPath);
+                var newPrefix = _path.Take(Math.Max(0, _path.Count - 1)).ToList();
+                var skipCount = _path.Count;
+                foreach (var app in _items)
+                {
+                    var segs = SplitPath(app.PrimaryTag);
+                    if (segs.Count >= collectionSegments.Count && StartsWithPath(segs, collectionSegments))
+                    {
+                        var rest = segs.Skip(skipCount).ToList();
+                        var newSegs = newPrefix.Concat(rest).ToList();
+                        app.PrimaryTag = newSegs.Count == 0 ? null : "/" + string.Join('/', newSegs);
+                    }
+                }
+            }
+            else if (dragged.App is not null)
+            {
+                // 实例移到上级页面
+                dragged.App.PrimaryTag = string.IsNullOrEmpty(target.FullPath) ? null : target.FullPath;
+            }
+
             Storage.Save(_items);
             Refresh();
             e.Handled = true;
             return;
         }
 
-        if (!target.IsCollection)
+        if (!target.IsCollection || dragged.IsCollection || dragged.App is null)
         {
             return;
         }

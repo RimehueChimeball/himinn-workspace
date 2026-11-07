@@ -12,7 +12,8 @@ public partial class FilterDialog : Wpf.Ui.Controls.FluentWindow
     private readonly ObservableCollection<string> _tags = new();
     private readonly List<string> _existing = new();
 
-    public FilterDialog(string primaryFilter, IEnumerable<string> tags, IEnumerable<string> existingTags)
+    public FilterDialog(string primaryFilter, IEnumerable<string> tags, IEnumerable<string> existingTags,
+        bool typeEnabled = false, string typeExtension = "")
     {
         InitializeComponent();
 
@@ -24,12 +25,23 @@ public partial class FilterDialog : Wpf.Ui.Controls.FluentWindow
 
         _existing = existingTags.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         TagChips.ItemsSource = _tags;
+
+        TypeFilterCheck.IsChecked = typeEnabled;
+        TypeFilterBox.Text = typeExtension;
+        TypeFilterBox.IsEnabled = typeEnabled;
     }
 
     public string ResultPrimaryFilter =>
         string.IsNullOrWhiteSpace(PrimaryFilterBox.Text) ? "/*" : PrimaryFilterBox.Text.Trim();
 
     public List<string> ResultTags => _tags.ToList();
+
+    public bool ResultTypeEnabled => TypeFilterCheck.IsChecked == true;
+
+    public string ResultTypeExtension => ResultTypeEnabled ? TypeFilterBox.Text.Trim() : string.Empty;
+
+    private void TypeFilterCheck_Changed(object sender, RoutedEventArgs e) =>
+        TypeFilterBox.IsEnabled = TypeFilterCheck.IsChecked == true;
 
     private void AddTag_Click(object sender, RoutedEventArgs e) => AddCurrentTag();
 
