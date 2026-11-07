@@ -252,32 +252,38 @@ public partial class HomePage : UserControl
             return;
         }
 
-        if (_tileDragItem.IsUpButton)
+        var position = e.GetPosition(this);
+        if (Math.Abs(position.X - _tileDragStart.Value.X) <= 12 &&
+            Math.Abs(position.Y - _tileDragStart.Value.Y) <= 12)
         {
             return;
         }
 
-        var position = e.GetPosition(this);
-        if (Math.Abs(position.X - _tileDragStart.Value.X) > 12 ||
-            Math.Abs(position.Y - _tileDragStart.Value.Y) > 12)
+        if (!_editMode || _tileDragItem.IsUpButton)
         {
-            var dragged = _tileDragItem;
+            // 非编辑集合模式：拖动不触发分类，也不触发点击
             _tileDragStart = null;
             _tileDragItem = null;
             _suppressTileClick = true;
+            return;
+        }
 
-            var source = sender as FrameworkElement;
-            if (source is not null)
-            {
-                source.Opacity = 0.4;
-            }
+        var dragged = _tileDragItem;
+        _tileDragStart = null;
+        _tileDragItem = null;
+        _suppressTileClick = true;
 
-            DragDrop.DoDragDrop((DependencyObject)sender, dragged, DragDropEffects.Move);
+        var source = sender as FrameworkElement;
+        if (source is not null)
+        {
+            source.Opacity = 0.4;
+        }
 
-            if (source is not null)
-            {
-                source.Opacity = 1.0;
-            }
+        DragDrop.DoDragDrop((DependencyObject)sender, dragged, DragDropEffects.Move);
+
+        if (source is not null)
+        {
+            source.Opacity = 1.0;
         }
     }
 
