@@ -125,6 +125,22 @@
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
+                                        <!-- 上级页面按钮（编辑集合模式） -->
+                                        <TextBlock x:Name="UpGlyph" FontFamily="Segoe MDL2 Assets"
+                                                   Text="{Binding IconGlyph}" FontSize="20"
+                                                   Foreground="{DynamicResource TextPrimary}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsUpButton}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
                                         <!-- 实例图标 -->
                                         <Image x:Name="AppIcon" Source="{Binding Icon}" Width="40" Height="40"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"

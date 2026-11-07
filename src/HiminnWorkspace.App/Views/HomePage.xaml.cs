@@ -17,9 +17,11 @@ namespace HiminnWorkspace.App.Views;
 public sealed class TileItem
 {
     public bool IsCollection { get; init; }
+    public bool IsUpButton { get; init; }
     public string Name { get; init; } = string.Empty;
     public string FullPath { get; init; } = string.Empty;
     public AppItem? App { get; init; }
+    public string? IconGlyph { get; init; }
     public List<ImageSource?> Preview { get; init; } = new();
     public ImageSource? Icon => App?.Icon;
     public bool ShowPreview => IsCollection && Preview.Count > 0;
@@ -162,6 +164,18 @@ public partial class HomePage : UserControl
             tiles.Add(new TileItem { IsCollection = false, Name = app.Name, App = app });
         }
 
+        // 编辑集合模式：在开头插入“上级页面”按钮（拖出嵌套用；不写入数据、不进预览）
+        if (_editMode && _path.Count > 0)
+        {
+            tiles.Insert(0, new TileItem
+            {
+                IsUpButton = true,
+                Name = Loc("Home_UpPage"),
+                FullPath = string.Join('/', _path.Take(_path.Count - 1)),
+                IconGlyph = "\uED25",
+            });
+        }
+
         TileGrid.ItemsSource = tiles;
         EmptyState.Visibility = tiles.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
@@ -177,6 +191,9 @@ public partial class HomePage : UserControl
             CollectionHeader.Visibility = Visibility.Collapsed;
         }
     }
+
+    private static string Loc(string key) =>
+        Application.Current?.TryFindResource(key) as string ?? key;
 
     private void NavigateTo(List<string> path)
     {
@@ -197,6 +214,12 @@ public partial class HomePage : UserControl
 
         if (sender is not FrameworkElement { Tag: TileItem tile })
         {
+            return;
+        }
+
+        if (tile.IsUpButton)
+        {
+            NavigateTo(tile.FullPath.Split('/', StringSplitOptions.RemoveEmptyEntries).ToList());
             return;
         }
 
@@ -229,7 +252,7 @@ public partial class HomePage : UserControl
             return;
         }
 
-        if (_tileDragItem.IsCollection)
+        if (_tileDragItem.IsCollection || _tileDragItem.IsUpButton)
         {
             return;
         }
@@ -268,6 +291,7 @@ public partial class HomePage : UserControl
         {
             _editMode = true;
             EditModeHint.Visibility = Visibility.Visible;
+            Refresh();
         }
     }
 
@@ -276,6 +300,7 @@ public partial class HomePage : UserControl
     {
         _editMode = false;
         EditModeHint.Visibility = Visibility.Collapsed;
+        Refresh();
     }
 
     /// <summary>是否处于编辑集合模式。</summary>
@@ -289,7 +314,22 @@ public partial class HomePage : UserControl
             return;
         }
 
-        if ((sender as FrameworkElement)?.Tag is not TileItem target || !target.IsCollection)
+        if ((sender as FrameworkElement)?.Tag is not TileItem target)
+        {
+            return;
+        }
+
+        if (target.IsUpButton)
+        {
+            // 拖到“上级页面”：移出当前集合（主标签改为上级路径）
+            dragged.App.PrimaryTag = string.IsNullOrEmpty(target.FullPath) ? null : target.FullPath;
+            Storage.Save(_items);
+            Refresh();
+            e.Handled = true;
+            return;
+        }
+
+        if (!target.IsCollection)
         {
             return;
         }

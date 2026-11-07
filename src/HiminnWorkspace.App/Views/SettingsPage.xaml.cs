@@ -30,14 +30,20 @@ public partial class SettingsPage : UserControl
 
     private static readonly List<AccentOption> Accents = new()
     {
-        new("浅蓝（默认）", "#6DBBFF"),
-        new("Fluent 蓝", "#0078D4"),
-        new("天蓝", "#4CC2FF"),
-        new("青绿", "#00B7C3"),
-        new("紫色", "#8E7CFF"),
-        new("绿色", "#4CAF50"),
-        new("橙色", "#FF9800"),
+        new("Accent_Blue", "#6DBBFF"),
+        new("Accent_FluentBlue", "#0078D4"),
+        new("Accent_SkyBlue", "#4CC2FF"),
+        new("Accent_Teal", "#00B7C3"),
+        new("Accent_Purple", "#8E7CFF"),
+        new("Accent_Green", "#4CAF50"),
+        new("Accent_Orange", "#FF9800"),
     };
+
+    private static string Loc(string key) =>
+        Application.Current?.TryFindResource(key) as string ?? key;
+
+    private static List<AccentOption> GetAccentItems() =>
+        Accents.Select(a => new AccentOption(Loc(a.Name), a.Hex)).ToList();
 
     private bool _initializing = true;
     private bool _loaded;
@@ -50,7 +56,7 @@ public partial class SettingsPage : UserControl
     {
         InitializeComponent();
         PopulateFonts();
-        AccentColorBox.ItemsSource = Accents;
+        AccentColorBox.ItemsSource = GetAccentItems();
         AccentColorBox.DisplayMemberPath = nameof(AccentOption.Name);
 
         var languages = LocalizationManager.GetLanguageOptions();
@@ -59,10 +65,32 @@ public partial class SettingsPage : UserControl
         AboutLanguageBox.ItemsSource = languages;
         AboutLanguageBox.DisplayMemberPath = nameof(LanguageOption.Name);
 
+        AccentColorBox.ItemsSource = GetAccentItems();
+
         LoadSettings();
         ShowTab("About");
         _initializing = false;
         Storage.Changed += () => Dispatcher.BeginInvoke(LoadInstances);
+        SettingsManager.Changed += () => Dispatcher.BeginInvoke(() =>
+        {
+            if (!_loaded)
+            {
+                return;
+            }
+
+            var latest = SettingsManager.LoadSettings();
+            AskOnCloseCheck.IsChecked = latest.AskOnClose;
+            CloseToTrayRadio.IsChecked = latest.CloseToTray;
+            CloseExitRadio.IsChecked = !latest.CloseToTray;
+        });
+        LocalizationManager.LanguageChanged += () => Dispatcher.BeginInvoke(() =>
+        {
+            var items = GetAccentItems();
+            var selectedHex = (AccentColorBox.SelectedItem as AccentOption)?.Hex;
+            AccentColorBox.ItemsSource = items;
+            AccentColorBox.SelectedItem = items.FirstOrDefault(a =>
+                string.Equals(a.Hex, selectedHex, StringComparison.OrdinalIgnoreCase)) ?? items[0];
+        });
 
         Loaded += (_, _) =>
         {
@@ -96,8 +124,8 @@ public partial class SettingsPage : UserControl
         CustomRadio.IsChecked = s.ThemeMode == "Custom";
         UpdateCustomPanelVisibility(s.ThemeMode);
 
-        var accent = Accents.FirstOrDefault(a =>
-            string.Equals(a.Hex, NormalizeHex6(s.ThemeColor), StringComparison.OrdinalIgnoreCase)) ?? Accents[0];
+        var accent = GetAccentItems().FirstOrDefault(a =>
+            string.Equals(a.Hex, NormalizeHex6(s.ThemeColor), StringComparison.OrdinalIgnoreCase)) ?? GetAccentItems()[0];
         AccentColorBox.SelectedItem = accent;
 
         SchemeLightRadio.IsChecked = s.CustomScheme == "Light";
@@ -404,8 +432,27 @@ public partial class SettingsPage : UserControl
                 SplitPath(i.PrimaryTag).Contains(tag, StringComparer.OrdinalIgnoreCase));
         }
 
+        // 文件类型筛选：空 = 无后缀；填写 = 该后缀（.exe 或 exe 均可）
+        if (TypeFilterCheck.IsChecked == true)
+        {
+            var type = TypeFilterBox.Text.Trim().ToLowerInvariant();
+            if (type.Length == 0)
+            {
+                items = items.Where(i => string.IsNullOrEmpty(i.Extension));
+            }
+            else
+            {
+                var normalized = type.StartsWith('.') ? type : "." + type;
+                items = items.Where(i => string.Equals(i.Extension, normalized, StringComparison.OrdinalIgnoreCase));
+            }
+        }
+
         InstanceList.ItemsSource = items.OrderBy(i => i.Name, StringComparer.CurrentCulture).ToList();
     }
+
+    private void TypeFilterCheck_Changed(object sender, RoutedEventArgs e) => ApplyInstanceFilter();
+
+    private void TypeFilterBox_TextChanged(object sender, TextChangedEventArgs e) => ApplyInstanceFilter();
 
     private static List<string> SplitPath(string? primaryTag)
     {
