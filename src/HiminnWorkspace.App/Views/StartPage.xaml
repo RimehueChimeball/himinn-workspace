@@ -25,8 +25,8 @@
                                    TextWrapping="Wrap" LineHeight="22" Margin="0,14,0,0" />
                     </StackPanel>
 
-                    <!-- 告示切换按钮：顶部水平居中覆盖层（不参与文本布局） -->
-                    <StackPanel VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,16,0,0">
+                    <!-- 告示切换按钮：顶部覆盖层（不参与文本布局；下移避开标题栏拖动热区，避免点击被截获） -->
+                    <StackPanel VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,64,0,0">
                         <StackPanel Orientation="Horizontal">
                             <Button x:Name="Notice1Button" Click="Notice1_Click" Width="44" Height="44"
                                     Background="Transparent" BorderThickness="0" ToolTip="1">
