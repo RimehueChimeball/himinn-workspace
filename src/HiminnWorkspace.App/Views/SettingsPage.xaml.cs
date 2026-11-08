@@ -762,23 +762,62 @@ public partial class SettingsPage : UserControl
         }
     }
 
-    /// <summary>通过添加历史清单添加实例。</summary>
+    /// <summary>导入历史清单：勾选条目批量添加为实例。</summary>
     private void OpenHistoryAddDialog()
     {
         var dialog = new InstanceHistoryDialog { Owner = Window.GetWindow(this) };
-        if (dialog.ShowDialog() != true || dialog.ResultEntry is null)
+        if (dialog.ShowDialog() != true)
         {
             return;
         }
 
-        AddInstanceFromHistory(dialog.ResultEntry);
+        var skipped = new List<HistoryEntry>();
+        var addedAny = false;
+        foreach (var entry in dialog.SelectedEntries)
+        {
+            if (TryImportHistoryEntry(entry, skipped))
+            {
+                addedAny = true;
+            }
+        }
+
+        if (addedAny)
+        {
+            Storage.Save(_instanceItems);
+            LoadInstances();
+        }
+
+        if (skipped.Count > 0)
+        {
+            AppDialog.Show(
+                Window.GetWindow(this),
+                Loc("History_Title"),
+                string.Format(
+                    Loc("History_ImportSkipped"),
+                    string.Join("\n", skipped.Select(e => "  · " + e.Name + "  " + e.Path))));
+        }
     }
 
-    private void AddInstanceFromHistory(HistoryEntry entry)
+    /// <summary>从清单导入单条条目；返回是否有条目被添加（跳过则不添加）。</summary>
+    private bool TryImportHistoryEntry(HistoryEntry entry, List<HistoryEntry> skipped)
     {
         var (target, targetExt) = ShortcutResolver.Resolve(entry.Path);
         var ext = string.IsNullOrWhiteSpace(entry.Type) ? targetExt : entry.Type;
         var exists = System.IO.File.Exists(target) || System.IO.Directory.Exists(target);
+
+        // 非可执行文件需要固化字符串：优先使用历史值，缺失时若文件仍在则现读
+        string? frozen = string.IsNullOrWhiteSpace(entry.TargetString) ? null : entry.TargetString;
+        if (!exists && !Launcher.IsExecutableType(ext) && frozen is null)
+        {
+            skipped.Add(entry);
+            return false;
+        }
+
+        if (frozen is null && exists && !Launcher.IsExecutableType(ext))
+        {
+            frozen = Launcher.ReadFrozenString(target);
+        }
+
         _instanceItems.Add(new AppItem
         {
             Name = string.IsNullOrWhiteSpace(entry.Name)
@@ -786,13 +825,11 @@ public partial class SettingsPage : UserControl
                 : entry.Name,
             ExecutablePath = target,
             Extension = ext,
-            TargetString = string.IsNullOrWhiteSpace(entry.TargetString) ? null : entry.TargetString,
+            TargetString = frozen,
             FileMissing = !exists,
             Icon = IconExtractor.GetIcon(target),
         });
-
-        Storage.Save(_instanceItems);
-        LoadInstances();
+        return true;
     }
 
     private void OpenSingleAddDialog()

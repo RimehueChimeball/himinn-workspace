@@ -1,20 +1,46 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Shell;
 using HiminnWorkspace.App.Helpers;
-using HiminnWorkspace.App.Services;
 
 namespace HiminnWorkspace.App.Dialogs;
 
+/// <summary>清单条目 + 勾选状态。</summary>
+public sealed class HistoryCheckItem : INotifyPropertyChanged
+{
+    public required HistoryEntry Entry { get; init; }
+
+    private bool _isSelected;
+
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected == value)
+            {
+                return;
+            }
+
+            _isSelected = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+}
+
 /// <summary>
-/// 通过“添加历史清单”添加实例：列出所有曾添加过的对象（去重后的记录），
-/// 支持编辑名称/路径/固化字符串，可添加到实例或保存更新清单。
+/// 导入历史清单添加实例：列出清单中所有曾添加过的对象（同一对象只有一条），
+/// 勾选后导入为实例。清单文件本身可直接编辑维护（和依赖清单一样）。
 /// </summary>
 public partial class InstanceHistoryDialog : Window
 {
-    private List<HistoryEntry> _entries = new();
+    private readonly ObservableCollection<HistoryCheckItem> _items = new();
 
     public InstanceHistoryDialog()
     {
@@ -23,95 +49,60 @@ public partial class InstanceHistoryDialog : Window
         RefreshList();
     }
 
-    /// <summary>用户确认“添加到实例”时返回的条目（Type 为扩展名，Path 为实际目标路径）。</summary>
-    public HistoryEntry? ResultEntry { get; private set; }
+    /// <summary>用户勾选的条目（导入到实例）。</summary>
+    public IReadOnlyList<HistoryEntry> SelectedEntries =>
+        _items.Where(i => i.IsSelected).Select(i => i.Entry).ToList();
 
     private void RefreshList()
     {
-        _entries = InstanceHistory.Load()
-            .OrderByDescending(e => e.Time, StringComparer.Ordinal)
-            .ToList();
-        HistoryList.ItemsSource = _entries;
-        EmptyHint.Visibility = _entries.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    private void HistoryList_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (HistoryList.SelectedItem is not HistoryEntry entry)
+        _items.Clear();
+        foreach (var entry in InstanceHistory.Load().OrderByDescending(e => e.Time, StringComparer.Ordinal))
         {
-            return;
+            _items.Add(new HistoryCheckItem { Entry = entry });
         }
 
-        NameBox.Text = entry.Name;
-        PathBox.Text = entry.Path;
-        TargetBox.Text = entry.TargetString;
-        TypeText.Text = entry.TypeLabel;
+        HistoryList.ItemsSource = _items;
+        EmptyHint.Visibility = _items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
 
-        // 非可执行目标且尚无历史备份时，从文件读取固化字符串（.url 读 URL、文件夹存路径）作为预填
-        if (!Launcher.IsExecutableType(entry.Type) && string.IsNullOrWhiteSpace(TargetBox.Text))
+    private void SelectAll_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var item in _items)
         {
-            if (File.Exists(entry.Path) || Directory.Exists(entry.Path))
-            {
-                TargetBox.Text = Launcher.ReadFrozenString(entry.Path);
-            }
+            item.IsSelected = true;
         }
     }
 
-    private HistoryEntry? BuildEntry()
+    private void Invert_Click(object sender, RoutedEventArgs e)
     {
-        var path = PathBox.Text.Trim();
-        if (string.IsNullOrWhiteSpace(path))
+        foreach (var item in _items)
         {
-            return null;
+            item.IsSelected = !item.IsSelected;
         }
-
-        var type = (HistoryList.SelectedItem as HistoryEntry)?.Type ?? string.Empty;
-        return new HistoryEntry
-        {
-            Time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-            Type = type,
-            Name = NameBox.Text.Trim(),
-            Path = path,
-            TargetString = TargetBox.Text.Trim(),
-        };
     }
 
-    private void Add_Click(object sender, RoutedEventArgs e)
+    private void Import_Click(object sender, RoutedEventArgs e)
     {
-        var entry = BuildEntry();
-        if (entry is null)
+        if (!_items.Any(i => i.IsSelected))
         {
-            AppDialog.Show(this, Loc("About_Name"), Loc("History_NeedPath"));
+            AppDialog.Show(this, Loc("About_Name"), Loc("History_NeedSelection"));
             return;
         }
 
-        if (!Launcher.IsExecutableType(entry.Type) && string.IsNullOrWhiteSpace(entry.TargetString))
-        {
-            AppDialog.Show(this, Loc("About_Name"), Loc("History_NeedTarget"));
-            return;
-        }
-
-        ResultEntry = entry;
-        InstanceHistory.Record(entry.Name, entry.Type, entry.Path, entry.TargetString);
         DialogResult = true;
     }
 
-    private void SaveUpdate_Click(object sender, RoutedEventArgs e)
+    private void OpenFile_Click(object sender, RoutedEventArgs e)
     {
-        var entry = BuildEntry();
-        if (entry is null)
+        try
         {
-            AppDialog.Show(this, Loc("About_Name"), Loc("History_NeedPath"));
-            return;
+            InstanceHistory.EnsureFile();
+            Process.Start(new ProcessStartInfo(InstanceHistory.FilePathForDisplay) { UseShellExecute = true });
         }
-
-        InstanceHistory.Record(entry.Name, entry.Type, entry.Path, entry.TargetString);
-        RefreshList();
-
-        // 保持当前条目的选中（列表按时间重排）
-        HistoryList.SelectedItem = _entries.FirstOrDefault(x =>
-            string.Equals(x.Path, entry.Path, StringComparison.OrdinalIgnoreCase) &&
-            string.Equals(x.TargetString, entry.TargetString, StringComparison.Ordinal));
+        catch
+        {
+            // 打开失败忽略
+        }
     }
 
     private static string Loc(string key) =>
