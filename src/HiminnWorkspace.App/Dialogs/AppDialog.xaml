@@ -11,6 +11,7 @@
         WindowStyle="None"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI, Microsoft YaHei"
         Background="#4A505A"
         ShowInTaskbar="False"
         PreviewKeyDown="Window_PreviewKeyDown">

@@ -443,8 +443,7 @@ public partial class MainWindow : Window
             });
         }
 
-        // 通用动画：任务栏按钮整体刷新
-        Animations.SlideInUp(NavItems, 12, 260);
+        // 注：任务栏按钮动画只在悬停切换等场景由调用方控制，避免频繁刷新时反复播放
     }
 
     private static string Loc(string key) =>
