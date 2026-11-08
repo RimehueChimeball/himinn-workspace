@@ -3,14 +3,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <UserControl.Resources>
-        <!-- 实例类型筛选按钮：参考设置菜单（SettingsTab）样式，选中时主题色背景 -->
+        <!-- 实例类型筛选按钮：参考设置菜单（SettingsTab）样式；选中用前景色表示，不加背景避免与卡片背景叠加 -->
         <Style x:Key="FilterToggle" TargetType="ToggleButton" BasedOn="{StaticResource {x:Type ToggleButton}}">
             <Setter Property="FontSize" Value="12" />
             <Setter Property="Padding" Value="10,4" />
             <Setter Property="BorderThickness" Value="0" />
             <Style.Triggers>
                 <Trigger Property="IsChecked" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource ThemeColorSelected}" />
+                    <Setter Property="Foreground" Value="{DynamicResource ThemeColor}" />
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -411,18 +411,15 @@
                                     <ui:Button Content="{DynamicResource About_Restart}" Click="Restart_Click" Margin="8,0,0,0" />
                                     <ui:Button Content="{DynamicResource About_ExitDirect}" Click="ExitDirect_Click" Margin="8,0,0,0" />
                                 </StackPanel>
-                                <!-- GitHub 仓库链接：图标 + 文本合成一个按钮 -->
-                                <Button Click="GitHubLink_Click" Background="Transparent" BorderThickness="0"
-                                        Cursor="Hand" Padding="0" HorizontalAlignment="Left" Margin="0,12,0,0"
-                                        ToolTip="github.com/RimehueChimeball/himinn-workspace">
+                                <!-- GitHub 仓库链接：图标 + 文本合成一个按钮（与其他按钮样式一致） -->
+                                <ui:Button Click="GitHubLink_Click" Margin="0,12,0,0" HorizontalAlignment="Left"
+                                           ToolTip="github.com/RimehueChimeball/himinn-workspace">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock FontFamily="pack://application:,,,/Assets/FontAwesome/otfs/Font%20Awesome%207%20Brands-Regular-400.otf"
-                                                   Text="&#xF09B;" FontSize="20"
-                                                   Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
-                                        <TextBlock Text="RimehueChimeball/himinn-workspace" Margin="8,0,0,0"
-                                                   Foreground="{DynamicResource ThemeColor}" VerticalAlignment="Center" />
+                                        <TextBlock FontFamily="pack://application:,,,/Assets/FontAwesome/otfs/Font%20Awesome%207%20Brands-Regular-400.otf#Font Awesome 7 Brands"
+                                                   Text="&#xF09B;" FontSize="14" VerticalAlignment="Center" />
+                                        <TextBlock Text="RimehueChimeball/himinn-workspace" Margin="8,0,0,0" VerticalAlignment="Center" />
                                     </StackPanel>
-                                </Button>
+                                </ui:Button>
                             </StackPanel>
                         </Border>
                     </StackPanel>
