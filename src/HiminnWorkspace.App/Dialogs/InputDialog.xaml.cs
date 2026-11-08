@@ -5,10 +5,15 @@ namespace HiminnWorkspace.App.Dialogs;
 /// <summary>通用文本输入对话框。</summary>
 public partial class InputDialog : Wpf.Ui.Controls.FluentWindow
 {
-    public InputDialog(string initialText = "")
+    public InputDialog(string initialText = "", string? hint = null)
     {
         InitializeComponent();
         InputBox.Text = initialText;
+        if (!string.IsNullOrEmpty(hint))
+        {
+            HintText.Text = hint;
+        }
+
         Loaded += (_, _) => InputBox.Focus();
     }
 

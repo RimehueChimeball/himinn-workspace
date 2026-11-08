@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
-        Title="希敏工作空间"
+        Title="{DynamicResource About_Name}"
         SizeToContent="WidthAndHeight"
         MinWidth="300"
         MinHeight="0"

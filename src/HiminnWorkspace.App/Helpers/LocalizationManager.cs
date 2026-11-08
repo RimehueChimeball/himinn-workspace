@@ -152,6 +152,11 @@ public static class LocalizationManager
         ["CloseAsk_Cancel"] = "取消",
         ["Dialog_Yes"] = "是",
         ["Dialog_No"] = "否",
+        ["Dialog_SaveSuccess"] = "保存成功",
+        ["Dialog_SchemeSaved"] = "方案已保存到：\n{0}",
+        ["Instance_TagHint"] = "输入次标签名称（留空取消）。",
+        ["Launch_Failed"] = "无法启动应用:\n{0}\n\n{1}",
+        ["Launch_RunAsAdminFailed"] = "无法以管理员身份启动应用:\n{0}\n\n{1}",
     };
 
     private static readonly Dictionary<string, string> EnUs = new()
@@ -293,6 +298,11 @@ public static class LocalizationManager
         ["CloseAsk_Cancel"] = "Cancel",
         ["Dialog_Yes"] = "Yes",
         ["Dialog_No"] = "No",
+        ["Dialog_SaveSuccess"] = "Saved",
+        ["Dialog_SchemeSaved"] = "Scheme saved to:\n{0}",
+        ["Instance_TagHint"] = "Enter tag name (empty to cancel).",
+        ["Launch_Failed"] = "Failed to launch:\n{0}\n\n{1}",
+        ["Launch_RunAsAdminFailed"] = "Failed to launch as administrator:\n{0}\n\n{1}",
     };
 
     private static ResourceDictionary? _strings;

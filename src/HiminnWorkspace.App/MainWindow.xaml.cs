@@ -476,6 +476,16 @@ public partial class MainWindow : Window
         HomeView.Visibility = isHome ? Visibility.Visible : Visibility.Collapsed;
         SettingsView.Visibility = isHome ? Visibility.Collapsed : Visibility.Visible;
 
+        // 切换页面时自动退出编辑集合/多选模式
+        if (!isHome)
+        {
+            HomeView.ExitEditMode();
+        }
+        else
+        {
+            SettingsView.ExitMultiSelect();
+        }
+
         RefreshTaskBar();
 
         foreach (var item in _navItems)

@@ -214,6 +214,13 @@ public partial class SettingsPage : UserControl
     {
         _currentTab = tab;
         var isInstances = tab == "Instances";
+
+        // 切到其他分类时自动退出多选
+        if (!isInstances)
+        {
+            ExitMultiSelect();
+        }
+
         PersonalizationPanel.Visibility = tab == "Personalization" ? Visibility.Visible : Visibility.Collapsed;
         SystemPanel.Visibility = tab == "System" ? Visibility.Visible : Visibility.Collapsed;
         AboutPanel.Visibility = tab == "About" ? Visibility.Visible : Visibility.Collapsed;
@@ -711,6 +718,19 @@ public partial class SettingsPage : UserControl
         LoadInstances();
     }
 
+    /// <summary>退出多选模式（切页/离开设置页时调用）。</summary>
+    public void ExitMultiSelect()
+    {
+        if (!_multiSelect)
+        {
+            return;
+        }
+
+        _multiSelect = false;
+        BatchBar.Visibility = Visibility.Collapsed;
+        LoadInstances();
+    }
+
     private List<AppItem> SelectedItems => _instanceItems.Where(i => i.IsSelected).ToList();
 
     private bool EnsureSelection()
@@ -755,7 +775,7 @@ public partial class SettingsPage : UserControl
             return;
         }
 
-        var dialog = new InputDialog(string.Empty) { Owner = Window.GetWindow(this) };
+        var dialog = new InputDialog(string.Empty, Loc("Instance_TagHint")) { Owner = Window.GetWindow(this) };
         if (dialog.ShowDialog() != true)
         {
             return;
@@ -786,7 +806,7 @@ public partial class SettingsPage : UserControl
             return;
         }
 
-        var dialog = new InputDialog(string.Empty) { Owner = Window.GetWindow(this) };
+        var dialog = new InputDialog(string.Empty, Loc("Instance_TagHint")) { Owner = Window.GetWindow(this) };
         if (dialog.ShowDialog() != true)
         {
             return;
@@ -1043,7 +1063,7 @@ public partial class SettingsPage : UserControl
         var directory = SettingsManager.GetSchemesDirectory();
         var path = System.IO.Path.Combine(directory, $"自定义方案-{DateTime.Now:yyyyMMdd-HHmmss}.json");
         SettingsManager.SaveSchemeFile(path, SettingsManager.LoadSettings());
-        AppDialog.Show(Window.GetWindow(this), "保存成功", $"方案已保存到：\n{path}");
+        AppDialog.Show(Window.GetWindow(this), Loc("Dialog_SaveSuccess"), string.Format(Loc("Dialog_SchemeSaved"), path));
     }
 
     private void ImportScheme_Click(object sender, RoutedEventArgs e)

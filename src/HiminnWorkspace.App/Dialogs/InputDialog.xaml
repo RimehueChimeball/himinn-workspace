@@ -11,7 +11,7 @@
         PreviewKeyDown="Window_PreviewKeyDown"
         ShowInTaskbar="False">
     <StackPanel Margin="16">
-        <TextBlock Text="{DynamicResource Input_Hint}" TextWrapping="Wrap" Opacity="0.8" />
+        <TextBlock x:Name="HintText" Text="{DynamicResource Input_Hint}" TextWrapping="Wrap" Opacity="0.8" />
         <ui:TextBox x:Name="InputBox" Margin="0,10,0,0" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
             <ui:Button Content="{DynamicResource EditTag_Cancel}" Click="Cancel_Click" />
