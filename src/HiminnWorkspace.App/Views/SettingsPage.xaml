@@ -394,8 +394,18 @@
                                 <TextBlock Text="{DynamicResource About_Desc}"
                                            Foreground="{DynamicResource TextSecondary}" Margin="0,8,0,0" />
                                 <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                                    <ui:Button Content="{DynamicResource About_Restart}" Click="Restart_Click" />
+                                    <ui:Button Content="{DynamicResource About_OpenDataDir}" Click="OpenDataDir_Click" />
+                                    <ui:Button Content="{DynamicResource About_Restart}" Click="Restart_Click" Margin="8,0,0,0" />
                                     <ui:Button Content="{DynamicResource About_ExitDirect}" Click="ExitDirect_Click" Margin="8,0,0,0" />
+                                </StackPanel>
+                                <!-- GitHub 仓库链接（Font Awesome 品牌图标 + 链接文本） -->
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0" VerticalAlignment="Center">
+                                    <TextBlock FontFamily="file:///D:/Users/RimehueChimeball/Asset/Font/fontawesome-free-7.2.0-desktop/otfs/Font%20Awesome%207%20Brands-Regular-400.otf"
+                                               Text="&#xF09B;" FontSize="20"
+                                               Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                                    <TextBlock Margin="8,0,0,0" VerticalAlignment="Center">
+                                        <Hyperlink Click="GitHubLink_Click" Foreground="{DynamicResource ThemeColor}">RimehueChimeball/himinn-workspace</Hyperlink>
+                                    </TextBlock>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -416,18 +426,33 @@
                     <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <ui:TextBox x:Name="InstanceSearchBox" PlaceholderText="{DynamicResource Instance_SearchPlaceholder}"
+                            <!-- 实例类型筛选（外部实例 / 内置工具，按下表示选中） -->
+                            <Border BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
+                                    Background="{DynamicResource SettingsCardBg}" CornerRadius="6"
+                                    Padding="2" Margin="0,0,8,0" VerticalAlignment="Stretch">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ToggleButton x:Name="ExternalTypeToggle" Content="{DynamicResource Instance_External}"
+                                                  Checked="InstanceTypeFilter_Changed" Unchecked="InstanceTypeFilter_Changed"
+                                                  Padding="10,4" />
+                                    <ToggleButton x:Name="BuiltInTypeToggle" Content="{DynamicResource Instance_BuiltIn}"
+                                                  Checked="InstanceTypeFilter_Changed" Unchecked="InstanceTypeFilter_Changed"
+                                                  Padding="10,4" Margin="2,0,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <ui:TextBox x:Name="InstanceSearchBox" Grid.Column="1"
+                                        PlaceholderText="{DynamicResource Instance_SearchPlaceholder}"
                                         TextChanged="InstanceSearchBox_TextChanged" />
-                            <ui:Button Grid.Column="1" Content="{DynamicResource Filter_Edit}"
+                            <ui:Button Grid.Column="2" Content="{DynamicResource Filter_Edit}"
                                        Click="EditFilter_Click" Margin="8,0,0,0" />
-                            <ui:Button Grid.Column="2" Content="{DynamicResource Instance_Add}"
+                            <ui:Button Grid.Column="3" Content="{DynamicResource Instance_Add}"
                                        Click="AddInstance_Click" Margin="8,0,0,0" />
-                            <ui:Button Grid.Column="3" Content="{DynamicResource Instance_MultiSelect}"
+                            <ui:Button Grid.Column="4" Content="{DynamicResource Instance_MultiSelect}"
                                        Click="MultiSelect_Click" Margin="8,0,0,0" />
                         </Grid>
                         <ItemsControl x:Name="FilterChipBar" Margin="0,8,0,0">
@@ -458,6 +483,7 @@
                 <!-- 实例列表卡片（内部滚动，不随工具栏移动） -->
                 <Border Grid.Row="1" Style="{StaticResource SectionCard}" Margin="0,10,0,0">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,12,0">
+                        <StackPanel>
                         <ItemsControl x:Name="InstanceList">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -580,13 +606,34 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+
+                        <!-- 内置工具（置底，顶部有分割线） -->
+                        <Border x:Name="BuiltInSeparator" Height="1" Background="{DynamicResource CardBorder}"
+                                Margin="0,4,0,8" Visibility="Collapsed" />
+                        <ItemsControl x:Name="InstanceListBuiltIn">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
+                                            BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,6">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="{Binding Glyph}" FontSize="18"
+                                                       Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Name}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        </StackPanel>
                     </ScrollViewer>
                 </Border>
 
                 <!-- 多选批量操作栏（固定底部，不随列表移动） -->
                 <Border x:Name="BatchBar" Grid.Row="2" Visibility="Collapsed" Style="{StaticResource SectionCard}" Margin="0,10,0,0">
                     <StackPanel Orientation="Horizontal">
-                        <ui:Button Content="{DynamicResource Instance_BatchDelete}" Click="BatchDelete_Click" />
+                        <ui:Button Content="{DynamicResource Instance_SelectAll}" Click="SelectAll_Click" />
+                        <ui:Button Content="{DynamicResource Instance_InvertSelection}" Click="InvertSelection_Click" Margin="8,0,0,0" />
+                        <ui:Button Content="{DynamicResource Instance_BatchDelete}" Click="BatchDelete_Click" Margin="8,0,0,0" />
                         <ui:Button Content="{DynamicResource Instance_BatchAddTag}" Click="BatchAddTag_Click" Margin="8,0,0,0" />
                         <ui:Button Content="{DynamicResource Instance_BatchRemoveTag}" Click="BatchRemoveTag_Click" Margin="8,0,0,0" />
                         <ui:Button Content="{DynamicResource Instance_BatchSetPrimary}" Click="BatchSetPrimary_Click" Margin="8,0,0,0" />

@@ -14,6 +14,9 @@ namespace HiminnWorkspace.App.Views;
 /// <summary>预设主题色。</summary>
 public sealed record AccentOption(string Name, string Hex);
 
+/// <summary>内置工具条目（仅展示，点击无功能）。</summary>
+public sealed record BuiltInTool(string Name, string Glyph);
+
 /// <summary>实例页筛选条件按钮。</summary>
 public sealed class FilterChip
 {
@@ -70,6 +73,7 @@ public partial class SettingsPage : UserControl
         LoadSettings();
         ShowTab("About");
         _initializing = false;
+        SetBuiltInTools();
         Storage.Changed += () => Dispatcher.BeginInvoke(LoadInstances);
         SettingsManager.Changed += () => Dispatcher.BeginInvoke(() =>
         {
@@ -327,6 +331,20 @@ public partial class SettingsPage : UserControl
 
     private void ExitDirect_Click(object sender, RoutedEventArgs e) => Application.Current.Shutdown();
 
+    private void OpenDataDir_Click(object sender, RoutedEventArgs e)
+    {
+        var dir = System.IO.Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HiminnWorkspace");
+        System.IO.Directory.CreateDirectory(dir);
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dir) { UseShellExecute = true });
+    }
+
+    private void GitHubLink_Click(object sender, RoutedEventArgs e)
+    {
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+            "https://github.com/RimehueChimeball/himinn-workspace") { UseShellExecute = true });
+    }
+
     private void SkipStartPageCheck_Changed(object sender, RoutedEventArgs e)
     {
         if (_initializing)
@@ -411,6 +429,15 @@ public partial class SettingsPage : UserControl
         ApplyInstanceFilter();
     }
 
+    private void SetBuiltInTools()
+    {
+        InstanceListBuiltIn.ItemsSource = new List<BuiltInTool>
+        {
+            new("主页", "\uE80F"),
+            new("设置", "\uE713"),
+        };
+    }
+
     private void BuildFilterBar()
     {
         var chips = new List<FilterChip>
@@ -479,7 +506,38 @@ public partial class SettingsPage : UserControl
             }
         }
 
-        InstanceList.ItemsSource = items.OrderBy(i => i.Name, StringComparer.CurrentCulture).ToList();
+        // 实例类型筛选：外部实例 / 内置工具（按下表示选中，都未按时显示全部）
+        var externalPressed = ExternalTypeToggle.IsChecked == true;
+        var builtinPressed = BuiltInTypeToggle.IsChecked == true;
+        var showExternal = !builtinPressed || externalPressed;
+        var showBuiltIn = !externalPressed || builtinPressed;
+
+        InstanceList.ItemsSource = showExternal
+            ? items.OrderBy(i => i.Name, StringComparer.CurrentCulture).ToList()
+            : new List<AppItem>();
+        BuiltInSeparator.Visibility = showBuiltIn ? Visibility.Visible : Visibility.Collapsed;
+        InstanceListBuiltIn.Visibility = showBuiltIn ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void InstanceTypeFilter_Changed(object sender, RoutedEventArgs e) => ApplyInstanceFilter();
+
+    private IEnumerable<AppItem> VisibleInstances() =>
+        InstanceList.ItemsSource as IEnumerable<AppItem> ?? Enumerable.Empty<AppItem>();
+
+    private void SelectAll_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var item in VisibleInstances())
+        {
+            item.IsSelected = true;
+        }
+    }
+
+    private void InvertSelection_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var item in VisibleInstances())
+        {
+            item.IsSelected = !item.IsSelected;
+        }
     }
 
     private static List<string> SplitPath(string? primaryTag)

@@ -155,6 +155,11 @@ public static class LocalizationManager
         ["Dialog_SaveSuccess"] = "保存成功",
         ["Dialog_SchemeSaved"] = "方案已保存到：\n{0}",
         ["Instance_TagHint"] = "输入次标签名称（留空取消）。",
+        ["Instance_SelectAll"] = "全选",
+        ["Instance_InvertSelection"] = "反选",
+        ["Instance_External"] = "外部实例",
+        ["Instance_BuiltIn"] = "内置工具",
+        ["About_OpenDataDir"] = "打开用户数据目录",
         ["Launch_Failed"] = "无法启动应用:\n{0}\n\n{1}",
         ["Launch_RunAsAdminFailed"] = "无法以管理员身份启动应用:\n{0}\n\n{1}",
     };
@@ -301,6 +306,11 @@ public static class LocalizationManager
         ["Dialog_SaveSuccess"] = "Saved",
         ["Dialog_SchemeSaved"] = "Scheme saved to:\n{0}",
         ["Instance_TagHint"] = "Enter tag name (empty to cancel).",
+        ["Instance_SelectAll"] = "Select All",
+        ["Instance_InvertSelection"] = "Invert",
+        ["Instance_External"] = "External Apps",
+        ["Instance_BuiltIn"] = "Built-in",
+        ["About_OpenDataDir"] = "Open Data Folder",
         ["Launch_Failed"] = "Failed to launch:\n{0}\n\n{1}",
         ["Launch_RunAsAdminFailed"] = "Failed to launch as administrator:\n{0}\n\n{1}",
     };
