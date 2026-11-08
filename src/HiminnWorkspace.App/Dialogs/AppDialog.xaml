@@ -11,7 +11,7 @@
         WindowStyle="None"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
-        Background="#424B5A"
+        Background="#4A505A"
         ShowInTaskbar="False"
         PreviewKeyDown="Window_PreviewKeyDown">
     <shell:WindowChrome.WindowChrome>
@@ -19,7 +19,8 @@
                             ResizeBorderThickness="0" UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
     <DockPanel>
-        <Border DockPanel.Dock="Top" Height="40" Background="#2F5B8A">
+        <!-- 自绘 40px 标题栏（方案 B：石板灰） -->
+        <Border DockPanel.Dock="Top" Height="40" Background="#585F6B">
             <Grid>
                 <TextBlock x:Name="TitleText" Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="14"
                            VerticalAlignment="Center" Margin="16,0,0,0" />
@@ -33,13 +34,13 @@
 
         <StackPanel Margin="20,16,20,16">
             <TextBlock x:Name="MessageText" TextWrapping="Wrap" FontSize="13" LineHeight="22"
-                       Foreground="#E8EAED" />
+                       Foreground="#EEF0F2" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
                 <Button x:Name="CancelButton" Visibility="Collapsed" Content="{DynamicResource CloseAsk_Cancel}"
-                        Click="Cancel_Click" Background="#525C6E" Foreground="#E8EAED"
+                        Click="Cancel_Click" Background="#5C636F" Foreground="#EEF0F2"
                         BorderThickness="0" Padding="16,7" />
                 <Button x:Name="OkButton" Content="{DynamicResource EditTag_Confirm}" Click="Ok_Click"
-                        Background="#6DBBFF" Foreground="#10233A" BorderThickness="0"
+                        Background="#8CC9FF" Foreground="#10233A" BorderThickness="0"
                         Padding="16,7" Margin="8,0,0,0" />
             </StackPanel>
         </StackPanel>

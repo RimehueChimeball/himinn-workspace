@@ -11,7 +11,7 @@
         WindowStyle="None"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
-        Background="#424B5A"
+        Background="#4A505A"
         ShowInTaskbar="False"
         PreviewKeyDown="Window_PreviewKeyDown">
     <shell:WindowChrome.WindowChrome>
@@ -19,7 +19,8 @@
                             ResizeBorderThickness="0" UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
     <DockPanel>
-        <Border DockPanel.Dock="Top" Height="40" Background="#2F5B8A">
+        <!-- 自绘 40px 标题栏（方案 B：石板灰） -->
+        <Border DockPanel.Dock="Top" Height="40" Background="#585F6B">
             <Grid>
                 <TextBlock Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="14"
                            VerticalAlignment="Center" Margin="16,0,0,0"
@@ -33,28 +34,31 @@
         </Border>
 
         <StackPanel Margin="20,16,20,16" MinWidth="300">
+            <!-- 第一行：提示文本 -->
             <TextBlock Text="{DynamicResource CloseAsk_Message}" TextWrapping="Wrap"
-                       FontSize="13" LineHeight="22" Foreground="#E8EAED" />
+                       FontSize="13" LineHeight="22" Foreground="#EEF0F2" />
 
+            <!-- 第二行：单选按钮组（居中） -->
             <WrapPanel HorizontalAlignment="Center" Margin="0,12,0,0">
                 <RadioButton x:Name="HideToTrayRadio" Content="{DynamicResource Settings_CloseBehavior_Hide}"
-                             GroupName="CloseAction" IsChecked="True" Margin="0,0,20,0" Foreground="#E8EAED" />
+                             GroupName="CloseAction" IsChecked="True" Margin="0,0,20,0" Foreground="#EEF0F2" />
                 <RadioButton x:Name="ExitRadio" Content="{DynamicResource Settings_CloseBehavior_Exit}"
-                             GroupName="CloseAction" Foreground="#E8EAED" />
+                             GroupName="CloseAction" Foreground="#EEF0F2" />
             </WrapPanel>
 
+            <!-- 第三行：复选框（居左）与取消/确定（居右）同行 -->
             <Grid Margin="0,14,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <CheckBox x:Name="AskOnCloseCheck" Content="{DynamicResource Settings_AskOnClose}"
-                          Foreground="#E8EAED" VerticalAlignment="Center" />
+                          Foreground="#EEF0F2" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Content="{DynamicResource CloseAsk_Cancel}" Click="Cancel_Click"
-                            Background="#525C6E" Foreground="#E8EAED" BorderThickness="0" Padding="16,7" />
+                            Background="#5C636F" Foreground="#EEF0F2" BorderThickness="0" Padding="16,7" />
                     <Button Content="{DynamicResource EditTag_Confirm}" Click="Ok_Click"
-                            Background="#6DBBFF" Foreground="#10233A" BorderThickness="0"
+                            Background="#8CC9FF" Foreground="#10233A" BorderThickness="0"
                             Padding="16,7" Margin="8,0,0,0" />
                 </StackPanel>
             </Grid>
