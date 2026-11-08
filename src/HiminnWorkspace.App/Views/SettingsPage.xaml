@@ -372,6 +372,7 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <ui:TextBox x:Name="InstanceSearchBox" PlaceholderText="{DynamicResource Instance_SearchPlaceholder}"
                                             TextChanged="InstanceSearchBox_TextChanged" />
