@@ -11,7 +11,7 @@
         WindowStyle="None"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
-        Background="#3C3C3C"
+        Background="#262B33"
         ShowInTaskbar="False"
         PreviewKeyDown="Window_PreviewKeyDown">
     <shell:WindowChrome.WindowChrome>
@@ -19,47 +19,47 @@
                             ResizeBorderThickness="0" UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
     <DockPanel>
-        <!-- 自绘 40px 标题栏（固定深灰，不受个性化影响） -->
-        <Border DockPanel.Dock="Top" Height="40" Background="#474747">
+        <!-- 自绘 40px 标题栏（深蓝，与内容区明显区分，不受个性化影响） -->
+        <Border DockPanel.Dock="Top" Height="40" Background="#2F5B8A">
             <Grid>
-                <TextBlock Foreground="#F2F2F2" FontWeight="SemiBold" FontSize="14"
-                           VerticalAlignment="Center" Margin="12,0,0,0"
+                <TextBlock Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="14"
+                           VerticalAlignment="Center" Margin="16,0,0,0"
                            Text="{DynamicResource CloseAsk_Title}" />
                 <Button x:Name="CloseButton" Click="Close_Click" HorizontalAlignment="Right" Width="46" Height="40"
                         Background="Transparent" BorderThickness="0">
-                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8BB;" FontSize="14" Foreground="#F2F2F2"
+                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8BB;" FontSize="14" Foreground="#FFFFFF"
                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Button>
             </Grid>
         </Border>
 
-        <StackPanel Margin="16" MinWidth="300">
+        <StackPanel Margin="20,16,20,16" MinWidth="300">
             <!-- 第一行：提示文本 -->
             <TextBlock Text="{DynamicResource CloseAsk_Message}" TextWrapping="Wrap"
-                       FontSize="13" LineHeight="20" Foreground="#F2F2F2" />
+                       FontSize="13" LineHeight="22" Foreground="#E8EAED" />
 
             <!-- 第二行：单选按钮组（居中） -->
-            <WrapPanel HorizontalAlignment="Center" Margin="0,10,0,0">
+            <WrapPanel HorizontalAlignment="Center" Margin="0,12,0,0">
                 <RadioButton x:Name="HideToTrayRadio" Content="{DynamicResource Settings_CloseBehavior_Hide}"
-                             GroupName="CloseAction" IsChecked="True" Margin="0,0,20,0" Foreground="#F2F2F2" />
+                             GroupName="CloseAction" IsChecked="True" Margin="0,0,20,0" Foreground="#E8EAED" />
                 <RadioButton x:Name="ExitRadio" Content="{DynamicResource Settings_CloseBehavior_Exit}"
-                             GroupName="CloseAction" Foreground="#F2F2F2" />
+                             GroupName="CloseAction" Foreground="#E8EAED" />
             </WrapPanel>
 
             <!-- 第三行：复选框（居左）与取消/确定（居右）同行 -->
-            <Grid Margin="0,12,0,0">
+            <Grid Margin="0,14,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <CheckBox x:Name="AskOnCloseCheck" Content="{DynamicResource Settings_AskOnClose}"
-                          Foreground="#F2F2F2" VerticalAlignment="Center" />
+                          Foreground="#E8EAED" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Content="{DynamicResource CloseAsk_Cancel}" Click="Cancel_Click"
-                            Background="#4A4A4A" Foreground="#F2F2F2" BorderThickness="0" Padding="16,6" />
+                            Background="#383F4A" Foreground="#E8EAED" BorderThickness="0" Padding="16,7" />
                     <Button Content="{DynamicResource EditTag_Confirm}" Click="Ok_Click"
-                            Background="#6DBBFF" Foreground="#1E1E1E" BorderThickness="0"
-                            Padding="16,6" Margin="8,0,0,0" />
+                            Background="#6DBBFF" Foreground="#10233A" BorderThickness="0"
+                            Padding="16,7" Margin="8,0,0,0" />
                 </StackPanel>
             </Grid>
         </StackPanel>
