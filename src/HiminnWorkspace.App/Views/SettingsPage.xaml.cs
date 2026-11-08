@@ -15,7 +15,7 @@ namespace HiminnWorkspace.App.Views;
 public sealed record AccentOption(string Name, string Hex);
 
 /// <summary>内置工具条目（仅展示，点击无功能）。</summary>
-public sealed record BuiltInTool(string Name, string Glyph);
+public sealed record BuiltInTool(string Name, string Glyph, string Tag);
 
 /// <summary>实例页筛选条件按钮。</summary>
 public sealed class FilterChip
@@ -30,6 +30,22 @@ public partial class SettingsPage : UserControl
 {
     /// <summary>请求返回主页（返回按钮）。</summary>
     public event Action? GoHomeRequested;
+
+    /// <summary>请求打开 CLI 辅助（内置组件列表）。</summary>
+    public event Action? CliRequested;
+
+    private void BuiltInTool_Click(object sender, MouseButtonEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not BuiltInTool tool)
+        {
+            return;
+        }
+
+        if (string.Equals(tool.Tag, "Cli", StringComparison.OrdinalIgnoreCase))
+        {
+            CliRequested?.Invoke();
+        }
+    }
 
     private static readonly List<AccentOption> Accents = new()
     {
@@ -435,8 +451,9 @@ public partial class SettingsPage : UserControl
     {
         InstanceListBuiltIn.ItemsSource = new List<BuiltInTool>
         {
-            new("主页", "\uE80F"),
-            new("设置", "\uE713"),
+            new(Loc("Nav_Home"), "\uE80F", "Home"),
+            new(Loc("Nav_Settings"), "\uE713", "Settings"),
+            new(Loc("Instance_Cli"), "\uE756", "Cli"),
         };
     }
 

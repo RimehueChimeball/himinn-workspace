@@ -63,6 +63,7 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<NavItemViewModel> _navItems = new();
     private string _currentPage = "Home";
     private bool _settingsTempVisible;
+    private bool _cliTempVisible;
     private WinForms.NotifyIcon? _trayIcon;
     private bool _exiting;
     private bool _startActive;
@@ -88,6 +89,7 @@ public partial class MainWindow : Window
 
         NavItems.ItemsSource = _navItems;
         SettingsView.GoHomeRequested += OnSettingsGoHome;
+        SettingsView.CliRequested += OpenCli;
 
         StateChanged += OnWindowStateChanged;
         SettingsManager.Changed += () => Dispatcher.BeginInvoke(ApplyAppearance);
@@ -403,6 +405,19 @@ public partial class MainWindow : Window
             });
         }
 
+        // CLI 辅助临时按钮（打开时生成，点叉剔除）
+        if (_cliTempVisible &&
+            !items.Any(i => string.Equals(i.Page, "Cli", StringComparison.OrdinalIgnoreCase)))
+        {
+            items.Add(new TaskBarItem
+            {
+                Id = "__cli",
+                Title = Loc("Instance_Cli"),
+                Icon = "\uE756",
+                Page = "Cli",
+            });
+        }
+
         _navItems.Clear();
         foreach (var item in items)
         {
@@ -526,9 +541,88 @@ public partial class MainWindow : Window
         {
             ShowPage(1);
         }
+        else if (string.Equals(item.Page, "Cli", StringComparison.OrdinalIgnoreCase))
+        {
+            OpenCli();
+        }
         else if (!string.IsNullOrWhiteSpace(item.ExecutablePath))
         {
             Launcher.Launch(item.ExecutablePath);
+        }
+    }
+
+    /// <summary>打开 CLI 辅助悬浮层（任务栏生成临时对象）。</summary>
+    private void OpenCli()
+    {
+        _cliTempVisible = true;
+        CliOverlay.Visibility = Visibility.Visible;
+        CliBlockList.ItemsSource = CliStore.LoadBlocks();
+        RefreshTaskBar();
+    }
+
+    /// <summary>关闭 CLI 悬浮层；reset=true 时点叉：剔除任务栏对象并重置页面。</summary>
+    private void CloseCli(bool reset)
+    {
+        CliOverlay.Visibility = Visibility.Collapsed;
+        if (reset)
+        {
+            _cliTempVisible = false;
+            CliInputBox.Text = string.Empty;
+            RefreshTaskBar();
+        }
+    }
+
+    private void CliBackdrop_Click(object sender, MouseButtonEventArgs e) => CloseCli(reset: false);
+
+    private void CliClose_Click(object sender, RoutedEventArgs e) => CloseCli(reset: true);
+
+    private void CliBlock_Click(object sender, MouseButtonEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not CliBlock block)
+        {
+            return;
+        }
+
+        var current = CliInputBox.Text;
+        var prefix = new string(' ', block.PrefixSpaces);
+        var suffix = new string(' ', block.SuffixSpaces);
+
+        if (current.Length == 0)
+        {
+            CliInputBox.Text = prefix + block.Text + suffix;
+            return;
+        }
+
+        // 相邻块之间空格不叠加，只取最高数量
+        var trailing = current.Length - current.TrimEnd().Length;
+        CliInputBox.Text = current.TrimEnd() + new string(' ', Math.Max(trailing, block.PrefixSpaces)) + block.Text + suffix;
+    }
+
+    private void CliExecute_Click(object sender, RoutedEventArgs e)
+    {
+        var command = CliInputBox.Text.Trim();
+        if (string.IsNullOrEmpty(command))
+        {
+            return;
+        }
+
+        var shell = (CliShellBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "cmd";
+        try
+        {
+            if (shell == "pwsh")
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                    "pwsh.exe", $"-NoExit -Command \"{command}\"") { UseShellExecute = true });
+            }
+            else
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                    "cmd.exe", $"/k {command}") { UseShellExecute = true });
+            }
+        }
+        catch (Exception ex)
+        {
+            AppDialog.Show(this, Loc("About_Name"), ex.Message);
         }
     }
 
