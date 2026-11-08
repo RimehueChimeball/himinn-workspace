@@ -2,42 +2,65 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="{DynamicResource CloseAsk_Title}"
-        Width="380"
-        SizeToContent="Height"
-        MinWidth="0"
-        MinHeight="0"
-        Background="{DynamicResource WindowBg}"
-        WindowStartupLocation="CenterOwner"
+        SizeToContent="WidthAndHeight"
+        MinWidth="340"
+        MaxWidth="560"
+        WindowStyle="None"
         ResizeMode="NoResize"
-        PreviewKeyDown="Window_PreviewKeyDown"
-        ShowInTaskbar="False">
-    <StackPanel Margin="16">
-        <!-- 第一行：提示文本 -->
-        <TextBlock Text="{DynamicResource CloseAsk_Message}" TextWrapping="Wrap"
-                   FontSize="13" LineHeight="20" />
+        WindowStartupLocation="CenterOwner"
+        Background="#2B2B2B"
+        ShowInTaskbar="False"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="40" GlassFrameThickness="0" CornerRadius="8"
+                            ResizeBorderThickness="0" UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+    <DockPanel>
+        <!-- 自绘 40px 标题栏（固定深灰，不受个性化影响） -->
+        <Border DockPanel.Dock="Top" Height="40" Background="#383838">
+            <Grid>
+                <TextBlock Foreground="#F2F2F2" FontWeight="SemiBold" FontSize="14"
+                           VerticalAlignment="Center" Margin="12,0,0,0"
+                           Text="{DynamicResource CloseAsk_Title}" />
+                <Button x:Name="CloseButton" Click="Close_Click" HorizontalAlignment="Right" Width="46" Height="40"
+                        Background="Transparent" BorderThickness="0">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8BB;" FontSize="14" Foreground="#F2F2F2"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Button>
+            </Grid>
+        </Border>
 
-        <!-- 第二行：单选按钮组（居中） -->
-        <WrapPanel HorizontalAlignment="Center" Margin="0,10,0,0">
-            <RadioButton x:Name="HideToTrayRadio" Content="{DynamicResource Settings_CloseBehavior_Hide}"
-                         GroupName="CloseAction" IsChecked="True" Margin="0,0,20,0" />
-            <RadioButton x:Name="ExitRadio" Content="{DynamicResource Settings_CloseBehavior_Exit}"
-                         GroupName="CloseAction" />
-        </WrapPanel>
+        <StackPanel Margin="16" MinWidth="300">
+            <!-- 第一行：提示文本 -->
+            <TextBlock Text="{DynamicResource CloseAsk_Message}" TextWrapping="Wrap"
+                       FontSize="13" LineHeight="20" Foreground="#F2F2F2" />
 
-        <!-- 第三行：复选框（居左）与取消/确定（居右）同行 -->
-        <Grid Margin="0,12,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <CheckBox x:Name="AskOnCloseCheck" Content="{DynamicResource Settings_AskOnClose}"
-                      VerticalAlignment="Center" />
-            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                <ui:Button Content="{DynamicResource CloseAsk_Cancel}" Click="Cancel_Click" />
-                <ui:Button Content="{DynamicResource EditTag_Confirm}" Appearance="Primary"
-                           Click="Ok_Click" Margin="8,0,0,0" />
-            </StackPanel>
-        </Grid>
-    </StackPanel>
+            <!-- 第二行：单选按钮组（居中） -->
+            <WrapPanel HorizontalAlignment="Center" Margin="0,10,0,0">
+                <RadioButton x:Name="HideToTrayRadio" Content="{DynamicResource Settings_CloseBehavior_Hide}"
+                             GroupName="CloseAction" IsChecked="True" Margin="0,0,20,0" Foreground="#F2F2F2" />
+                <RadioButton x:Name="ExitRadio" Content="{DynamicResource Settings_CloseBehavior_Exit}"
+                             GroupName="CloseAction" Foreground="#F2F2F2" />
+            </WrapPanel>
+
+            <!-- 第三行：复选框（居左）与取消/确定（居右）同行 -->
+            <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <CheckBox x:Name="AskOnCloseCheck" Content="{DynamicResource Settings_AskOnClose}"
+                          Foreground="#F2F2F2" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="{DynamicResource CloseAsk_Cancel}" Click="Cancel_Click"
+                            Background="#404040" Foreground="#F2F2F2" BorderThickness="0" Padding="16,6" />
+                    <Button Content="{DynamicResource EditTag_Confirm}" Click="Ok_Click"
+                            Background="#0078D4" Foreground="White" BorderThickness="0"
+                            Padding="16,6" Margin="8,0,0,0" />
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </DockPanel>
 </ui:FluentWindow>

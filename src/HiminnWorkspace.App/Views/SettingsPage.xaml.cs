@@ -692,7 +692,22 @@ public partial class SettingsPage : UserControl
     private void MultiSelect_Click(object sender, RoutedEventArgs e)
     {
         _multiSelect = !_multiSelect;
-        BatchBar.Visibility = _multiSelect ? Visibility.Visible : Visibility.Collapsed;
+        if (_multiSelect)
+        {
+            BatchBar.Visibility = Visibility.Visible;
+            Animations.FadeIn(BatchBar, 200);
+        }
+        else
+        {
+            Animations.FadeOut(BatchBar, 150, () =>
+            {
+                if (!_multiSelect)
+                {
+                    BatchBar.Visibility = Visibility.Collapsed;
+                }
+            });
+        }
+
         LoadInstances();
     }
 

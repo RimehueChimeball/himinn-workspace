@@ -457,7 +457,7 @@
 
                 <!-- 实例列表卡片（内部滚动，不随工具栏移动） -->
                 <Border Grid.Row="1" Style="{StaticResource SectionCard}" Margin="0,10,0,0">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,12,0">
                         <ItemsControl x:Name="InstanceList">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>

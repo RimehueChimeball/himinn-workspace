@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Shell;
 
 namespace HiminnWorkspace.App.Dialogs;
 
@@ -15,6 +16,7 @@ public partial class CloseConfirmDialog : Wpf.Ui.Controls.FluentWindow
     public CloseConfirmDialog(bool askOnClose)
     {
         InitializeComponent();
+        WindowChrome.SetIsHitTestVisibleInChrome(CloseButton, true);
         AskOnCloseCheck.IsChecked = askOnClose;
     }
 
@@ -25,6 +27,8 @@ public partial class CloseConfirmDialog : Wpf.Ui.Controls.FluentWindow
     private void Ok_Click(object sender, RoutedEventArgs e) => DialogResult = true;
 
     private void Cancel_Click(object sender, RoutedEventArgs e) => DialogResult = false;
+
+    private void Close_Click(object sender, RoutedEventArgs e) => DialogResult = false;
 
     private void Window_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
