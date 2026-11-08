@@ -421,6 +421,8 @@ public partial class SettingsPage : UserControl
         _instanceItems.Clear();
         foreach (var saved in Storage.Load())
         {
+            var missing = !System.IO.File.Exists(saved.ExecutablePath) &&
+                          !System.IO.Directory.Exists(saved.ExecutablePath);
             var item = new AppItem
             {
                 Name = saved.Name,
@@ -429,7 +431,9 @@ public partial class SettingsPage : UserControl
                 CustomIconPath = saved.CustomIconPath,
                 CustomRunner = saved.CustomRunner,
                 Extension = saved.Extension,
-                FileMissing = !System.IO.File.Exists(saved.ExecutablePath),
+                TargetString = saved.TargetString,
+                FileMissing = missing,
+                ShowSaveAsCommand = missing && !string.IsNullOrWhiteSpace(saved.TargetString),
                 ShowSelection = _multiSelect,
                 Icon = !string.IsNullOrWhiteSpace(saved.CustomIconPath)
                     ? IconExtractor.GetCustomIcon(saved.CustomIconPath) ?? IconExtractor.GetIcon(saved.ExecutablePath)
@@ -748,11 +752,47 @@ public partial class SettingsPage : UserControl
             case AddInstanceMode.Batch:
                 OpenBatchAddDialog();
                 break;
+            case AddInstanceMode.List:
+                OpenHistoryAddDialog();
+                break;
             case AddInstanceMode.Cli:
                 // 占位：计划打开特殊的 CLI 辅助窗口（当前先打开普通 CLI 辅助）
                 CliRequested?.Invoke();
                 break;
         }
+    }
+
+    /// <summary>通过添加历史清单添加实例。</summary>
+    private void OpenHistoryAddDialog()
+    {
+        var dialog = new InstanceHistoryDialog { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() != true || dialog.ResultEntry is null)
+        {
+            return;
+        }
+
+        AddInstanceFromHistory(dialog.ResultEntry);
+    }
+
+    private void AddInstanceFromHistory(HistoryEntry entry)
+    {
+        var (target, targetExt) = ShortcutResolver.Resolve(entry.Path);
+        var ext = string.IsNullOrWhiteSpace(entry.Type) ? targetExt : entry.Type;
+        var exists = System.IO.File.Exists(target) || System.IO.Directory.Exists(target);
+        _instanceItems.Add(new AppItem
+        {
+            Name = string.IsNullOrWhiteSpace(entry.Name)
+                ? System.IO.Path.GetFileNameWithoutExtension(target)
+                : entry.Name,
+            ExecutablePath = target,
+            Extension = ext,
+            TargetString = string.IsNullOrWhiteSpace(entry.TargetString) ? null : entry.TargetString,
+            FileMissing = !exists,
+            Icon = IconExtractor.GetIcon(target),
+        });
+
+        Storage.Save(_instanceItems);
+        LoadInstances();
     }
 
     private void OpenSingleAddDialog()
@@ -773,7 +813,7 @@ public partial class SettingsPage : UserControl
         var customIcon = dialog.ResultUseCustomIcon && !string.IsNullOrWhiteSpace(dialog.ResultCustomIconPath)
             ? dialog.ResultCustomIconPath
             : null;
-        _instanceItems.Add(new AppItem
+        var added = new AppItem
         {
             Name = string.IsNullOrWhiteSpace(dialog.ResultDisplayName)
                 ? System.IO.Path.GetFileNameWithoutExtension(target)
@@ -785,7 +825,9 @@ public partial class SettingsPage : UserControl
             Icon = !string.IsNullOrWhiteSpace(customIcon)
                 ? IconExtractor.GetCustomIcon(customIcon) ?? IconExtractor.GetIcon(target)
                 : IconExtractor.GetIcon(target),
-        });
+        };
+        _instanceItems.Add(added);
+        InstanceHistory.Record(added.Name, added.Extension, added.ExecutablePath, null);
 
         Storage.Save(_instanceItems);
         LoadInstances();
@@ -803,14 +845,16 @@ public partial class SettingsPage : UserControl
         {
             // 快捷方式解析为实际目标路径（.lnk 扒原路径，.url 解析 URL）
             var (target, targetExt) = ShortcutResolver.Resolve(file);
-            _instanceItems.Add(new AppItem
+            var added = new AppItem
             {
                 Name = System.IO.Path.GetFileNameWithoutExtension(target),
                 ExecutablePath = target,
                 Extension = targetExt,
                 CustomRunner = dialog.ResultRunner,
                 Icon = IconExtractor.GetIcon(target),
-            });
+            };
+            _instanceItems.Add(added);
+            InstanceHistory.Record(added.Name, added.Extension, added.ExecutablePath, null);
         }
 
         Storage.Save(_instanceItems);
@@ -827,6 +871,41 @@ public partial class SettingsPage : UserControl
         _instanceItems.Remove(item);
         Storage.Save(_instanceItems);
         LoadInstances();
+    }
+
+    /// <summary>
+    /// 目标缺失但已有历史备份（固化字符串）时，把备份保存为 CLI 指令执行实例（需用户确认）。
+    /// </summary>
+    private void InstanceSaveAsCommand_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not AppItem item ||
+            string.IsNullOrWhiteSpace(item.TargetString))
+        {
+            return;
+        }
+
+        var confirmed = AppDialog.Show(
+            Window.GetWindow(this),
+            Loc("About_Name"),
+            string.Format(Loc("Instance_SaveAsCommandAsk"), item.TargetString),
+            DialogButtons.YesNo);
+        if (!confirmed)
+        {
+            return;
+        }
+
+        var data = CliStore.Load();
+        data.Blocks.Add(new CliBlock
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Name = string.IsNullOrWhiteSpace(item.Name) ? Loc("Instance_Cli") : item.Name,
+            Text = item.TargetString,
+            PrefixSpaces = 0,
+            SuffixSpaces = 0,
+            Category = "默认",
+        });
+        CliStore.Save(data);
+        AppDialog.Show(Window.GetWindow(this), Loc("About_Name"), Loc("Instance_SaveAsCommandDone"));
     }
 
     // ---------- 多选批量操作 ----------

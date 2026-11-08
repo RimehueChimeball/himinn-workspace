@@ -502,6 +502,7 @@
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <Border Width="22" Height="22" CornerRadius="6" VerticalAlignment="Center" Margin="0,0,8,0"
                                                     Cursor="Hand" Tag="{Binding}" MouseLeftButtonUp="ToggleSelection_Click">
@@ -592,6 +593,26 @@
                                                 <Button.Style>
                                                     <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                                         <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ShowSelection}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+                                            <!-- 目标缺失且有历史备份：存为 CLI 指令执行实例 -->
+                                            <Button Grid.Column="6" Content="{DynamicResource Instance_SaveAsCommand}"
+                                                    Click="InstanceSaveAsCommand_Click" Tag="{Binding}"
+                                                    Margin="6,0,0,0" VerticalAlignment="Center"
+                                                    Background="#8CC9FF" Foreground="#10233A" BorderThickness="0"
+                                                    Padding="10,4">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ShowSaveAsCommand}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
                                                             <DataTrigger Binding="{Binding ShowSelection}" Value="True">
                                                                 <Setter Property="Visibility" Value="Collapsed" />
                                                             </DataTrigger>

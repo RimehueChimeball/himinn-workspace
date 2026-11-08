@@ -33,6 +33,15 @@ public class AppItem : INotifyPropertyChanged
     /// <summary>目标文件缺失标记（实例页展示用）。</summary>
     public bool FileMissing { get; set; }
 
+    /// <summary>
+    /// 固化字符串：非可执行目标（.url → URL 文本、文件夹 → 路径等）每次成功启动后刷新；
+    /// 目标缺失时可将其保存为 CLI 指令执行实例。可执行文件通常为空。
+    /// </summary>
+    public string? TargetString { get; set; }
+
+    /// <summary>目标缺失且已有历史备份（固化字符串）时，实例页显示“存为指令”按钮。</summary>
+    public bool ShowSaveAsCommand { get; set; }
+
     /// <summary>多选模式：条目显示复选框。</summary>
     public bool ShowSelection { get; set; }
 

@@ -9,6 +9,7 @@ public enum AddInstanceMode
     None,
     Single,
     Batch,
+    List,
     Cli,
 }
 
@@ -32,6 +33,12 @@ public partial class AddInstanceMenuDialog : Window
     private void Batch_Click(object sender, RoutedEventArgs e)
     {
         Mode = AddInstanceMode.Batch;
+        DialogResult = true;
+    }
+
+    private void History_Click(object sender, RoutedEventArgs e)
+    {
+        Mode = AddInstanceMode.List;
         DialogResult = true;
     }
 

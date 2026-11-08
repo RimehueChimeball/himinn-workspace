@@ -35,6 +35,9 @@
             <Button Click="Batch_Click" HorizontalAlignment="Stretch" Padding="12,10" Margin="0,8,0,0"
                     Background="#525C6E" Foreground="#EEF0F2" BorderThickness="0"
                     Content="{DynamicResource AddInstance_Batch}" />
+            <Button Click="History_Click" HorizontalAlignment="Stretch" Padding="12,10" Margin="0,8,0,0"
+                    Background="#525C6E" Foreground="#EEF0F2" BorderThickness="0"
+                    Content="{DynamicResource AddInstance_History}" />
             <Button Click="Cli_Click" HorizontalAlignment="Stretch" Padding="12,10" Margin="0,8,0,0"
                     Background="#525C6E" Foreground="#EEF0F2" BorderThickness="0"
                     Content="{DynamicResource AddInstance_Cli}" />

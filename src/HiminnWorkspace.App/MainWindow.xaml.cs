@@ -551,7 +551,12 @@ public partial class MainWindow : Window
         }
         else if (!string.IsNullOrWhiteSpace(item.ExecutablePath))
         {
-            Launcher.Launch(item.ExecutablePath);
+            var outcome = Launcher.Execute(item.ExecutablePath);
+            if (outcome.Missing)
+            {
+                AppDialog.Show(this, Loc("About_Name"),
+                    string.Format(Loc("Instance_MissingHint"), item.ExecutablePath));
+            }
         }
     }
 

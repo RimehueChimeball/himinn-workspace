@@ -235,7 +235,27 @@ public partial class HomePage : UserControl
 
         if (tile.App is not null)
         {
-            Launcher.Launch(tile.App.ExecutablePath, tile.App.CustomRunner);
+            var app = tile.App;
+            var outcome = Launcher.Execute(app);
+
+            // 每次启动都检查目标是否缺失；缺失时提示（已有历史备份可在设置中存为指令）
+            if (outcome.Missing)
+            {
+                app.FileMissing = true;
+                AppDialog.Show(Window.GetWindow(this), Loc("About_Name"),
+                    string.Format(Loc("Instance_MissingHint"), app.ExecutablePath));
+                return;
+            }
+
+            app.FileMissing = false;
+            if (!string.IsNullOrWhiteSpace(outcome.FrozenString) &&
+                !string.Equals(outcome.FrozenString, app.TargetString, StringComparison.Ordinal))
+            {
+                // 非可执行目标：固化字符串（.url 读 URL、文件夹存路径），并追加到历史清单
+                app.TargetString = outcome.FrozenString;
+                InstanceHistory.Record(app.Name, app.Extension, app.ExecutablePath, app.TargetString);
+                Storage.Save(_items);
+            }
         }
     }
 
@@ -519,15 +539,18 @@ public partial class HomePage : UserControl
                 continue;
             }
 
+            var name = isUrl
+                ? Path.GetFileNameWithoutExtension(file)
+                : Path.GetFileNameWithoutExtension(target);
+            var extension = isUrl ? ".url" : targetExt;
             _items.Add(new AppItem
             {
-                Name = isUrl
-                    ? Path.GetFileNameWithoutExtension(file)
-                    : Path.GetFileNameWithoutExtension(target),
+                Name = name,
                 ExecutablePath = target,
-                Extension = isUrl ? ".url" : targetExt,
+                Extension = extension,
                 Icon = IconExtractor.GetIcon(target),
             });
+            InstanceHistory.Record(name, extension, target, null);
             changed = true;
         }
 

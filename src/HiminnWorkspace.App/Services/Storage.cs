@@ -23,6 +23,7 @@ public static class Storage
         public string Extension { get; set; } = string.Empty;
         public string? CustomIconPath { get; set; }
         public string? CustomRunner { get; set; }
+        public string? TargetString { get; set; }
     }
 
     public static IReadOnlyList<SavedApp> Load()
@@ -60,6 +61,7 @@ public static class Storage
                         : i.Extension,
                     CustomIconPath = i.CustomIconPath,
                     CustomRunner = i.CustomRunner,
+                    TargetString = i.TargetString,
                 })
                 .ToList();
             File.WriteAllText(FilePath, JsonSerializer.Serialize(list, JsonOptions));
