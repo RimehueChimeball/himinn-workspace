@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Input;
 using System.Windows.Shell;
 
@@ -13,7 +13,7 @@ public enum DialogButtons
 }
 
 /// <summary>通用自绘对话框：40px 自绘标题栏 + 消息 + 按钮（替代系统 MessageBox）。</summary>
-public partial class AppDialog : Wpf.Ui.Controls.FluentWindow
+public partial class AppDialog : Window
 {
     public AppDialog()
     {

@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Shell;
 
 namespace HiminnWorkspace.App.Dialogs;
@@ -11,7 +11,7 @@ public enum CloseAction
 }
 
 /// <summary>自绘关闭确认对话框：选择隐藏到托盘/直接退出，并保留“关闭时询问”复选框。</summary>
-public partial class CloseConfirmDialog : Wpf.Ui.Controls.FluentWindow
+public partial class CloseConfirmDialog : Window
 {
     public CloseConfirmDialog(bool askOnClose)
     {
