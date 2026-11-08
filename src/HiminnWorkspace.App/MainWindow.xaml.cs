@@ -64,8 +64,9 @@ public partial class MainWindow : Window
     private string _currentPage = "Home";
     private bool _settingsTempVisible;
     private bool _cliTempVisible;
-    private readonly System.Collections.Generic.Dictionary<string, bool> _cliCategoryExpanded =
-        new(StringComparer.OrdinalIgnoreCase);
+    private string? _cliExpandedPath;
+    private Point? _cliBlockDragStart;
+    private Point? _cliCategoryDragStart;
     private WinForms.NotifyIcon? _trayIcon;
     private bool _exiting;
     private bool _startActive;
@@ -564,20 +565,40 @@ public partial class MainWindow : Window
         RefreshTaskBar();
     }
 
-    /// <summary>加载语句块并按分类分组构建卡片（记住各分类折叠状态）。</summary>
+    /// <summary>加载语句块并按分类构建：顶部横向折叠卡片 + 下方展开分类（手风琴）。</summary>
     private void RefreshCliBlocks()
     {
         var data = CliStore.Load();
-        var groups = data.Blocks
-            .GroupBy(b => string.IsNullOrWhiteSpace(b.Category) ? "默认" : b.Category.Trim())
-            .OrderBy(g => g.Key, StringComparer.CurrentCulture)
+        var categorySet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var block in data.Blocks)
+        {
+            var segs = SplitCategory(block.Category);
+            for (var i = 1; i <= segs.Count; i++)
+            {
+                categorySet.Add(string.Join('/', segs.Take(i)));
+            }
+        }
+
+        CliCollapsedWrap.Children.Clear();
+        CliExpandedHost.Content = null;
+
+        var topCategories = categorySet
+            .Where(c => !c.Contains('/'))
+            .OrderBy(c => c, StringComparer.CurrentCulture)
             .ToList();
 
-        CliBlocksPanel.Children.Clear();
-        foreach (var group in groups)
+        foreach (var category in topCategories)
         {
-            var expanded = !_cliCategoryExpanded.TryGetValue(group.Key, out var value) || value;
-            CliBlocksPanel.Children.Add(BuildCategoryCard(group.Key, group.ToList(), expanded));
+            if (!string.Equals(category, _cliExpandedPath, StringComparison.OrdinalIgnoreCase))
+            {
+                CliCollapsedWrap.Children.Add(BuildCollapsedCategoryCard(category));
+            }
+        }
+
+        if (!string.IsNullOrEmpty(_cliExpandedPath) && categorySet.Contains(_cliExpandedPath))
+        {
+            CliExpandedHost.Content = BuildExpandedCategoryCard(_cliExpandedPath, categorySet, data);
+            Animations.FadeIn(CliExpandedHost, 220);
         }
 
         UpdateCliToggleAllText();
@@ -585,12 +606,17 @@ public partial class MainWindow : Window
 
     private void UpdateCliToggleAllText()
     {
-        var anyExpanded = _cliCategoryExpanded.Count == 0 || _cliCategoryExpanded.Values.Any(v => v);
-        CliToggleAllText.Text = anyExpanded ? Loc("Cli_CollapseAll") : Loc("Cli_ExpandAll");
+        CliToggleAllText.Text = string.IsNullOrEmpty(_cliExpandedPath) ? Loc("Cli_ExpandAll") : Loc("Cli_CollapseAll");
     }
 
-    /// <summary>分类卡片（矩形）：标题行 + 可折叠内容；折叠/展开带向右拉伸 + 向下展开动画。</summary>
-    private Border BuildCategoryCard(string category, List<CliBlock> blocks, bool expanded)
+    private static string NormalizeCategory(string? category) =>
+        string.IsNullOrWhiteSpace(category) ? "默认" : category.Trim().Trim('/').Replace('\\', '/');
+
+    private static List<string> SplitCategory(string category) =>
+        NormalizeCategory(category).Split('/', StringSplitOptions.RemoveEmptyEntries).ToList();
+
+    /// <summary>顶部折叠分类卡片（横向排列，窄卡片）。</summary>
+    private Border BuildCollapsedCategoryCard(string category)
     {
         var card = new Border
         {
@@ -598,102 +624,234 @@ public partial class MainWindow : Window
             Background = Application.Current.TryFindResource("CardBg") as Brush ?? Brushes.White,
             BorderBrush = Application.Current.TryFindResource("CardBorder") as Brush ?? Brushes.Gray,
             BorderThickness = new Thickness(1),
-            Margin = new Thickness(0, 0, 0, 6),
-            Padding = new Thickness(10, 6, 10, 6),
+            Padding = new Thickness(12, 6, 12, 6),
+            Margin = new Thickness(0, 0, 6, 6),
+            Cursor = Cursors.Hand,
         };
+        var shortName = category[(category.LastIndexOf('/') + 1)..];
+        var panel = new StackPanel();
+        panel.Children.Add(new TextBlock
+        {
+            Text = shortName,
+            FontWeight = FontWeights.SemiBold,
+            FontSize = 12,
+        });
+        card.Child = panel;
+
+        // 拖放：块/分类 → 嵌套到该分类
+        card.AllowDrop = true;
+        card.Drop += (_, e) => CliDropIntoCategory(e, category);
+
+        // 点击展开 / 拖动移动
+        card.PreviewMouseLeftButtonDown += (_, e) => _cliCategoryDragStart = e.GetPosition(this);
+        card.MouseMove += (_, e) =>
+        {
+            if (_cliCategoryDragStart is null || e.LeftButton != MouseButtonState.Pressed)
+            {
+                return;
+            }
+
+            var pos = e.GetPosition(this);
+            if (Math.Abs(pos.X - _cliCategoryDragStart.Value.X) <= 12 &&
+                Math.Abs(pos.Y - _cliCategoryDragStart.Value.Y) <= 12)
+            {
+                return;
+            }
+
+            _cliCategoryDragStart = null;
+            DragDrop.DoDragDrop(card, new DataObject(typeof(string), category), DragDropEffects.Move);
+        };
+        card.MouseLeftButtonUp += (_, _) =>
+        {
+            if (_cliCategoryDragStart is null)
+            {
+                return;
+            }
+
+            _cliCategoryDragStart = null;
+            _cliExpandedPath = category;
+            RefreshCliBlocks();
+        };
+
+        return card;
+    }
+
+    /// <summary>展开的分类卡片（全宽）：标题 + 子分类横向卡片 + 本层语句块。</summary>
+    private Border BuildExpandedCategoryCard(string path, HashSet<string> categorySet, CliData data)
+    {
+        var card = new Border
+        {
+            CornerRadius = new CornerRadius(8),
+            Background = Application.Current.TryFindResource("CardBg") as Brush ?? Brushes.White,
+            BorderBrush = Application.Current.TryFindResource("CardBorder") as Brush ?? Brushes.Gray,
+            BorderThickness = new Thickness(1),
+            Padding = new Thickness(10, 6, 10, 6),
+            Margin = new Thickness(0, 0, 0, 6),
+        };
+        card.AllowDrop = true;
+        card.Drop += (_, e) => CliDropIntoCategory(e, path);
 
         var stack = new StackPanel();
         var header = new Grid { Cursor = Cursors.Hand };
-        var title = new TextBlock
+        header.Children.Add(new TextBlock
         {
-            Text = category,
+            Text = path,
             FontWeight = FontWeights.SemiBold,
             FontSize = 12,
             Foreground = Application.Current.TryFindResource("TextSecondary") as Brush ?? Brushes.Gray,
-        };
-        var glyph = new TextBlock
+        });
+        header.Children.Add(new TextBlock
         {
-            Text = expanded ? "\uE70D" : "\uE76C",
+            Text = "\uE70D",
             FontFamily = new FontFamily("Segoe MDL2 Assets"),
             FontSize = 10,
             Foreground = Application.Current.TryFindResource("TextSecondary") as Brush ?? Brushes.Gray,
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center,
+        });
+        header.MouseLeftButtonUp += (_, _) =>
+        {
+            _cliExpandedPath = null;
+            RefreshCliBlocks();
         };
-        header.Children.Add(title);
-        header.Children.Add(glyph);
         stack.Children.Add(header);
 
-        var content = new StackPanel
+        // 子分类（更深一层）横向折叠卡片
+        var subCategories = categorySet
+            .Where(c => c.StartsWith(path + "/", StringComparison.OrdinalIgnoreCase) &&
+                        c.Count(ch => ch == '/') == path.Count(ch => ch == '/') + 1)
+            .OrderBy(c => c, StringComparer.CurrentCulture)
+            .ToList();
+        if (subCategories.Count > 0)
         {
-            Visibility = expanded ? Visibility.Visible : Visibility.Collapsed,
-        };
-        foreach (var block in blocks)
-        {
-            content.Children.Add(BuildBlockCard(block));
+            var wrap = new WrapPanel { Margin = new Thickness(0, 4, 0, 4) };
+            foreach (var sub in subCategories)
+            {
+                wrap.Children.Add(BuildCollapsedCategoryCard(sub));
+            }
+            stack.Children.Add(wrap);
         }
-        stack.Children.Add(content);
-        card.Child = stack;
 
-        var state = new CliCategoryState(category, glyph, content, expanded);
-        header.MouseLeftButtonUp += (_, _) => ToggleCategoryCard(state);
-        card.Tag = state;
+        // 本层语句块
+        foreach (var block in data.Blocks.Where(b =>
+                     string.Equals(NormalizeCategory(b.Category), path, StringComparison.OrdinalIgnoreCase)))
+        {
+            stack.Children.Add(BuildBlockCard(block));
+        }
+
+        card.Child = stack;
         return card;
     }
 
-    private sealed class CliCategoryState
+    /// <summary>拖放到分类卡片：语句块移入该分类；分类嵌套到该分类。</summary>
+    private void CliDropIntoCategory(DragEventArgs e, string targetCategory)
     {
-        public CliCategoryState(string category, TextBlock glyph, StackPanel content, bool expanded)
+        var data = CliStore.Load();
+        var changed = false;
+
+        if (e.Data.GetData(typeof(CliBlock)) is CliBlock block)
         {
-            Category = category;
-            Glyph = glyph;
-            Content = content;
-            Expanded = expanded;
+            var target = data.Blocks.FirstOrDefault(b => b.Id == block.Id);
+            if (target is not null &&
+                !string.Equals(NormalizeCategory(target.Category), targetCategory, StringComparison.OrdinalIgnoreCase))
+            {
+                target.Category = targetCategory;
+                changed = true;
+            }
+        }
+        else if (e.Data.GetData(typeof(string)) is string sourceCategory)
+        {
+            changed = MoveCategory(data, sourceCategory, targetCategory);
         }
 
-        public string Category { get; }
-        public TextBlock Glyph { get; }
-        public StackPanel Content { get; }
-        public bool Expanded { get; set; }
+        if (changed)
+        {
+            CliStore.Save(data);
+            RefreshCliBlocks();
+        }
+
+        e.Handled = true;
     }
 
-    private void ToggleCategoryCard(CliCategoryState state)
+    /// <summary>把分类（含子分类）移动到新前缀下；返回是否变化。</summary>
+    private static bool MoveCategory(CliData data, string sourceCategory, string targetPath)
     {
-        var expanded = !state.Expanded;
-        state.Expanded = expanded;
-        _cliCategoryExpanded[state.Category] = expanded;
-
-        if (expanded)
+        var source = NormalizeCategory(sourceCategory);
+        var target = NormalizeCategory(targetPath);
+        if (string.Equals(source, target, StringComparison.OrdinalIgnoreCase) ||
+            target.StartsWith(source + "/", StringComparison.OrdinalIgnoreCase))
         {
-            state.Content.Visibility = Visibility.Visible;
-            state.Content.MaxHeight = 0;
-            state.Content.BeginAnimation(FrameworkElement.MaxHeightProperty,
-                new DoubleAnimation(0, 2000, TimeSpan.FromMilliseconds(280))
-                {
-                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-                });
-            state.Content.Opacity = 0;
-            state.Content.BeginAnimation(OpacityProperty,
-                new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(280)));
-            var translate = new TranslateTransform(-40, 0);
-            state.Content.RenderTransform = translate;
-            translate.BeginAnimation(TranslateTransform.XProperty,
-                new DoubleAnimation(-40, 0, TimeSpan.FromMilliseconds(280))
-                {
-                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-                });
-        }
-        else
-        {
-            var anim = new DoubleAnimation(state.Content.ActualHeight, 0, TimeSpan.FromMilliseconds(220));
-            anim.Completed += (_, _) => state.Content.Visibility = Visibility.Collapsed;
-            state.Content.BeginAnimation(FrameworkElement.MaxHeightProperty, anim);
-            state.Content.BeginAnimation(OpacityProperty,
-                new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(220)));
+            return false;
         }
 
-        state.Glyph.Text = expanded ? "\uE70D" : "\uE76C";
-        UpdateCliToggleAllText();
+        var sourceSegs = SplitCategory(source);
+        var name = sourceSegs.Count > 0 ? sourceSegs[^1] : source;
+        var newPrefix = string.Join('/', target.Split('/', StringSplitOptions.RemoveEmptyEntries).Append(name));
+
+        var changed = false;
+        foreach (var block in data.Blocks)
+        {
+            var segs = SplitCategory(block.Category);
+            var path = string.Join('/', segs);
+            if (string.Equals(path, source, StringComparison.OrdinalIgnoreCase) ||
+                path.StartsWith(source + "/", StringComparison.OrdinalIgnoreCase))
+            {
+                var rest = segs.Skip(sourceSegs.Count).ToList();
+                block.Category = string.Join('/', newPrefix.Split('/').Concat(rest));
+                changed = true;
+            }
+        }
+
+        return changed;
+    }
+
+    /// <summary>拖到“全部折叠”卡片：移出嵌套到上级分类（顶层无响应）。</summary>
+    private void CliMoveOutDrop(object sender, DragEventArgs e)
+    {
+        var data = CliStore.Load();
+        var changed = false;
+
+        if (e.Data.GetData(typeof(CliBlock)) is CliBlock block)
+        {
+            var target = data.Blocks.FirstOrDefault(b => b.Id == block.Id);
+            if (target is not null)
+            {
+                var segs = SplitCategory(target.Category);
+                if (segs.Count > 1)
+                {
+                    target.Category = string.Join('/', segs.Take(segs.Count - 1));
+                    changed = true;
+                }
+            }
+        }
+        else if (e.Data.GetData(typeof(string)) is string sourceCategory)
+        {
+            var sourceSegs = SplitCategory(sourceCategory);
+            if (sourceSegs.Count > 1)
+            {
+                changed = MoveCategory(data, sourceCategory,
+                    string.Join('/', sourceSegs.Take(sourceSegs.Count - 1)));
+            }
+        }
+
+        if (changed)
+        {
+            CliStore.Save(data);
+            RefreshCliBlocks();
+        }
+
+        e.Handled = true;
+    }
+
+    /// <summary>拖动语句块到输入框：加入输入。</summary>
+    private void CliInputDrop(object sender, DragEventArgs e)
+    {
+        if (e.Data.GetData(typeof(CliBlock)) is CliBlock block)
+        {
+            CliAppendBlock(block);
+        }
+
+        e.Handled = true;
     }
 
     private Border BuildBlockCard(CliBlock block)
@@ -709,6 +867,26 @@ public partial class MainWindow : Window
             Cursor = Cursors.Hand,
         };
         border.MouseLeftButtonUp += (_, _) => CliAppendBlock(block);
+
+        // 拖动语句块：可拖到输入框或分类卡片
+        border.PreviewMouseLeftButtonDown += (_, e) => _cliBlockDragStart = e.GetPosition(this);
+        border.MouseMove += (_, e) =>
+        {
+            if (_cliBlockDragStart is null || e.LeftButton != MouseButtonState.Pressed)
+            {
+                return;
+            }
+
+            var pos = e.GetPosition(this);
+            if (Math.Abs(pos.X - _cliBlockDragStart.Value.X) <= 12 &&
+                Math.Abs(pos.Y - _cliBlockDragStart.Value.Y) <= 12)
+            {
+                return;
+            }
+
+            _cliBlockDragStart = null;
+            DragDrop.DoDragDrop(border, new DataObject(typeof(CliBlock), block), DragDropEffects.Move);
+        };
 
         var menu = new ContextMenu();
         var edit = new MenuItem { Header = Loc("Ctx_Edit") };
@@ -811,17 +989,8 @@ public partial class MainWindow : Window
 
     private void CliToggleAll_Click(object sender, MouseButtonEventArgs e)
     {
-        var anyExpanded = _cliCategoryExpanded.Count == 0 || _cliCategoryExpanded.Values.Any(v => v);
-        var target = !anyExpanded;
-
-        var data = CliStore.Load();
-        foreach (var key in data.Blocks
-                     .Select(b => string.IsNullOrWhiteSpace(b.Category) ? "默认" : b.Category.Trim())
-                     .Distinct())
-        {
-            _cliCategoryExpanded[key] = target;
-        }
-
+        // 折叠全部：回到顶部横向卡片布局
+        _cliExpandedPath = null;
         RefreshCliBlocks();
     }
 

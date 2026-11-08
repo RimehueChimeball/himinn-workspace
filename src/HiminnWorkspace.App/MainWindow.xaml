@@ -154,7 +154,8 @@
                             <ComboBoxItem Content="{DynamicResource Cli_ShellPwsh}" Tag="pwsh" />
                         </ComboBox>
                         <ui:TextBox x:Name="CliInputBox" Grid.Column="1" Margin="8,0,0,0"
-                                    PlaceholderText="{DynamicResource Cli_InputPlaceholder}" />
+                                    PlaceholderText="{DynamicResource Cli_InputPlaceholder}"
+                                    AllowDrop="True" Drop="CliInputDrop" />
                         <ui:Button Grid.Column="2" Content="{DynamicResource Cli_Execute}"
                                    Click="CliExecute_Click" Margin="8,0,0,0" />
                     </Grid>
@@ -166,12 +167,18 @@
                     <Border x:Name="CliToggleAllCard" DockPanel.Dock="Top" Margin="14,0,14,4"
                             Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                             BorderThickness="1" CornerRadius="8" Padding="10,6" Cursor="Hand"
+                            AllowDrop="True" Drop="CliMoveOutDrop"
                             MouseLeftButtonUp="CliToggleAll_Click">
                         <TextBlock x:Name="CliToggleAllText" Text="{DynamicResource Cli_CollapseAll}"
                                    FontSize="12" Foreground="{DynamicResource TextSecondary}" />
                     </Border>
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="14,0,14,14">
-                        <StackPanel x:Name="CliBlocksPanel" />
+                        <StackPanel>
+                            <!-- 顶部：折叠的分类卡片（横向排列） -->
+                            <WrapPanel x:Name="CliCollapsedWrap" />
+                            <!-- 展开的分类（全宽） -->
+                            <ContentControl x:Name="CliExpandedHost" />
+                        </StackPanel>
                     </ScrollViewer>
                 </DockPanel>
             </Border>
