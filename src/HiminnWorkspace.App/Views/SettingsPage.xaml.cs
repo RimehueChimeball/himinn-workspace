@@ -213,10 +213,14 @@ public partial class SettingsPage : UserControl
     private void ShowTab(string tab)
     {
         _currentTab = tab;
+        var isInstances = tab == "Instances";
         PersonalizationPanel.Visibility = tab == "Personalization" ? Visibility.Visible : Visibility.Collapsed;
         SystemPanel.Visibility = tab == "System" ? Visibility.Visible : Visibility.Collapsed;
-        InstancesPanel.Visibility = tab == "Instances" ? Visibility.Visible : Visibility.Collapsed;
         AboutPanel.Visibility = tab == "About" ? Visibility.Visible : Visibility.Collapsed;
+
+        // 实例页使用独立固定布局（搜索固定/列表滚动/工具栏固定），其余走滚动设置页
+        SettingsScroll.Visibility = isInstances ? Visibility.Collapsed : Visibility.Visible;
+        InstancesPanel.Visibility = isInstances ? Visibility.Visible : Visibility.Collapsed;
 
         SetTab(AboutTab, tab == "About");
         SetTab(SystemTab, tab == "System");

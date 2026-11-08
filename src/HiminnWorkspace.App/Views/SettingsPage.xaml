@@ -39,545 +39,561 @@
             </Border>
         </Grid>
 
-        <ScrollViewer VerticalScrollBarVisibility="Auto" Grid.IsSharedSizeScope="True">
-            <StackPanel Margin="0,0,20,0">
+        <!-- 内容区：设置滚动页 / 实例独立布局 -->
+        <Grid>
+            <ScrollViewer x:Name="SettingsScroll" VerticalScrollBarVisibility="Auto" Grid.IsSharedSizeScope="True">
+                <StackPanel Margin="0,0,20,0">
 
-                <!-- 个性化：现有全部设置 -->
-                <StackPanel x:Name="PersonalizationPanel">
-                    <Border Style="{StaticResource SectionCard}">
-                        <StackPanel>
+                    <!-- 个性化：现有全部设置 -->
+                    <StackPanel x:Name="PersonalizationPanel">
+                        <Border Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Theme}" />
+                                    <WrapPanel Grid.Column="1">
+                                        <RadioButton x:Name="LightRadio" Content="{DynamicResource Settings_Theme_Light}"
+                                                     GroupName="ThemeMode" Checked="ThemeMode_Checked" Margin="0,0,20,8" />
+                                        <RadioButton x:Name="DarkRadio" Content="{DynamicResource Settings_Theme_Dark}"
+                                                     GroupName="ThemeMode" Checked="ThemeMode_Checked" Margin="0,0,20,8" />
+                                        <RadioButton x:Name="SystemRadio" Content="{DynamicResource Settings_Theme_System}"
+                                                     GroupName="ThemeMode" Checked="ThemeMode_Checked" Margin="0,0,20,8" />
+                                        <RadioButton x:Name="CustomRadio" Content="{DynamicResource Settings_Theme_Custom}"
+                                                     GroupName="ThemeMode" Checked="ThemeMode_Checked" Margin="0,0,20,8" />
+                                    </WrapPanel>
+                                </Grid>
+
+                                <!-- 自定义模式选项 -->
+                                <StackPanel x:Name="CustomPanel" Visibility="Collapsed">
+                                    <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,10,0,12" />
+
+                                    <!-- 控件配色 + 自定义颜色输入 -->
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_CustomScheme}" />
+                                        <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <RadioButton x:Name="SchemeLightRadio" Content="{DynamicResource Settings_Scheme_Light}"
+                                                         GroupName="CustomScheme" Checked="CustomScheme_Checked" Margin="0,0,16,8" />
+                                            <RadioButton x:Name="SchemeDarkRadio" Content="{DynamicResource Settings_Scheme_Dark}"
+                                                         GroupName="CustomScheme" Checked="CustomScheme_Checked" Margin="0,0,16,8" />
+                                            <RadioButton x:Name="SchemeCustomRadio" Content="{DynamicResource Settings_Scheme_Custom}"
+                                                         GroupName="CustomScheme" Checked="CustomScheme_Checked" Margin="0,0,12,8" />
+                                            <ui:TextBox x:Name="ControlColorBox" Width="110" MaxLength="7" VerticalAlignment="Center"
+                                                        Margin="0,0,8,8" TextChanged="ControlColorBox_TextChanged" />
+                                            <Border x:Name="ControlColorPreview" Width="28" Height="24" CornerRadius="4"
+                                                    BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
+                                                    VerticalAlignment="Center" Margin="0,0,8,8" />
+                                            <ui:Button Content="{DynamicResource Settings_Reset}" Click="ResetControlColor_Click"
+                                                       VerticalAlignment="Center" Margin="0,0,0,8" />
+                                        </WrapPanel>
+                                    </Grid>
+
+                                    <!-- 透明度（卡片与任务栏统一半透明模板） -->
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Opacity}" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Slider x:Name="PanelOpacitySlider" Width="180" Minimum="0" Maximum="100"
+                                                    ValueChanged="PanelOpacitySlider_ValueChanged" />
+                                            <TextBlock x:Name="PanelOpacityText" Width="42" TextAlignment="Right"
+                                                       VerticalAlignment="Center" Margin="10,0,0,0"
+                                                       Foreground="{DynamicResource TextSecondary}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- 字体颜色（自定义颜色时显示） -->
+                                    <Grid x:Name="FontColorRow" Margin="0,0,0,12" Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_FontColor}" />
+                                        <ui:TextBox x:Name="FontColorBox" Grid.Column="1" Width="120" MaxLength="7"
+                                                    TextChanged="FontColorBox_TextChanged" />
+                                        <Border x:Name="FontColorPreview" Grid.Column="2" Width="32" Height="24"
+                                                CornerRadius="4" Margin="8,0,0,0"
+                                                BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" />
+                                        <ui:Button Grid.Column="3" Margin="8,0,0,0" Content="{DynamicResource Settings_Reset}"
+                                                   Click="ResetFontColor_Click" />
+                                    </Grid>
+
+                                    <!-- 字体（总控） -->
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Font}" />
+                                        <ComboBox x:Name="FontBox" Grid.Column="1" Width="240" Height="34"
+                                                  HorizontalAlignment="Left" SelectionChanged="FontBox_SelectionChanged" />
+                                    </Grid>
+
+                                    <!-- 标题栏覆盖与透明度 -->
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_TitleBar}" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <CheckBox x:Name="TitleBarOverlayCheck"
+                                                      Content="{DynamicResource Settings_TitleBarOverlay}"
+                                                      Checked="TitleBarOverlayCheck_Changed"
+                                                      Unchecked="TitleBarOverlayCheck_Changed" />
+                                            <Slider x:Name="TitleBarOpacitySlider" Width="180" Margin="16,0,0,0"
+                                                    Minimum="0" Maximum="100"
+                                                    ValueChanged="TitleBarOpacitySlider_ValueChanged" />
+                                            <TextBlock x:Name="TitleBarOpacityText" Width="42" TextAlignment="Right"
+                                                       VerticalAlignment="Center" Margin="10,0,0,0"
+                                                       Foreground="{DynamicResource TextSecondary}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- 背景板 -->
+                                    <StackPanel Margin="0,0,0,10">
+                                        <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Background}"
+                                                   Margin="0,0,0,8" />
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <RadioButton x:Name="SolidRadio" Content="{DynamicResource Settings_Background_Solid}"
+                                                         GroupName="BackgroundMode" Checked="BackgroundMode_Checked"
+                                                         VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <ui:TextBox x:Name="BackgroundColorBox" Width="110" MaxLength="7"
+                                                            TextChanged="BackgroundColorBox_TextChanged" />
+                                                <Border x:Name="BackgroundColorPreview" Width="28" Height="24"
+                                                        CornerRadius="4" Margin="8,0,0,0"
+                                                        BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" />
+                                                <ui:Button Margin="8,0,0,0" Content="{DynamicResource Settings_Reset}"
+                                                           Click="ResetBackgroundColor_Click" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <RadioButton x:Name="ImageRadio" Content="{DynamicResource Settings_Background_Image}"
+                                                         GroupName="BackgroundMode" Checked="BackgroundMode_Checked"
+                                                         VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <ui:Button Content="{DynamicResource Settings_Background_Browse}"
+                                                           Click="BrowseWallpaper_Click" />
+                                                <ui:TextBox x:Name="WallpaperPathBox" Width="300" Margin="8,0,0,0"
+                                                            IsReadOnly="True" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+
+                                    <!-- 自定义模式方案（单行：标签 + 按钮组） -->
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Schemes}"
+                                                   VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ui:Button Content="{DynamicResource Settings_Scheme_Save}" Click="SaveScheme_Click" />
+                                            <ui:Button Content="{DynamicResource Settings_Scheme_Import}" Click="ImportScheme_Click"
+                                                       Margin="8,0,0,0" />
+                                            <ui:Button Content="{DynamicResource Settings_Scheme_Open}" Click="OpenSchemesFolder_Click"
+                                                       Margin="8,0,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 主题色 -->
+                        <Border Style="{StaticResource SectionCard}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Theme}" />
-                                <WrapPanel Grid.Column="1">
-                                    <RadioButton x:Name="LightRadio" Content="{DynamicResource Settings_Theme_Light}"
-                                                 GroupName="ThemeMode" Checked="ThemeMode_Checked" Margin="0,0,20,8" />
-                                    <RadioButton x:Name="DarkRadio" Content="{DynamicResource Settings_Theme_Dark}"
-                                                 GroupName="ThemeMode" Checked="ThemeMode_Checked" Margin="0,0,20,8" />
-                                    <RadioButton x:Name="SystemRadio" Content="{DynamicResource Settings_Theme_System}"
-                                                 GroupName="ThemeMode" Checked="ThemeMode_Checked" Margin="0,0,20,8" />
-                                    <RadioButton x:Name="CustomRadio" Content="{DynamicResource Settings_Theme_Custom}"
-                                                 GroupName="ThemeMode" Checked="ThemeMode_Checked" Margin="0,0,20,8" />
-                                </WrapPanel>
+                                <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_AccentColor}" />
+                                <ComboBox x:Name="AccentColorBox" Grid.Column="1" Width="180" Height="34"
+                                          HorizontalAlignment="Left" SelectionChanged="AccentColorBox_SelectionChanged" />
                             </Grid>
+                        </Border>
+                    </StackPanel>
 
-                            <!-- 自定义模式选项 -->
-                            <StackPanel x:Name="CustomPanel" Visibility="Collapsed">
-                                <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,10,0,12" />
+                    <!-- 系统：语言 -->
+                    <StackPanel x:Name="SystemPanel" Visibility="Collapsed">
+                        <Border Style="{StaticResource SectionCard}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Language}" />
+                                <ComboBox x:Name="LanguageBox" Grid.Column="1" Width="180" Height="34"
+                                          HorizontalAlignment="Left" SelectionChanged="Language_SelectionChanged" />
+                            </Grid>
+                        </Border>
 
-                                <!-- 控件配色 + 自定义颜色输入 -->
-                                <Grid Margin="0,0,0,12">
+                        <!-- 系统：任务栏设置 -->
+                        <Border Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_TaskBar}" />
+                                <CheckBox x:Name="TaskBarVisibleCheck" Content="{DynamicResource Settings_TaskBar_Show}"
+                                          Checked="TaskBarVisibleCheck_Changed"
+                                          Unchecked="TaskBarVisibleCheck_Changed" />
+                                <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,10,0,10" />
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_TaskBar_Items}" />
+                                <ItemsControl x:Name="TaskBarItemList" Margin="0,2,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,0,0,6">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="{Binding Icon}"
+                                                           FontSize="16" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Title}"
+                                                           Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                <Button Grid.Column="2" Content="{DynamicResource Settings_TaskBar_Delete}"
+                                                        Click="DeleteTaskBarItem_Click" Tag="{Binding}">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Page}" Value="Home">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                                <TextBlock Grid.Column="3" FontFamily="Segoe MDL2 Assets" Text="&#xE700;"
+                                                           FontSize="14" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                           Cursor="SizeNS"
+                                                           PreviewMouseLeftButtonDown="TaskBarDragHandle_MouseDown"
+                                                           PreviewMouseMove="TaskBarDragHandle_MouseMove"
+                                                           PreviewMouseLeftButtonUp="TaskBarDragHandle_MouseUp" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ui:TextBox x:Name="NewTaskBarTitleBox" Width="180" PlaceholderText="{DynamicResource Settings_TaskBar_Name}" />
+                                    <ui:Button Grid.Column="1" Content="{DynamicResource Settings_TaskBar_Add}"
+                                               Click="AddTaskBarItem_Click" Margin="8,0,0,0" />
+                                    <ui:Button Grid.Column="2" Content="{DynamicResource Settings_TaskBar_AddApp}"
+                                               Click="AddTaskBarApp_Click" Margin="8,0,0,0" />
+                                </Grid>
+                                <TextBlock Text="{DynamicResource Settings_TaskBar_Hint}"
+                                           FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                                           Margin="0,8,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 系统：主页实例显示名称样式 -->
+                        <Border Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_CustomScheme}" />
-                                    <WrapPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <RadioButton x:Name="SchemeLightRadio" Content="{DynamicResource Settings_Scheme_Light}"
-                                                     GroupName="CustomScheme" Checked="CustomScheme_Checked" Margin="0,0,16,8" />
-                                        <RadioButton x:Name="SchemeDarkRadio" Content="{DynamicResource Settings_Scheme_Dark}"
-                                                     GroupName="CustomScheme" Checked="CustomScheme_Checked" Margin="0,0,16,8" />
-                                        <RadioButton x:Name="SchemeCustomRadio" Content="{DynamicResource Settings_Scheme_Custom}"
-                                                     GroupName="CustomScheme" Checked="CustomScheme_Checked" Margin="0,0,12,8" />
-                                        <ui:TextBox x:Name="ControlColorBox" Width="110" MaxLength="7" VerticalAlignment="Center"
-                                                    Margin="0,0,8,8" TextChanged="ControlColorBox_TextChanged" />
-                                        <Border x:Name="ControlColorPreview" Width="28" Height="24" CornerRadius="4"
-                                                BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
-                                                VerticalAlignment="Center" Margin="0,0,8,8" />
-                                        <ui:Button Content="{DynamicResource Settings_Reset}" Click="ResetControlColor_Click"
-                                                   VerticalAlignment="Center" Margin="0,0,0,8" />
+                                    <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_HomeLabel}" />
+                                    <WrapPanel Grid.Column="1">
+                                        <RadioButton x:Name="HomeLabelSystemRadio" Content="{DynamicResource Settings_HomeLabel_System}"
+                                                     GroupName="HomeLabelStyle" Checked="HomeLabelStyle_Checked"
+                                                     Margin="0,0,20,8" />
+                                        <RadioButton x:Name="HomeLabelPersonalizedRadio" Content="{DynamicResource Settings_HomeLabel_Personalized}"
+                                                     GroupName="HomeLabelStyle" Checked="HomeLabelStyle_Checked"
+                                                     Margin="0,0,20,8" />
                                     </WrapPanel>
                                 </Grid>
+                            </StackPanel>
+                        </Border>
 
-                                <!-- 透明度（卡片与任务栏统一半透明模板） -->
-                                <Grid Margin="0,0,0,12">
+                        <!-- 系统：关闭行为 -->
+                        <Border Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_CloseBehavior}" />
+                                <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Opacity}" />
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Slider x:Name="PanelOpacitySlider" Width="180" Minimum="0" Maximum="100"
-                                                ValueChanged="PanelOpacitySlider_ValueChanged" />
-                                        <TextBlock x:Name="PanelOpacityText" Width="42" TextAlignment="Right"
-                                                   VerticalAlignment="Center" Margin="10,0,0,0"
-                                                   Foreground="{DynamicResource TextSecondary}" />
-                                    </StackPanel>
-                                </Grid>
-
-                                <!-- 字体颜色（自定义颜色时显示） -->
-                                <Grid x:Name="FontColorRow" Margin="0,0,0,12" Visibility="Collapsed">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_FontColor}" />
-                                    <ui:TextBox x:Name="FontColorBox" Grid.Column="1" Width="120" MaxLength="7"
-                                                TextChanged="FontColorBox_TextChanged" />
-                                    <Border x:Name="FontColorPreview" Grid.Column="2" Width="32" Height="24"
-                                            CornerRadius="4" Margin="8,0,0,0"
-                                            BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" />
-                                    <ui:Button Grid.Column="3" Margin="8,0,0,0" Content="{DynamicResource Settings_Reset}"
-                                               Click="ResetFontColor_Click" />
-                                </Grid>
-
-                                <!-- 字体（总控） -->
-                                <Grid Margin="0,0,0,12">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Font}" />
-                                    <ComboBox x:Name="FontBox" Grid.Column="1" Width="240" Height="34"
-                                              HorizontalAlignment="Left" SelectionChanged="FontBox_SelectionChanged" />
-                                </Grid>
-
-                                <!-- 标题栏覆盖与透明度 -->
-                                <Grid Margin="0,0,0,12">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_TitleBar}" />
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <CheckBox x:Name="TitleBarOverlayCheck"
-                                                  Content="{DynamicResource Settings_TitleBarOverlay}"
-                                                  Checked="TitleBarOverlayCheck_Changed"
-                                                  Unchecked="TitleBarOverlayCheck_Changed" />
-                                        <Slider x:Name="TitleBarOpacitySlider" Width="180" Margin="16,0,0,0"
-                                                Minimum="0" Maximum="100"
-                                                ValueChanged="TitleBarOpacitySlider_ValueChanged" />
-                                        <TextBlock x:Name="TitleBarOpacityText" Width="42" TextAlignment="Right"
-                                                   VerticalAlignment="Center" Margin="10,0,0,0"
-                                                   Foreground="{DynamicResource TextSecondary}" />
-                                    </StackPanel>
-                                </Grid>
-
-                                <!-- 背景板 -->
-                                <StackPanel Margin="0,0,0,10">
-                                    <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Background}"
-                                               Margin="0,0,0,8" />
-                                    <Grid Margin="0,0,0,8">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <RadioButton x:Name="SolidRadio" Content="{DynamicResource Settings_Background_Solid}"
-                                                     GroupName="BackgroundMode" Checked="BackgroundMode_Checked"
-                                                     VerticalAlignment="Center" />
-                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                            <ui:TextBox x:Name="BackgroundColorBox" Width="110" MaxLength="7"
-                                                        TextChanged="BackgroundColorBox_TextChanged" />
-                                            <Border x:Name="BackgroundColorPreview" Width="28" Height="24"
-                                                    CornerRadius="4" Margin="8,0,0,0"
-                                                    BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" />
-                                            <ui:Button Margin="8,0,0,0" Content="{DynamicResource Settings_Reset}"
-                                                       Click="ResetBackgroundColor_Click" />
-                                        </StackPanel>
-                                    </Grid>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <RadioButton x:Name="ImageRadio" Content="{DynamicResource Settings_Background_Image}"
-                                                     GroupName="BackgroundMode" Checked="BackgroundMode_Checked"
-                                                     VerticalAlignment="Center" />
-                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                            <ui:Button Content="{DynamicResource Settings_Background_Browse}"
-                                                       Click="BrowseWallpaper_Click" />
-                                            <ui:TextBox x:Name="WallpaperPathBox" Width="300" Margin="8,0,0,0"
-                                                        IsReadOnly="True" />
-                                        </StackPanel>
-                                    </Grid>
-                                </StackPanel>
-
-                                <!-- 自定义模式方案（单行：标签 + 按钮组） -->
-                                <Grid Margin="0,0,0,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Schemes}"
-                                               VerticalAlignment="Center" />
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <ui:Button Content="{DynamicResource Settings_Scheme_Save}" Click="SaveScheme_Click" />
-                                        <ui:Button Content="{DynamicResource Settings_Scheme_Import}" Click="ImportScheme_Click"
-                                                   Margin="8,0,0,0" />
-                                        <ui:Button Content="{DynamicResource Settings_Scheme_Open}" Click="OpenSchemesFolder_Click"
-                                                   Margin="8,0,0,0" />
-                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_CloseWhen}" />
+                                    <WrapPanel Grid.Column="1">
+                                        <RadioButton x:Name="CloseToTrayRadio" Content="{DynamicResource Settings_CloseBehavior_Hide}"
+                                                     GroupName="CloseBehavior" Checked="CloseBehavior_Checked" Margin="0,0,20,8" />
+                                        <RadioButton x:Name="CloseExitRadio" Content="{DynamicResource Settings_CloseBehavior_Exit}"
+                                                     GroupName="CloseBehavior" Checked="CloseBehavior_Checked" Margin="0,0,20,8" />
+                                        <CheckBox x:Name="AskOnCloseCheck" Content="{DynamicResource Settings_AskOnClose}"
+                                                  Checked="AskOnCloseCheck_Changed" Unchecked="AskOnCloseCheck_Changed"
+                                                  VerticalAlignment="Center" Margin="0,0,0,8" />
+                                    </WrapPanel>
                                 </Grid>
                             </StackPanel>
-                        </StackPanel>
-                    </Border>
+                        </Border>
 
-                    <!-- 主题色 -->
-                    <Border Style="{StaticResource SectionCard}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_AccentColor}" />
-                            <ComboBox x:Name="AccentColorBox" Grid.Column="1" Width="180" Height="34"
-                                      HorizontalAlignment="Left" SelectionChanged="AccentColorBox_SelectionChanged" />
-                        </Grid>
-                    </Border>
+                        <!-- 通用：启动 -->
+                        <Border Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_Startup}" />
+                                <CheckBox x:Name="SkipStartPageCheck" Content="{DynamicResource Settings_SkipStartPage}"
+                                          Checked="SkipStartPageCheck_Changed" Unchecked="SkipStartPageCheck_Changed" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- 关于 -->
+                    <StackPanel x:Name="AboutPanel" Visibility="Collapsed">
+                        <!-- 语言（关于页首项，带地球图标，任何语言下都能找到） -->
+                        <Border Style="{StaticResource SectionCard}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="130" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE774;" FontSize="16"
+                                               Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                                    <TextBlock Text="Language" Margin="6,0,0,0" FontSize="14"
+                                               Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <ComboBox x:Name="AboutLanguageBox" Grid.Column="1" Width="180" Height="34"
+                                          HorizontalAlignment="Left" SelectionChanged="Language_SelectionChanged" />
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_Tab_About}" />
+                                <TextBlock Text="{DynamicResource About_Name}" FontWeight="SemiBold" />
+                                <TextBlock Text="{DynamicResource About_Version}" Foreground="{DynamicResource TextSecondary}"
+                                           Margin="0,4,0,0" />
+                                <TextBlock Text="{DynamicResource About_Desc}"
+                                           Foreground="{DynamicResource TextSecondary}" Margin="0,8,0,0" />
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                    <ui:Button Content="{DynamicResource About_Restart}" Click="Restart_Click" />
+                                    <ui:Button Content="{DynamicResource About_ExitDirect}" Click="ExitDirect_Click" Margin="8,0,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
                 </StackPanel>
+            </ScrollViewer>
 
-                <!-- 系统：语言 -->
-                <StackPanel x:Name="SystemPanel" Visibility="Collapsed">
-                    <Border Style="{StaticResource SectionCard}">
+            <!-- 实例管理（独立布局：搜索固定顶部、列表滚动、工具栏固定底部） -->
+            <Grid x:Name="InstancesPanel" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- 搜索与筛选卡片（固定顶部） -->
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
                                 <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Language}" />
-                            <ComboBox x:Name="LanguageBox" Grid.Column="1" Width="180" Height="34"
-                                      HorizontalAlignment="Left" SelectionChanged="Language_SelectionChanged" />
+                            <ui:TextBox x:Name="InstanceSearchBox" PlaceholderText="{DynamicResource Instance_SearchPlaceholder}"
+                                        TextChanged="InstanceSearchBox_TextChanged" />
+                            <ui:Button Grid.Column="1" Content="{DynamicResource Filter_Edit}"
+                                       Click="EditFilter_Click" Margin="8,0,0,0" />
+                            <ui:Button Grid.Column="2" Content="{DynamicResource Instance_Add}"
+                                       Click="AddInstance_Click" Margin="8,0,0,0" />
+                            <ui:Button Grid.Column="3" Content="{DynamicResource Instance_MultiSelect}"
+                                       Click="MultiSelect_Click" Margin="8,0,0,0" />
                         </Grid>
-                    </Border>
+                        <ItemsControl x:Name="FilterChipBar" Margin="0,8,0,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Content="{Binding Label}" Tag="{Binding}" Click="FilterChip_Click" Margin="0,0,6,6">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource SettingsTab}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Enabled}" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource ThemeColorSelected}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
 
-                    <!-- 系统：任务栏设置 -->
-                    <Border Style="{StaticResource SectionCard}">
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_TaskBar}" />
-                            <CheckBox x:Name="TaskBarVisibleCheck" Content="{DynamicResource Settings_TaskBar_Show}"
-                                      Checked="TaskBarVisibleCheck_Changed"
-                                      Unchecked="TaskBarVisibleCheck_Changed" />
-                            <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,10,0,10" />
-                            <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_TaskBar_Items}" />
-                            <ItemsControl x:Name="TaskBarItemList" Margin="0,2,0,0">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid Margin="0,0,0,6">
+                <!-- 实例列表卡片（内部滚动，不随工具栏移动） -->
+                <Border Grid.Row="1" Style="{StaticResource SectionCard}" Margin="0,10,0,0">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+                        <ItemsControl x:Name="InstanceList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
+                                            BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,6">
+                                        <Border.ContextMenu>
+                                            <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                                <MenuItem Header="{DynamicResource Ctx_EditTags}" Click="InstanceEditTags_Click" />
+                                                <MenuItem Header="{DynamicResource Ctx_EditDetails}" Click="InstanceEditDetails_Click" />
+                                                <MenuItem Header="{DynamicResource Ctx_Remove}" Click="InstanceRemove_Click" />
+                                            </ContextMenu>
+                                        </Border.ContextMenu>
+                                        <Grid>
                                             <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="{Binding Icon}"
-                                                       FontSize="16" VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="1" Text="{Binding Title}"
-                                                       Margin="8,0,0,0" VerticalAlignment="Center" />
-                                            <Button Grid.Column="2" Content="{DynamicResource Settings_TaskBar_Delete}"
-                                                    Click="DeleteTaskBarItem_Click" Tag="{Binding}">
+                                            <Border Width="22" Height="22" CornerRadius="6" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                    Cursor="Hand" Tag="{Binding}" MouseLeftButtonUp="ToggleSelection_Click">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Setter Property="Background" Value="Transparent" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+                                                        <Setter Property="BorderThickness" Value="1.5" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ShowSelection}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource ThemeColorSelected}" />
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource ThemeColor}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE73E;" FontSize="12" Foreground="White"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
+                                            <Image Grid.Column="1" Source="{Binding Icon}" Width="32" Height="32"
+                                                   VerticalAlignment="Center"
+                                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                                            <StackPanel Grid.Column="2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding PrimaryTag}" FontSize="12"
+                                                           Foreground="{DynamicResource TextSecondary}" />
+                                                <TextBlock Text="{Binding ExecutablePath}" FontSize="11"
+                                                           Foreground="{DynamicResource TextSecondary}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{DynamicResource Instance_Missing}" FontSize="11"
+                                                           Foreground="Red">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding FileMissing}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <Button Grid.Column="3" Content="{DynamicResource Ctx_EditDetails}"
+                                                    Click="InstanceEditDetails_Click" Tag="{Binding}"
+                                                    VerticalAlignment="Center">
                                                 <Button.Style>
                                                     <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                                         <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding Page}" Value="Home">
+                                                            <DataTrigger Binding="{Binding ShowSelection}" Value="True">
                                                                 <Setter Property="Visibility" Value="Collapsed" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
                                                 </Button.Style>
                                             </Button>
-                                            <TextBlock Grid.Column="3" FontFamily="Segoe MDL2 Assets" Text="&#xE700;"
-                                                       FontSize="14" Margin="8,0,0,0" VerticalAlignment="Center"
-                                                       Cursor="SizeNS"
-                                                       PreviewMouseLeftButtonDown="TaskBarDragHandle_MouseDown"
-                                                       PreviewMouseMove="TaskBarDragHandle_MouseMove"
-                                                       PreviewMouseLeftButtonUp="TaskBarDragHandle_MouseUp" />
+                                            <Button Grid.Column="4" Content="{DynamicResource Ctx_EditTags}"
+                                                    Click="InstanceEditTags_Click" Tag="{Binding}"
+                                                    Margin="6,0,0,0" VerticalAlignment="Center">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ShowSelection}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+                                            <Button Grid.Column="5" Content="{DynamicResource Settings_TaskBar_Delete}"
+                                                    Click="InstanceRemove_Click" Tag="{Binding}"
+                                                    Margin="6,0,0,0" VerticalAlignment="Center">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ShowSelection}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
                                         </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <Grid Margin="0,8,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <ui:TextBox x:Name="NewTaskBarTitleBox" Width="180" PlaceholderText="{DynamicResource Settings_TaskBar_Name}" />
-                                <ui:Button Grid.Column="1" Content="{DynamicResource Settings_TaskBar_Add}"
-                                           Click="AddTaskBarItem_Click" Margin="8,0,0,0" />
-                                <ui:Button Grid.Column="2" Content="{DynamicResource Settings_TaskBar_AddApp}"
-                                           Click="AddTaskBarApp_Click" Margin="8,0,0,0" />
-                            </Grid>
-                            <TextBlock Text="{DynamicResource Settings_TaskBar_Hint}"
-                                       FontSize="12" Foreground="{DynamicResource TextSecondary}"
-                                       Margin="0,8,0,0" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </Border>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
 
-                    <!-- 系统：主页实例显示名称样式 -->
-                    <Border Style="{StaticResource SectionCard}">
-                        <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_HomeLabel}" />
-                                <WrapPanel Grid.Column="1">
-                                    <RadioButton x:Name="HomeLabelSystemRadio" Content="{DynamicResource Settings_HomeLabel_System}"
-                                                 GroupName="HomeLabelStyle" Checked="HomeLabelStyle_Checked"
-                                                 Margin="0,0,20,8" />
-                                    <RadioButton x:Name="HomeLabelPersonalizedRadio" Content="{DynamicResource Settings_HomeLabel_Personalized}"
-                                                 GroupName="HomeLabelStyle" Checked="HomeLabelStyle_Checked"
-                                                 Margin="0,0,20,8" />
-                                </WrapPanel>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- 系统：关闭行为 -->
-                    <Border Style="{StaticResource SectionCard}">
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_CloseBehavior}" />
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_CloseWhen}" />
-                                <WrapPanel Grid.Column="1">
-                                    <RadioButton x:Name="CloseToTrayRadio" Content="{DynamicResource Settings_CloseBehavior_Hide}"
-                                                 GroupName="CloseBehavior" Checked="CloseBehavior_Checked" Margin="0,0,20,8" />
-                                    <RadioButton x:Name="CloseExitRadio" Content="{DynamicResource Settings_CloseBehavior_Exit}"
-                                                 GroupName="CloseBehavior" Checked="CloseBehavior_Checked" Margin="0,0,20,8" />
-                                    <CheckBox x:Name="AskOnCloseCheck" Content="{DynamicResource Settings_AskOnClose}"
-                                              Checked="AskOnCloseCheck_Changed" Unchecked="AskOnCloseCheck_Changed"
-                                              VerticalAlignment="Center" Margin="0,0,0,8" />
-                                </WrapPanel>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- 通用：启动 -->
-                    <Border Style="{StaticResource SectionCard}">
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_Startup}" />
-                            <CheckBox x:Name="SkipStartPageCheck" Content="{DynamicResource Settings_SkipStartPage}"
-                                      Checked="SkipStartPageCheck_Changed" Unchecked="SkipStartPageCheck_Changed" />
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-
-                <!-- 实例管理 -->
-                <StackPanel x:Name="InstancesPanel" Visibility="Collapsed">
-                    <Border Style="{StaticResource SectionCard}">
-                        <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <ui:TextBox x:Name="InstanceSearchBox" PlaceholderText="{DynamicResource Instance_SearchPlaceholder}"
-                                            TextChanged="InstanceSearchBox_TextChanged" />
-                                <ui:Button Grid.Column="1" Content="{DynamicResource Filter_Edit}"
-                                           Click="EditFilter_Click" Margin="8,0,0,0" />
-                                <ui:Button Grid.Column="2" Content="{DynamicResource Instance_Add}"
-                                           Click="AddInstance_Click" Margin="8,0,0,0" />
-                                <ui:Button Grid.Column="3" Content="{DynamicResource Instance_MultiSelect}"
-                                           Click="MultiSelect_Click" Margin="8,0,0,0" />
-                            </Grid>
-                            <ItemsControl x:Name="FilterChipBar" Margin="0,8,0,0">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <WrapPanel />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Button Content="{Binding Label}" Tag="{Binding}" Click="FilterChip_Click" Margin="0,0,6,6">
-                                            <Button.Style>
-                                                <Style TargetType="Button" BasedOn="{StaticResource SettingsTab}">
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding Enabled}" Value="True">
-                                                            <Setter Property="Background" Value="{DynamicResource ThemeColorSelected}" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Button.Style>
-                                        </Button>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <ItemsControl x:Name="InstanceList" Margin="0,10,0,0">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
-                                                BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,6">
-                                            <Border.ContextMenu>
-                                                <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
-                                                    <MenuItem Header="{DynamicResource Ctx_EditTags}" Click="InstanceEditTags_Click" />
-                                                    <MenuItem Header="{DynamicResource Ctx_EditDetails}" Click="InstanceEditDetails_Click" />
-                                                    <MenuItem Header="{DynamicResource Ctx_Remove}" Click="InstanceRemove_Click" />
-                                                </ContextMenu>
-                                            </Border.ContextMenu>
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <Border Width="22" Height="22" CornerRadius="6" VerticalAlignment="Center" Margin="0,0,8,0"
-                                                        Cursor="Hand" Tag="{Binding}" MouseLeftButtonUp="ToggleSelection_Click">
-                                                    <Border.Style>
-                                                        <Style TargetType="Border">
-                                                            <Setter Property="Visibility" Value="Collapsed" />
-                                                            <Setter Property="Background" Value="Transparent" />
-                                                            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
-                                                            <Setter Property="BorderThickness" Value="1.5" />
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding ShowSelection}" Value="True">
-                                                                    <Setter Property="Visibility" Value="Visible" />
-                                                                </DataTrigger>
-                                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                                    <Setter Property="Background" Value="{DynamicResource ThemeColorSelected}" />
-                                                                    <Setter Property="BorderBrush" Value="{DynamicResource ThemeColor}" />
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Border.Style>
-                                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE73E;" FontSize="12" Foreground="White"
-                                                               HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                        <TextBlock.Style>
-                                                            <Style TargetType="TextBlock">
-                                                                <Setter Property="Visibility" Value="Collapsed" />
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                                        <Setter Property="Visibility" Value="Visible" />
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </TextBlock.Style>
-                                                    </TextBlock>
-                                                </Border>
-                                                <Image Grid.Column="1" Source="{Binding Icon}" Width="32" Height="32"
-                                                       VerticalAlignment="Center"
-                                                       RenderOptions.BitmapScalingMode="HighQuality" />
-                                                <StackPanel Grid.Column="2" Margin="10,0,0,0" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                                                    <TextBlock Text="{Binding PrimaryTag}" FontSize="12"
-                                                               Foreground="{DynamicResource TextSecondary}" />
-                                                    <TextBlock Text="{Binding ExecutablePath}" FontSize="11"
-                                                               Foreground="{DynamicResource TextSecondary}"
-                                                               TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Text="{DynamicResource Instance_Missing}" FontSize="11"
-                                                               Foreground="Red">
-                                                        <TextBlock.Style>
-                                                            <Style TargetType="TextBlock">
-                                                                <Setter Property="Visibility" Value="Collapsed" />
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding FileMissing}" Value="True">
-                                                                        <Setter Property="Visibility" Value="Visible" />
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </TextBlock.Style>
-                                                    </TextBlock>
-                                                </StackPanel>
-                                                <Button Grid.Column="3" Content="{DynamicResource Ctx_EditDetails}"
-                                                        Click="InstanceEditDetails_Click" Tag="{Binding}"
-                                                        VerticalAlignment="Center">
-                                                    <Button.Style>
-                                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding ShowSelection}" Value="True">
-                                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Button.Style>
-                                                </Button>
-                                                <Button Grid.Column="4" Content="{DynamicResource Ctx_EditTags}"
-                                                        Click="InstanceEditTags_Click" Tag="{Binding}"
-                                                        Margin="6,0,0,0" VerticalAlignment="Center">
-                                                    <Button.Style>
-                                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding ShowSelection}" Value="True">
-                                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Button.Style>
-                                                </Button>
-                                                <Button Grid.Column="5" Content="{DynamicResource Settings_TaskBar_Delete}"
-                                                        Click="InstanceRemove_Click" Tag="{Binding}"
-                                                        Margin="6,0,0,0" VerticalAlignment="Center">
-                                                    <Button.Style>
-                                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding ShowSelection}" Value="True">
-                                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Button.Style>
-                                                </Button>
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- 多选批量操作栏（普通卡片置底） -->
-                    <Border x:Name="BatchBar" Visibility="Collapsed" Style="{StaticResource SectionCard}" Margin="0,10,0,0">
-                        <StackPanel Orientation="Horizontal">
-                            <ui:Button Content="{DynamicResource Instance_BatchDelete}" Click="BatchDelete_Click" />
-                            <ui:Button Content="{DynamicResource Instance_BatchAddTag}" Click="BatchAddTag_Click" Margin="8,0,0,0" />
-                            <ui:Button Content="{DynamicResource Instance_BatchRemoveTag}" Click="BatchRemoveTag_Click" Margin="8,0,0,0" />
-                            <ui:Button Content="{DynamicResource Instance_BatchSetPrimary}" Click="BatchSetPrimary_Click" Margin="8,0,0,0" />
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-
-                <!-- 关于 -->
-                <StackPanel x:Name="AboutPanel" Visibility="Collapsed">
-                    <!-- 语言（关于页首项，带地球图标，任何语言下都能找到） -->
-                    <Border Style="{StaticResource SectionCard}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="130" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE774;" FontSize="16"
-                                           Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
-                                <TextBlock Text="Language" Margin="6,0,0,0" FontSize="14"
-                                           Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
-                            </StackPanel>
-                            <ComboBox x:Name="AboutLanguageBox" Grid.Column="1" Width="180" Height="34"
-                                      HorizontalAlignment="Left" SelectionChanged="Language_SelectionChanged" />
-                        </Grid>
-                    </Border>
-
-                    <Border Style="{StaticResource SectionCard}">
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_Tab_About}" />
-                            <TextBlock Text="{DynamicResource About_Name}" FontWeight="SemiBold" />
-                            <TextBlock Text="{DynamicResource About_Version}" Foreground="{DynamicResource TextSecondary}"
-                                       Margin="0,4,0,0" />
-                            <TextBlock Text="{DynamicResource About_Desc}"
-                                       Foreground="{DynamicResource TextSecondary}" Margin="0,8,0,0" />
-                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                                <ui:Button Content="{DynamicResource About_Restart}" Click="Restart_Click" />
-                                <ui:Button Content="{DynamicResource About_ExitDirect}" Click="ExitDirect_Click" Margin="8,0,0,0" />
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </StackPanel>
-        </ScrollViewer>
+                <!-- 多选批量操作栏（固定底部，不随列表移动） -->
+                <Border x:Name="BatchBar" Grid.Row="2" Visibility="Collapsed" Style="{StaticResource SectionCard}" Margin="0,10,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:Button Content="{DynamicResource Instance_BatchDelete}" Click="BatchDelete_Click" />
+                        <ui:Button Content="{DynamicResource Instance_BatchAddTag}" Click="BatchAddTag_Click" Margin="8,0,0,0" />
+                        <ui:Button Content="{DynamicResource Instance_BatchRemoveTag}" Click="BatchRemoveTag_Click" Margin="8,0,0,0" />
+                        <ui:Button Content="{DynamicResource Instance_BatchSetPrimary}" Click="BatchSetPrimary_Click" Margin="8,0,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
         </DockPanel>
 
         <!-- 拖动跟随层 -->
