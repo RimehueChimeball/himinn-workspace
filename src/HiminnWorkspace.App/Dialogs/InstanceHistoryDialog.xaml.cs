@@ -46,6 +46,15 @@ public partial class InstanceHistoryDialog : Window
         PathBox.Text = entry.Path;
         TargetBox.Text = entry.TargetString;
         TypeText.Text = entry.TypeLabel;
+
+        // 非可执行目标且尚无历史备份时，从文件读取固化字符串（.url 读 URL、文件夹存路径）作为预填
+        if (!Launcher.IsExecutableType(entry.Type) && string.IsNullOrWhiteSpace(TargetBox.Text))
+        {
+            if (File.Exists(entry.Path) || Directory.Exists(entry.Path))
+            {
+                TargetBox.Text = Launcher.ReadFrozenString(entry.Path);
+            }
+        }
     }
 
     private HistoryEntry? BuildEntry()
