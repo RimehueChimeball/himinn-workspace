@@ -351,8 +351,7 @@ public partial class SettingsPage : UserControl
 
     private void OpenDataDir_Click(object sender, RoutedEventArgs e)
     {
-        var dir = System.IO.Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HiminnWorkspace");
+        var dir = AppPaths.DataDirectory;
         System.IO.Directory.CreateDirectory(dir);
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dir) { UseShellExecute = true });
     }

@@ -31,8 +31,7 @@ public sealed class CliData
 public static class CliStore
 {
     private static readonly string FilePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "HiminnWorkspace",
+        AppPaths.DataDirectory,
         "cli.json");
 
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };

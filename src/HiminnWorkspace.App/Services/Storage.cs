@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using HiminnWorkspace.App.Helpers;
 using HiminnWorkspace.App.Models;
 
 namespace HiminnWorkspace.App.Services;
@@ -7,9 +8,7 @@ namespace HiminnWorkspace.App.Services;
 /// <summary>应用列表的本地持久化（JSON，存放于 %LOCALAPPDATA%\HiminnWorkspace）。</summary>
 public static class Storage
 {
-    private static readonly string DirectoryPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "HiminnWorkspace");
+    private static readonly string DirectoryPath = AppPaths.DataDirectory;
 
     private static string FilePath => Path.Combine(DirectoryPath, "apps.json");
 

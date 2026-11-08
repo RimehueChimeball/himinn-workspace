@@ -24,8 +24,7 @@ public static class IconExtractor
     private static readonly object Gate = new();
 
     private static string IconDirectory => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "HiminnWorkspace",
+        HiminnWorkspace.App.Helpers.AppPaths.DataDirectory,
         "icons");
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]

@@ -91,8 +91,7 @@ public sealed class TaskBarItem
 public static class SettingsManager
 {
     private static readonly string SettingsPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "HiminnWorkspace",
+        AppPaths.DataDirectory,
         "settings.json");
 
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
@@ -152,10 +151,7 @@ public static class SettingsManager
     /// <summary>自定义模式方案目录（%LOCALAPPDATA%\HiminnWorkspace\schemes）。</summary>
     public static string GetSchemesDirectory()
     {
-        var dir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "HiminnWorkspace",
-            "schemes");
+        var dir = Path.Combine(AppPaths.DataDirectory, "schemes");
         Directory.CreateDirectory(dir);
         return dir;
     }
