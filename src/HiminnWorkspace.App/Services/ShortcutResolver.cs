@@ -3,8 +3,8 @@ using System.IO;
 namespace HiminnWorkspace.App.Services;
 
 /// <summary>
-/// 快捷方式解析：.lnk 解析为实际目标文件（存实际路径与后缀更有意义），
-/// .url 解析出 URL。返回目标与其后缀。
+/// 快捷方式解析：.lnk 解析为实际目标文件（存实际路径与后缀更有意义）；
+/// .url 保留文件路径（每次启动由 Shell 读取文件，用户更新内容即时生效）。
 /// </summary>
 public static class ShortcutResolver
 {
@@ -33,21 +33,8 @@ public static class ShortcutResolver
                     }
                 }
             }
-            else if (ext == ".url" && File.Exists(path))
-            {
-                foreach (var line in File.ReadAllLines(path))
-                {
-                    if (line.StartsWith("URL=", StringComparison.OrdinalIgnoreCase))
-                    {
-                        var url = line["URL=".Length..].Trim();
-                        if (!string.IsNullOrWhiteSpace(url))
-                        {
-                            return (url, ".url");
-                        }
-                    }
-                }
-            }
 
+            // .url 等：保留文件路径本身（不在导入时固化内容）
             return (path, ext);
         }
         catch
