@@ -801,13 +801,15 @@ public partial class SettingsPage : UserControl
 
         foreach (var file in dialog.ResultFiles)
         {
+            // 快捷方式解析为实际目标路径（.lnk 扒原路径，.url 解析 URL）
+            var (target, targetExt) = ShortcutResolver.Resolve(file);
             _instanceItems.Add(new AppItem
             {
-                Name = System.IO.Path.GetFileNameWithoutExtension(file),
-                ExecutablePath = file,
-                Extension = System.IO.Path.GetExtension(file).ToLowerInvariant(),
+                Name = System.IO.Path.GetFileNameWithoutExtension(target),
+                ExecutablePath = target,
+                Extension = targetExt,
                 CustomRunner = dialog.ResultRunner,
-                Icon = IconExtractor.GetIcon(file),
+                Icon = IconExtractor.GetIcon(target),
             });
         }
 
