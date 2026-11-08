@@ -195,7 +195,7 @@ public partial class MainWindow : Window
 
         if (settings.AskOnClose)
         {
-            var dialog = new CloseConfirmDialog(settings.AskOnClose) { Owner = this };
+            var dialog = new CloseConfirmDialog(settings.AskOnClose, settings.CloseToTray) { Owner = this };
             if (dialog.ShowDialog() != true)
             {
                 // 取消：不关闭
