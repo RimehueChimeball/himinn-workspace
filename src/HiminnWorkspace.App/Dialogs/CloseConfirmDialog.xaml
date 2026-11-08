@@ -11,7 +11,7 @@
         WindowStyle="None"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
-        Background="#262B33"
+        Background="#424B5A"
         ShowInTaskbar="False"
         PreviewKeyDown="Window_PreviewKeyDown">
     <shell:WindowChrome.WindowChrome>
@@ -19,7 +19,6 @@
                             ResizeBorderThickness="0" UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
     <DockPanel>
-        <!-- 自绘 40px 标题栏（深蓝，与内容区明显区分，不受个性化影响） -->
         <Border DockPanel.Dock="Top" Height="40" Background="#2F5B8A">
             <Grid>
                 <TextBlock Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="14"
@@ -34,11 +33,9 @@
         </Border>
 
         <StackPanel Margin="20,16,20,16" MinWidth="300">
-            <!-- 第一行：提示文本 -->
             <TextBlock Text="{DynamicResource CloseAsk_Message}" TextWrapping="Wrap"
                        FontSize="13" LineHeight="22" Foreground="#E8EAED" />
 
-            <!-- 第二行：单选按钮组（居中） -->
             <WrapPanel HorizontalAlignment="Center" Margin="0,12,0,0">
                 <RadioButton x:Name="HideToTrayRadio" Content="{DynamicResource Settings_CloseBehavior_Hide}"
                              GroupName="CloseAction" IsChecked="True" Margin="0,0,20,0" Foreground="#E8EAED" />
@@ -46,7 +43,6 @@
                              GroupName="CloseAction" Foreground="#E8EAED" />
             </WrapPanel>
 
-            <!-- 第三行：复选框（居左）与取消/确定（居右）同行 -->
             <Grid Margin="0,14,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -56,7 +52,7 @@
                           Foreground="#E8EAED" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Content="{DynamicResource CloseAsk_Cancel}" Click="Cancel_Click"
-                            Background="#383F4A" Foreground="#E8EAED" BorderThickness="0" Padding="16,7" />
+                            Background="#525C6E" Foreground="#E8EAED" BorderThickness="0" Padding="16,7" />
                     <Button Content="{DynamicResource EditTag_Confirm}" Click="Ok_Click"
                             Background="#6DBBFF" Foreground="#10233A" BorderThickness="0"
                             Padding="16,7" Margin="8,0,0,0" />
