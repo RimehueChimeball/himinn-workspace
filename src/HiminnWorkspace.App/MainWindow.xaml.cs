@@ -558,8 +558,82 @@ public partial class MainWindow : Window
     {
         _cliTempVisible = true;
         CliOverlay.Visibility = Visibility.Visible;
-        CliBlockList.ItemsSource = CliStore.LoadBlocks();
+        RefreshCliBlocks();
         RefreshTaskBar();
+    }
+
+    /// <summary>加载语句块并按分类分组（分组可折叠）。</summary>
+    private void RefreshCliBlocks()
+    {
+        var data = CliStore.Load();
+        var view = new System.Windows.Data.CollectionViewSource { Source = data.Blocks };
+        view.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription(nameof(CliBlock.Category)));
+        CliBlockList.ItemsSource = view.View;
+    }
+
+    private void CliAddBlock_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new CliBlockEditDialog { Owner = this };
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var data = CliStore.Load();
+        data.Blocks.Add(new CliBlock
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Name = dialog.ResultName,
+            Text = dialog.ResultText,
+            PrefixSpaces = dialog.ResultPrefixSpaces,
+            SuffixSpaces = dialog.ResultSuffixSpaces,
+            Category = dialog.ResultCategory,
+        });
+        CliStore.Save(data);
+        RefreshCliBlocks();
+    }
+
+    private void CliBlockEdit_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not CliBlock block)
+        {
+            return;
+        }
+
+        var dialog = new CliBlockEditDialog(block.Name, block.Text, block.PrefixSpaces,
+            block.SuffixSpaces, block.Category) { Owner = this };
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var data = CliStore.Load();
+        var target = data.Blocks.FirstOrDefault(b => b.Id == block.Id);
+        if (target is null)
+        {
+            return;
+        }
+
+        target.Name = dialog.ResultName;
+        target.Text = dialog.ResultText;
+        target.PrefixSpaces = dialog.ResultPrefixSpaces;
+        target.SuffixSpaces = dialog.ResultSuffixSpaces;
+        target.Category = dialog.ResultCategory;
+        CliStore.Save(data);
+        RefreshCliBlocks();
+    }
+
+    private void CliBlockDelete_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not CliBlock block)
+        {
+            return;
+        }
+
+        var data = CliStore.Load();
+        data.Blocks.RemoveAll(b => b.Id == block.Id);
+        CliStore.Save(data);
+        RefreshCliBlocks();
     }
 
     /// <summary>关闭 CLI 悬浮层；reset=true 时点叉：剔除任务栏对象并重置页面。</summary>
@@ -570,8 +644,10 @@ public partial class MainWindow : Window
         {
             _cliTempVisible = false;
             CliInputBox.Text = string.Empty;
-            RefreshTaskBar();
         }
+
+        // 无论点叉还是点空白，都刷新任务栏（选中状态/临时对象变化）
+        RefreshTaskBar();
     }
 
     private void CliBackdrop_Click(object sender, MouseButtonEventArgs e) => CloseCli(reset: false);
