@@ -629,13 +629,31 @@ public partial class MainWindow : Window
             Cursor = Cursors.Hand,
         };
         var shortName = category[(category.LastIndexOf('/') + 1)..];
-        var panel = new StackPanel();
-        panel.Children.Add(new TextBlock
+        var headerGrid = new Grid { Background = Brushes.Transparent };
+        headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var title = new TextBlock
         {
             Text = shortName,
             FontWeight = FontWeights.SemiBold,
             FontSize = 12,
-        });
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        var arrow = new TextBlock
+        {
+            Text = "\uE76C",
+            FontFamily = new FontFamily("Segoe MDL2 Assets"),
+            FontSize = 10,
+            Foreground = Application.Current.TryFindResource("TextSecondary") as Brush ?? Brushes.Gray,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(6, 0, 0, 0),
+        };
+        Grid.SetColumn(title, 0);
+        Grid.SetColumn(arrow, 1);
+        headerGrid.Children.Add(title);
+        headerGrid.Children.Add(arrow);
+        var panel = new StackPanel();
+        panel.Children.Add(headerGrid);
         card.Child = panel;
 
         // 拖放：块/分类 → 嵌套到该分类
@@ -644,7 +662,7 @@ public partial class MainWindow : Window
 
         // 点击展开 / 拖动移动
         card.PreviewMouseLeftButtonDown += (_, e) => _cliCategoryDragStart = e.GetPosition(this);
-        card.MouseMove += (_, e) =>
+        card.PreviewMouseMove += (_, e) =>
         {
             if (_cliCategoryDragStart is null || e.LeftButton != MouseButtonState.Pressed)
             {
@@ -652,8 +670,8 @@ public partial class MainWindow : Window
             }
 
             var pos = e.GetPosition(this);
-            if (Math.Abs(pos.X - _cliCategoryDragStart.Value.X) <= 12 &&
-                Math.Abs(pos.Y - _cliCategoryDragStart.Value.Y) <= 12)
+            if (Math.Abs(pos.X - _cliCategoryDragStart.Value.X) <= 8 &&
+                Math.Abs(pos.Y - _cliCategoryDragStart.Value.Y) <= 8)
             {
                 return;
             }
@@ -870,7 +888,7 @@ public partial class MainWindow : Window
 
         // 拖动语句块：可拖到输入框或分类卡片
         border.PreviewMouseLeftButtonDown += (_, e) => _cliBlockDragStart = e.GetPosition(this);
-        border.MouseMove += (_, e) =>
+        border.PreviewMouseMove += (_, e) =>
         {
             if (_cliBlockDragStart is null || e.LeftButton != MouseButtonState.Pressed)
             {
@@ -878,8 +896,8 @@ public partial class MainWindow : Window
             }
 
             var pos = e.GetPosition(this);
-            if (Math.Abs(pos.X - _cliBlockDragStart.Value.X) <= 12 &&
-                Math.Abs(pos.Y - _cliBlockDragStart.Value.Y) <= 12)
+            if (Math.Abs(pos.X - _cliBlockDragStart.Value.X) <= 8 &&
+                Math.Abs(pos.Y - _cliBlockDragStart.Value.Y) <= 8)
             {
                 return;
             }
@@ -989,8 +1007,32 @@ public partial class MainWindow : Window
 
     private void CliToggleAll_Click(object sender, MouseButtonEventArgs e)
     {
-        // 折叠全部：回到顶部横向卡片布局
-        _cliExpandedPath = null;
+        // 有展开的分类 → 全部折叠；否则展开第一个顶层分类
+        if (!string.IsNullOrEmpty(_cliExpandedPath))
+        {
+            _cliExpandedPath = null;
+            RefreshCliBlocks();
+            return;
+        }
+
+        var data = CliStore.Load();
+        var top = data.Blocks
+            .Select(b => NormalizeCategory(b.Category).Split('/')[0])
+            .Where(c => c.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(c => c, StringComparer.CurrentCulture)
+            .FirstOrDefault();
+        if (top is not null)
+        {
+            _cliExpandedPath = top;
+        }
+
+        RefreshCliBlocks();
+    }
+
+    private void CliManage_Click(object sender, RoutedEventArgs e)
+    {
+        new CliManageDialog { Owner = this }.ShowDialog();
         RefreshCliBlocks();
     }
 

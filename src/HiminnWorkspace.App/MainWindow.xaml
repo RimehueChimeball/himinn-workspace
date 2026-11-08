@@ -134,6 +134,12 @@
                                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE710;" Foreground="White"
                                            FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Button>
+                            <Button x:Name="CliManageButton" Click="CliManage_Click" HorizontalAlignment="Right"
+                                    Width="40" Height="40" Background="Transparent" BorderThickness="0" Margin="0,0,86,0"
+                                    ToolTip="{DynamicResource Cli_Manage}">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8B7;" Foreground="White"
+                                           FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Button>
                             <Button x:Name="CliCloseButton" Click="CliClose_Click" HorizontalAlignment="Right"
                                     Width="46" Height="40" Background="Transparent" BorderThickness="0">
                                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8BB;" Foreground="White"
