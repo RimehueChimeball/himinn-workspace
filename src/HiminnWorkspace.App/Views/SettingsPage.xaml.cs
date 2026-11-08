@@ -74,6 +74,8 @@ public partial class SettingsPage : UserControl
         ShowTab("About");
         _initializing = false;
         SetBuiltInTools();
+        // 默认按下外部实例
+        ExternalTypeToggle.IsChecked = true;
         Storage.Changed += () => Dispatcher.BeginInvoke(LoadInstances);
         SettingsManager.Changed += () => Dispatcher.BeginInvoke(() =>
         {
@@ -519,7 +521,26 @@ public partial class SettingsPage : UserControl
         InstanceListBuiltIn.Visibility = showBuiltIn ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void InstanceTypeFilter_Changed(object sender, RoutedEventArgs e) => ApplyInstanceFilter();
+    private void InstanceTypeFilter_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_initializing || _suppressTypeFilter)
+        {
+            return;
+        }
+
+        // 二者全部取消按下时自动都按下（显示全部）
+        if (ExternalTypeToggle.IsChecked != true && BuiltInTypeToggle.IsChecked != true)
+        {
+            _suppressTypeFilter = true;
+            ExternalTypeToggle.IsChecked = true;
+            BuiltInTypeToggle.IsChecked = true;
+            _suppressTypeFilter = false;
+        }
+
+        ApplyInstanceFilter();
+    }
+
+    private bool _suppressTypeFilter;
 
     private IEnumerable<AppItem> VisibleInstances() =>
         InstanceList.ItemsSource as IEnumerable<AppItem> ?? Enumerable.Empty<AppItem>();
