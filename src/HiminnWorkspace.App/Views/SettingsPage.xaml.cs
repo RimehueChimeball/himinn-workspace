@@ -427,6 +427,7 @@ public partial class SettingsPage : UserControl
                 ExecutablePath = saved.ExecutablePath,
                 PrimaryTag = saved.PrimaryTag,
                 CustomIconPath = saved.CustomIconPath,
+                CustomRunner = saved.CustomRunner,
                 Extension = saved.Extension,
                 FileMissing = !System.IO.File.Exists(saved.ExecutablePath),
                 ShowSelection = _multiSelect,
@@ -698,7 +699,7 @@ public partial class SettingsPage : UserControl
             return;
         }
 
-        var dialog = new InstanceEditDialog(item.Name, item.ExecutablePath, item.CustomIconPath)
+        var dialog = new InstanceEditDialog(item.Name, item.ExecutablePath, item.CustomIconPath, item.CustomRunner)
         {
             Owner = Window.GetWindow(this),
         };
@@ -722,6 +723,7 @@ public partial class SettingsPage : UserControl
         item.CustomIconPath = dialog.ResultUseCustomIcon && !string.IsNullOrWhiteSpace(dialog.ResultCustomIconPath)
             ? dialog.ResultCustomIconPath
             : null;
+        item.CustomRunner = dialog.ResultCustomRunner;
         item.Icon = !string.IsNullOrWhiteSpace(item.CustomIconPath)
             ? IconExtractor.GetCustomIcon(item.CustomIconPath) ?? IconExtractor.GetIcon(target)
             : IconExtractor.GetIcon(target);
@@ -731,6 +733,29 @@ public partial class SettingsPage : UserControl
     }
 
     private void AddInstance_Click(object sender, RoutedEventArgs e)
+    {
+        var menu = new AddInstanceMenuDialog { Owner = Window.GetWindow(this) };
+        if (menu.ShowDialog() != true)
+        {
+            return;
+        }
+
+        switch (menu.Mode)
+        {
+            case AddInstanceMode.Single:
+                OpenSingleAddDialog();
+                break;
+            case AddInstanceMode.Batch:
+                OpenBatchAddDialog();
+                break;
+            case AddInstanceMode.Cli:
+                // 占位：计划打开特殊的 CLI 辅助窗口（当前先打开普通 CLI 辅助）
+                CliRequested?.Invoke();
+                break;
+        }
+    }
+
+    private void OpenSingleAddDialog()
     {
         var dialog = new InstanceEditDialog(string.Empty, string.Empty) { Owner = Window.GetWindow(this) };
         if (dialog.ShowDialog() != true)
@@ -756,10 +781,35 @@ public partial class SettingsPage : UserControl
             ExecutablePath = target,
             Extension = targetExt,
             CustomIconPath = customIcon,
+            CustomRunner = dialog.ResultCustomRunner,
             Icon = !string.IsNullOrWhiteSpace(customIcon)
                 ? IconExtractor.GetCustomIcon(customIcon) ?? IconExtractor.GetIcon(target)
                 : IconExtractor.GetIcon(target),
         });
+
+        Storage.Save(_instanceItems);
+        LoadInstances();
+    }
+
+    private void OpenBatchAddDialog()
+    {
+        var dialog = new BatchAddDialog { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        foreach (var file in dialog.ResultFiles)
+        {
+            _instanceItems.Add(new AppItem
+            {
+                Name = System.IO.Path.GetFileNameWithoutExtension(file),
+                ExecutablePath = file,
+                Extension = System.IO.Path.GetExtension(file).ToLowerInvariant(),
+                CustomRunner = dialog.ResultRunner,
+                Icon = IconExtractor.GetIcon(file),
+            });
+        }
 
         Storage.Save(_instanceItems);
         LoadInstances();
@@ -904,6 +954,29 @@ public partial class SettingsPage : UserControl
         foreach (var item in SelectedItems)
         {
             item.Tags.Remove(tag);
+        }
+
+        Storage.Save(_instanceItems);
+        LoadInstances();
+    }
+
+    private void BatchSetRunner_Click(object sender, RoutedEventArgs e)
+    {
+        if (!EnsureSelection())
+        {
+            return;
+        }
+
+        var dialog = new InputDialog(string.Empty) { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var runner = string.IsNullOrWhiteSpace(dialog.InputText) ? null : dialog.InputText.Trim();
+        foreach (var item in SelectedItems)
+        {
+            item.CustomRunner = runner;
         }
 
         Storage.Save(_instanceItems);

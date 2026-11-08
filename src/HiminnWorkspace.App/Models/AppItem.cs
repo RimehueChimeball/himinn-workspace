@@ -27,6 +27,9 @@ public class AppItem : INotifyPropertyChanged
     /// <summary>自定义图标路径（为空表示使用程序原始图标）。</summary>
     public string? CustomIconPath { get; set; }
 
+    /// <summary>自定义执行程序（为空则直接启动目标；填写则用该程序执行目标）。</summary>
+    public string? CustomRunner { get; set; }
+
     /// <summary>目标文件缺失标记（实例页展示用）。</summary>
     public bool FileMissing { get; set; }
 

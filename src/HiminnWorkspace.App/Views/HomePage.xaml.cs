@@ -59,6 +59,7 @@ public partial class HomePage : UserControl
                 PrimaryTag = saved.PrimaryTag,
                 Extension = saved.Extension,
                 CustomIconPath = saved.CustomIconPath,
+                CustomRunner = saved.CustomRunner,
                 Icon = !string.IsNullOrWhiteSpace(saved.CustomIconPath)
                     ? IconExtractor.GetCustomIcon(saved.CustomIconPath) ?? IconExtractor.GetIcon(saved.ExecutablePath)
                     : IconExtractor.GetIcon(saved.ExecutablePath),
@@ -234,7 +235,7 @@ public partial class HomePage : UserControl
 
         if (tile.App is not null)
         {
-            Launcher.Launch(tile.App.ExecutablePath);
+            Launcher.Launch(tile.App.ExecutablePath, tile.App.CustomRunner);
         }
     }
 

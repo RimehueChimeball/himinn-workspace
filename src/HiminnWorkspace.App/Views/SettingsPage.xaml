@@ -636,6 +636,7 @@
                         <ui:Button Content="{DynamicResource Instance_BatchAddTag}" Click="BatchAddTag_Click" Margin="8,0,0,0" />
                         <ui:Button Content="{DynamicResource Instance_BatchRemoveTag}" Click="BatchRemoveTag_Click" Margin="8,0,0,0" />
                         <ui:Button Content="{DynamicResource Instance_BatchSetPrimary}" Click="BatchSetPrimary_Click" Margin="8,0,0,0" />
+                        <ui:Button Content="{DynamicResource BatchSetRunner}" Click="BatchSetRunner_Click" Margin="8,0,0,0" />
                     </StackPanel>
                 </Border>
             </Grid>

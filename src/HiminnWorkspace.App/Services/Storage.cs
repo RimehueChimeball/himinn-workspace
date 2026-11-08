@@ -22,6 +22,7 @@ public static class Storage
         public string? PrimaryTag { get; set; }
         public string Extension { get; set; } = string.Empty;
         public string? CustomIconPath { get; set; }
+        public string? CustomRunner { get; set; }
     }
 
     public static IReadOnlyList<SavedApp> Load()
@@ -58,6 +59,7 @@ public static class Storage
                         ? Path.GetExtension(i.ExecutablePath).ToLowerInvariant()
                         : i.Extension,
                     CustomIconPath = i.CustomIconPath,
+                    CustomRunner = i.CustomRunner,
                 })
                 .ToList();
             File.WriteAllText(FilePath, JsonSerializer.Serialize(list, JsonOptions));

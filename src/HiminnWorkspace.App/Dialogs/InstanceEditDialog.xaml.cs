@@ -7,7 +7,7 @@ namespace HiminnWorkspace.App.Dialogs;
 /// <summary>实例详情编辑对话框：备注（显示名）+ 目标文件路径 + 可选自定义图标。</summary>
 public partial class InstanceEditDialog : Wpf.Ui.Controls.FluentWindow
 {
-    public InstanceEditDialog(string displayName, string filePath, string? customIconPath = null)
+    public InstanceEditDialog(string displayName, string filePath, string? customIconPath = null, string? customRunner = null)
     {
         InitializeComponent();
         DisplayNameBox.Text = displayName;
@@ -17,6 +17,7 @@ public partial class InstanceEditDialog : Wpf.Ui.Controls.FluentWindow
         CustomIconRow.IsEnabled = UseCustomIconCheck.IsChecked == true;
         UseCustomIconCheck.Checked += (_, _) => CustomIconRow.IsEnabled = true;
         UseCustomIconCheck.Unchecked += (_, _) => CustomIconRow.IsEnabled = false;
+        RunnerBox.Text = customRunner ?? string.Empty;
     }
 
     public string ResultDisplayName => DisplayNameBox.Text.Trim();
@@ -26,6 +27,23 @@ public partial class InstanceEditDialog : Wpf.Ui.Controls.FluentWindow
     public bool ResultUseCustomIcon => UseCustomIconCheck.IsChecked == true;
 
     public string ResultCustomIconPath => ResultUseCustomIcon ? CustomIconBox.Text.Trim() : string.Empty;
+
+    public string? ResultCustomRunner => string.IsNullOrWhiteSpace(RunnerBox.Text) ? null : RunnerBox.Text.Trim();
+
+    private void BrowseRunner_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "选择执行程序",
+            Filter = "程序 (*.exe)|*.exe|所有文件 (*.*)|*.*",
+            Multiselect = false,
+        };
+
+        if (dialog.ShowDialog(this) == true)
+        {
+            RunnerBox.Text = dialog.FileName;
+        }
+    }
 
     private void Browse_Click(object sender, RoutedEventArgs e)
     {
