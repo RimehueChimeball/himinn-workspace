@@ -18,7 +18,7 @@
         <shell:WindowChrome CaptionHeight="40" GlassFrameThickness="0" CornerRadius="8"
                             ResizeBorderThickness="0" UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
-    <DockPanel>
+    <DockPanel Background="#FF0000">
         <Border DockPanel.Dock="Top" Height="40" Background="#2F5B8A">
             <Grid>
                 <TextBlock Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="14"
