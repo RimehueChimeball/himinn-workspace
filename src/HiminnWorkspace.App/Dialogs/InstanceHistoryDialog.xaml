@@ -45,10 +45,14 @@
 
         <!-- 提示 + 打开清单文件 -->
         <Grid DockPanel.Dock="Top" Margin="16,10,16,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
             <TextBlock Text="{DynamicResource History_Hint}" Foreground="#9CA6B4" FontSize="12"
-                       TextWrapping="Wrap" Margin="0,0,8,0" />
-            <Button Content="{DynamicResource History_OpenFile}" Click="OpenFile_Click"
-                    HorizontalAlignment="Right" VerticalAlignment="Top"
+                       TextWrapping="Wrap" Margin="0,0,12,0" VerticalAlignment="Top" />
+            <Button Grid.Column="1" Content="{DynamicResource History_OpenFile}" Click="OpenFile_Click"
+                    VerticalAlignment="Top"
                     Background="#525C6E" Foreground="#EEF0F2" BorderThickness="0" Padding="12,4" />
         </Grid>
 

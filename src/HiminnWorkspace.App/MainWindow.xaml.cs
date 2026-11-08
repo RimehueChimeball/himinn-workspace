@@ -106,6 +106,11 @@ public partial class MainWindow : Window
             RefreshTaskBar();
             ShowPage(0);
 
+            // 启动时窗口居中（按主屏幕工作区）
+            var workArea = SystemParameters.WorkArea;
+            Left = workArea.Left + Math.Max(0, (workArea.Width - Width) / 2);
+            Top = workArea.Top + Math.Max(0, (workArea.Height - Height) / 2);
+
             var settings = SettingsManager.LoadSettings();
             if (!settings.SkipStartPage)
             {
