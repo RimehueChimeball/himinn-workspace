@@ -434,7 +434,9 @@ public partial class MainWindow : Window
                 Icon = string.IsNullOrWhiteSpace(item.Icon) ? "\uE8B7" : item.Icon,
                 Page = item.Page,
                 ExecutablePath = item.ExecutablePath,
-                IsSelected = string.Equals(item.Page, _currentPage, StringComparison.OrdinalIgnoreCase),
+                IsSelected = string.Equals(item.Page,
+                    CliOverlay.Visibility == Visibility.Visible ? "Cli" : _currentPage,
+                    StringComparison.OrdinalIgnoreCase),
             });
         }
 
