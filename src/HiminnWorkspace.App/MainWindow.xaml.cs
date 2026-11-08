@@ -64,6 +64,8 @@ public partial class MainWindow : Window
     private string _currentPage = "Home";
     private bool _settingsTempVisible;
     private bool _cliTempVisible;
+    private readonly System.Collections.Generic.Dictionary<string, bool> _cliCategoryExpanded =
+        new(StringComparer.OrdinalIgnoreCase);
     private WinForms.NotifyIcon? _trayIcon;
     private bool _exiting;
     private bool _startActive;
@@ -562,13 +564,194 @@ public partial class MainWindow : Window
         RefreshTaskBar();
     }
 
-    /// <summary>加载语句块并按分类分组（分组可折叠）。</summary>
+    /// <summary>加载语句块并按分类分组构建卡片（记住各分类折叠状态）。</summary>
     private void RefreshCliBlocks()
     {
         var data = CliStore.Load();
-        var view = new System.Windows.Data.CollectionViewSource { Source = data.Blocks };
-        view.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription(nameof(CliBlock.Category)));
-        CliBlockList.ItemsSource = view.View;
+        var groups = data.Blocks
+            .GroupBy(b => string.IsNullOrWhiteSpace(b.Category) ? "默认" : b.Category.Trim())
+            .OrderBy(g => g.Key, StringComparer.CurrentCulture)
+            .ToList();
+
+        CliBlocksPanel.Children.Clear();
+        foreach (var group in groups)
+        {
+            var expanded = !_cliCategoryExpanded.TryGetValue(group.Key, out var value) || value;
+            CliBlocksPanel.Children.Add(BuildCategoryCard(group.Key, group.ToList(), expanded));
+        }
+
+        UpdateCliToggleAllText();
+    }
+
+    private void UpdateCliToggleAllText()
+    {
+        var anyExpanded = _cliCategoryExpanded.Count == 0 || _cliCategoryExpanded.Values.Any(v => v);
+        CliToggleAllText.Text = anyExpanded ? Loc("Cli_CollapseAll") : Loc("Cli_ExpandAll");
+    }
+
+    /// <summary>分类卡片（矩形）：标题行 + 可折叠内容；折叠/展开带向右拉伸 + 向下展开动画。</summary>
+    private Border BuildCategoryCard(string category, List<CliBlock> blocks, bool expanded)
+    {
+        var card = new Border
+        {
+            CornerRadius = new CornerRadius(8),
+            Background = Application.Current.TryFindResource("CardBg") as Brush ?? Brushes.White,
+            BorderBrush = Application.Current.TryFindResource("CardBorder") as Brush ?? Brushes.Gray,
+            BorderThickness = new Thickness(1),
+            Margin = new Thickness(0, 0, 0, 6),
+            Padding = new Thickness(10, 6, 10, 6),
+        };
+
+        var stack = new StackPanel();
+        var header = new Grid { Cursor = Cursors.Hand };
+        var title = new TextBlock
+        {
+            Text = category,
+            FontWeight = FontWeights.SemiBold,
+            FontSize = 12,
+            Foreground = Application.Current.TryFindResource("TextSecondary") as Brush ?? Brushes.Gray,
+        };
+        var glyph = new TextBlock
+        {
+            Text = expanded ? "\uE70D" : "\uE76C",
+            FontFamily = new FontFamily("Segoe MDL2 Assets"),
+            FontSize = 10,
+            Foreground = Application.Current.TryFindResource("TextSecondary") as Brush ?? Brushes.Gray,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        header.Children.Add(title);
+        header.Children.Add(glyph);
+        stack.Children.Add(header);
+
+        var content = new StackPanel
+        {
+            Visibility = expanded ? Visibility.Visible : Visibility.Collapsed,
+        };
+        foreach (var block in blocks)
+        {
+            content.Children.Add(BuildBlockCard(block));
+        }
+        stack.Children.Add(content);
+        card.Child = stack;
+
+        var state = new CliCategoryState(category, glyph, content, expanded);
+        header.MouseLeftButtonUp += (_, _) => ToggleCategoryCard(state);
+        card.Tag = state;
+        return card;
+    }
+
+    private sealed class CliCategoryState
+    {
+        public CliCategoryState(string category, TextBlock glyph, StackPanel content, bool expanded)
+        {
+            Category = category;
+            Glyph = glyph;
+            Content = content;
+            Expanded = expanded;
+        }
+
+        public string Category { get; }
+        public TextBlock Glyph { get; }
+        public StackPanel Content { get; }
+        public bool Expanded { get; set; }
+    }
+
+    private void ToggleCategoryCard(CliCategoryState state)
+    {
+        var expanded = !state.Expanded;
+        state.Expanded = expanded;
+        _cliCategoryExpanded[state.Category] = expanded;
+
+        if (expanded)
+        {
+            state.Content.Visibility = Visibility.Visible;
+            state.Content.MaxHeight = 0;
+            state.Content.BeginAnimation(FrameworkElement.MaxHeightProperty,
+                new DoubleAnimation(0, 2000, TimeSpan.FromMilliseconds(280))
+                {
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                });
+            state.Content.Opacity = 0;
+            state.Content.BeginAnimation(OpacityProperty,
+                new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(280)));
+            var translate = new TranslateTransform(-40, 0);
+            state.Content.RenderTransform = translate;
+            translate.BeginAnimation(TranslateTransform.XProperty,
+                new DoubleAnimation(-40, 0, TimeSpan.FromMilliseconds(280))
+                {
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                });
+        }
+        else
+        {
+            var anim = new DoubleAnimation(state.Content.ActualHeight, 0, TimeSpan.FromMilliseconds(220));
+            anim.Completed += (_, _) => state.Content.Visibility = Visibility.Collapsed;
+            state.Content.BeginAnimation(FrameworkElement.MaxHeightProperty, anim);
+            state.Content.BeginAnimation(OpacityProperty,
+                new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(220)));
+        }
+
+        state.Glyph.Text = expanded ? "\uE70D" : "\uE76C";
+        UpdateCliToggleAllText();
+    }
+
+    private Border BuildBlockCard(CliBlock block)
+    {
+        var border = new Border
+        {
+            Background = Application.Current.TryFindResource("CardBg") as Brush ?? Brushes.White,
+            BorderBrush = Application.Current.TryFindResource("CardBorder") as Brush ?? Brushes.Gray,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(8),
+            Padding = new Thickness(10, 6, 10, 6),
+            Margin = new Thickness(0, 0, 0, 6),
+            Cursor = Cursors.Hand,
+        };
+        border.MouseLeftButtonUp += (_, _) => CliAppendBlock(block);
+
+        var menu = new ContextMenu();
+        var edit = new MenuItem { Header = Loc("Ctx_Edit") };
+        edit.Click += (_, _) => CliEditBlock(block);
+        var delete = new MenuItem { Header = Loc("Ctx_Delete") };
+        delete.Click += (_, _) => CliDeleteBlock(block);
+        menu.Items.Add(edit);
+        menu.Items.Add(delete);
+        border.ContextMenu = menu;
+
+        var stack = new StackPanel();
+        stack.Children.Add(new TextBlock
+        {
+            Text = block.Name,
+            FontWeight = FontWeights.SemiBold,
+            FontSize = 13,
+        });
+        stack.Children.Add(new TextBlock
+        {
+            Text = block.Text,
+            FontSize = 11,
+            Foreground = Application.Current.TryFindResource("TextSecondary") as Brush ?? Brushes.Gray,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+        });
+        border.Child = stack;
+        return border;
+    }
+
+    private void CliAppendBlock(CliBlock block)
+    {
+        var current = CliInputBox.Text;
+        var prefix = new string(' ', block.PrefixSpaces);
+        var suffix = new string(' ', block.SuffixSpaces);
+
+        if (current.Length == 0)
+        {
+            CliInputBox.Text = prefix + block.Text + suffix;
+            return;
+        }
+
+        // 相邻块之间空格不叠加，只取最高数量
+        var trailing = current.Length - current.TrimEnd().Length;
+        CliInputBox.Text = current.TrimEnd() + new string(' ', Math.Max(trailing, block.PrefixSpaces)) + block.Text + suffix;
     }
 
     private void CliAddBlock_Click(object sender, RoutedEventArgs e)
@@ -593,13 +776,8 @@ public partial class MainWindow : Window
         RefreshCliBlocks();
     }
 
-    private void CliBlockEdit_Click(object sender, RoutedEventArgs e)
+    private void CliEditBlock(CliBlock block)
     {
-        if ((sender as FrameworkElement)?.DataContext is not CliBlock block)
-        {
-            return;
-        }
-
         var dialog = new CliBlockEditDialog(block.Name, block.Text, block.PrefixSpaces,
             block.SuffixSpaces, block.Category) { Owner = this };
         if (dialog.ShowDialog() != true)
@@ -623,16 +801,27 @@ public partial class MainWindow : Window
         RefreshCliBlocks();
     }
 
-    private void CliBlockDelete_Click(object sender, RoutedEventArgs e)
+    private void CliDeleteBlock(CliBlock block)
     {
-        if ((sender as FrameworkElement)?.DataContext is not CliBlock block)
-        {
-            return;
-        }
-
         var data = CliStore.Load();
         data.Blocks.RemoveAll(b => b.Id == block.Id);
         CliStore.Save(data);
+        RefreshCliBlocks();
+    }
+
+    private void CliToggleAll_Click(object sender, MouseButtonEventArgs e)
+    {
+        var anyExpanded = _cliCategoryExpanded.Count == 0 || _cliCategoryExpanded.Values.Any(v => v);
+        var target = !anyExpanded;
+
+        var data = CliStore.Load();
+        foreach (var key in data.Blocks
+                     .Select(b => string.IsNullOrWhiteSpace(b.Category) ? "默认" : b.Category.Trim())
+                     .Distinct())
+        {
+            _cliCategoryExpanded[key] = target;
+        }
+
         RefreshCliBlocks();
     }
 
@@ -653,28 +842,6 @@ public partial class MainWindow : Window
     private void CliBackdrop_Click(object sender, MouseButtonEventArgs e) => CloseCli(reset: false);
 
     private void CliClose_Click(object sender, RoutedEventArgs e) => CloseCli(reset: true);
-
-    private void CliBlock_Click(object sender, MouseButtonEventArgs e)
-    {
-        if ((sender as FrameworkElement)?.DataContext is not CliBlock block)
-        {
-            return;
-        }
-
-        var current = CliInputBox.Text;
-        var prefix = new string(' ', block.PrefixSpaces);
-        var suffix = new string(' ', block.SuffixSpaces);
-
-        if (current.Length == 0)
-        {
-            CliInputBox.Text = prefix + block.Text + suffix;
-            return;
-        }
-
-        // 相邻块之间空格不叠加，只取最高数量
-        var trailing = current.Length - current.TrimEnd().Length;
-        CliInputBox.Text = current.TrimEnd() + new string(' ', Math.Max(trailing, block.PrefixSpaces)) + block.Text + suffix;
-    }
 
     private void CliExecute_Click(object sender, RoutedEventArgs e)
     {

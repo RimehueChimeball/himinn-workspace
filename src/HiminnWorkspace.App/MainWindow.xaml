@@ -117,7 +117,7 @@
         <!-- CLI 辅助悬浮覆盖层（覆盖当前页面） -->
         <Grid x:Name="CliOverlay" Visibility="Collapsed">
             <Border Background="#66000000" MouseLeftButtonDown="CliBackdrop_Click" />
-            <Border x:Name="CliPanel" Width="760" MaxHeight="560"
+            <Border x:Name="CliPanel" Width="820" MinWidth="680" MinHeight="520" MaxHeight="640"
                     HorizontalAlignment="Center" VerticalAlignment="Center"
                     Background="{DynamicResource WindowBg}"
                     BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12">
@@ -162,52 +162,16 @@
                     <!-- 语句块 -->
                     <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Cli_BlocksTitle}"
                                FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="14,12,14,4" />
+                    <!-- 全部折叠/展开 卡片（拖入此项 = 移出嵌套到上级分类） -->
+                    <Border x:Name="CliToggleAllCard" DockPanel.Dock="Top" Margin="14,0,14,4"
+                            Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
+                            BorderThickness="1" CornerRadius="8" Padding="10,6" Cursor="Hand"
+                            MouseLeftButtonUp="CliToggleAll_Click">
+                        <TextBlock x:Name="CliToggleAllText" Text="{DynamicResource Cli_CollapseAll}"
+                                   FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                    </Border>
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="14,0,14,14">
-                        <ItemsControl x:Name="CliBlockList">
-                            <ItemsControl.GroupStyle>
-                                <GroupStyle>
-                                    <GroupStyle.ContainerStyle>
-                                        <Style TargetType="GroupItem">
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="GroupItem">
-                                                        <Expander IsExpanded="True" Margin="0,0,0,2">
-                                                            <Expander.Header>
-                                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
-                                                                           FontSize="12" Foreground="{DynamicResource TextSecondary}"
-                                                                           Margin="0,4,0,4" />
-                                                            </Expander.Header>
-                                                            <ItemsPresenter />
-                                                        </Expander>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </Style>
-                                    </GroupStyle.ContainerStyle>
-                                </GroupStyle>
-                            </ItemsControl.GroupStyle>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Background="{DynamicResource CardBg}"
-                                            BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
-                                            CornerRadius="8" Padding="10,6" Margin="0,0,0,6" Cursor="Hand"
-                                            Tag="{Binding}" MouseLeftButtonUp="CliBlock_Click">
-                                        <Border.ContextMenu>
-                                            <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
-                                                <MenuItem Header="{DynamicResource Ctx_Edit}" Click="CliBlockEdit_Click" />
-                                                <MenuItem Header="{DynamicResource Ctx_Delete}" Click="CliBlockDelete_Click" />
-                                            </ContextMenu>
-                                        </Border.ContextMenu>
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" />
-                                            <TextBlock Text="{Binding Text}" FontSize="11"
-                                                       Foreground="{DynamicResource TextSecondary}"
-                                                       TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <StackPanel x:Name="CliBlocksPanel" />
                     </ScrollViewer>
                 </DockPanel>
             </Border>
