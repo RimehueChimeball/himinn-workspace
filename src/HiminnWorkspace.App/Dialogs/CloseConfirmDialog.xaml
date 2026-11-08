@@ -6,11 +6,12 @@
         Title="{DynamicResource CloseAsk_Title}"
         SizeToContent="WidthAndHeight"
         MinWidth="340"
+        MinHeight="0"
         MaxWidth="560"
         WindowStyle="None"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
-        Background="#2B2B2B"
+        Background="#3C3C3C"
         ShowInTaskbar="False"
         PreviewKeyDown="Window_PreviewKeyDown">
     <shell:WindowChrome.WindowChrome>
@@ -19,7 +20,7 @@
     </shell:WindowChrome.WindowChrome>
     <DockPanel>
         <!-- 自绘 40px 标题栏（固定深灰，不受个性化影响） -->
-        <Border DockPanel.Dock="Top" Height="40" Background="#383838">
+        <Border DockPanel.Dock="Top" Height="40" Background="#474747">
             <Grid>
                 <TextBlock Foreground="#F2F2F2" FontWeight="SemiBold" FontSize="14"
                            VerticalAlignment="Center" Margin="12,0,0,0"
@@ -55,9 +56,9 @@
                           Foreground="#F2F2F2" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Content="{DynamicResource CloseAsk_Cancel}" Click="Cancel_Click"
-                            Background="#404040" Foreground="#F2F2F2" BorderThickness="0" Padding="16,6" />
+                            Background="#4A4A4A" Foreground="#F2F2F2" BorderThickness="0" Padding="16,6" />
                     <Button Content="{DynamicResource EditTag_Confirm}" Click="Ok_Click"
-                            Background="#0078D4" Foreground="White" BorderThickness="0"
+                            Background="#6DBBFF" Foreground="#1E1E1E" BorderThickness="0"
                             Padding="16,6" Margin="8,0,0,0" />
                 </StackPanel>
             </Grid>
