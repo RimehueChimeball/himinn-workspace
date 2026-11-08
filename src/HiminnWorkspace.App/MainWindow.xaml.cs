@@ -204,6 +204,8 @@ public partial class MainWindow : Window
                 return;
             }
 
+            // 确认时把弹窗里的选择写回设置：关闭行为 + 关闭时询问
+            SettingsManager.SaveCloseToTray(dialog.ResultAction == CloseAction.HideToTray);
             SettingsManager.SaveAskOnClose(dialog.ResultAskOnClose);
 
             if (dialog.ResultAction == CloseAction.Exit)
