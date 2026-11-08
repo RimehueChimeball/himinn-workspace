@@ -2,7 +2,11 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:helpers="clr-namespace:HiminnWorkspace.App.Helpers"
              AllowDrop="True" Drop="Root_Drop">
+    <UserControl.Resources>
+        <helpers:ExecutableVisibilityConverter x:Key="ExecutableVisibility" />
+    </UserControl.Resources>
     <Grid x:Name="Root" Background="Transparent"
           PreviewMouseLeftButtonDown="Root_MouseLeftButtonDown"
           PreviewMouseMove="Root_MouseMove"
@@ -60,6 +64,8 @@
                                         PreviewMouseMove="Tile_MouseMove">
                                     <Border.ContextMenu>
                                         <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                            <MenuItem Header="{DynamicResource Ctx_RunAsAdmin}" Click="RunAsAdmin_Click"
+                                                      Visibility="{Binding App.Extension, Converter={StaticResource ExecutableVisibility}}" />
                                             <MenuItem Header="{DynamicResource Ctx_EditTags}" Click="EditTags_Click">
                                                 <MenuItem.Style>
                                                     <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">

@@ -379,6 +379,8 @@
                                            Click="EditFilter_Click" Margin="8,0,0,0" />
                                 <ui:Button Grid.Column="2" Content="{DynamicResource Instance_Add}"
                                            Click="AddInstance_Click" Margin="8,0,0,0" />
+                                <ui:Button Grid.Column="3" Content="{DynamicResource Instance_MultiSelect}"
+                                           Click="MultiSelect_Click" Margin="8,0,0,0" />
                             </Grid>
                             <ItemsControl x:Name="FilterChipBar" Margin="0,8,0,0">
                                 <ItemsControl.ItemsPanel>
@@ -417,15 +419,29 @@
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
-                                                <Image Source="{Binding Icon}" Width="32" Height="32"
+                                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                          VerticalAlignment="Center" Margin="0,0,8,0">
+                                                    <CheckBox.Style>
+                                                        <Style TargetType="CheckBox">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding ShowSelection}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </CheckBox.Style>
+                                                </CheckBox>
+                                                <Image Grid.Column="1" Source="{Binding Icon}" Width="32" Height="32"
                                                        VerticalAlignment="Center"
                                                        RenderOptions.BitmapScalingMode="HighQuality" />
-                                                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                <StackPanel Grid.Column="2" Margin="10,0,0,0" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
                                                     <TextBlock Text="{Binding PrimaryTag}" FontSize="12"
                                                                Foreground="{DynamicResource TextSecondary}" />
@@ -446,15 +462,45 @@
                                                         </TextBlock.Style>
                                                     </TextBlock>
                                                 </StackPanel>
-                                                <Button Grid.Column="2" Content="{DynamicResource Ctx_EditDetails}"
+                                                <Button Grid.Column="3" Content="{DynamicResource Ctx_EditDetails}"
                                                         Click="InstanceEditDetails_Click" Tag="{Binding}"
-                                                        VerticalAlignment="Center" />
-                                                <Button Grid.Column="3" Content="{DynamicResource Ctx_EditTags}"
+                                                        VerticalAlignment="Center">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding ShowSelection}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                                <Button Grid.Column="4" Content="{DynamicResource Ctx_EditTags}"
                                                         Click="InstanceEditTags_Click" Tag="{Binding}"
-                                                        Margin="6,0,0,0" VerticalAlignment="Center" />
-                                                <Button Grid.Column="4" Content="{DynamicResource Settings_TaskBar_Delete}"
+                                                        Margin="6,0,0,0" VerticalAlignment="Center">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding ShowSelection}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                                <Button Grid.Column="5" Content="{DynamicResource Settings_TaskBar_Delete}"
                                                         Click="InstanceRemove_Click" Tag="{Binding}"
-                                                        Margin="6,0,0,0" VerticalAlignment="Center" />
+                                                        Margin="6,0,0,0" VerticalAlignment="Center">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding ShowSelection}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
                                             </Grid>
                                         </Border>
                                     </DataTemplate>
@@ -502,6 +548,18 @@
             </StackPanel>
         </ScrollViewer>
         </DockPanel>
+
+        <!-- 多选批量操作栏（固定在窗口底部） -->
+        <Border x:Name="BatchBar" Visibility="Collapsed" VerticalAlignment="Bottom" HorizontalAlignment="Center"
+                Margin="0,0,0,16" Background="{DynamicResource SettingsCardBg}"
+                BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="12,8">
+            <StackPanel Orientation="Horizontal">
+                <ui:Button Content="{DynamicResource Instance_BatchDelete}" Click="BatchDelete_Click" />
+                <ui:Button Content="{DynamicResource Instance_BatchAddTag}" Click="BatchAddTag_Click" Margin="8,0,0,0" />
+                <ui:Button Content="{DynamicResource Instance_BatchRemoveTag}" Click="BatchRemoveTag_Click" Margin="8,0,0,0" />
+                <ui:Button Content="{DynamicResource Instance_BatchSetPrimary}" Click="BatchSetPrimary_Click" Margin="8,0,0,0" />
+            </StackPanel>
+        </Border>
 
         <!-- 拖动跟随层 -->
         <Canvas x:Name="DragLayer" IsHitTestVisible="False" />

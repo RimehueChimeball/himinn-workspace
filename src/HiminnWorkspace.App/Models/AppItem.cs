@@ -10,6 +10,7 @@ public class AppItem : INotifyPropertyChanged
 {
     private string _name = string.Empty;
     private ImageSource? _icon;
+    private bool _isSelected;
 
     /// <summary>启动目标路径（.exe / .lnk / .url）。</summary>
     public string ExecutablePath { get; set; } = string.Empty;
@@ -28,6 +29,16 @@ public class AppItem : INotifyPropertyChanged
 
     /// <summary>目标文件缺失标记（实例页展示用）。</summary>
     public bool FileMissing { get; set; }
+
+    /// <summary>多选模式：条目显示复选框。</summary>
+    public bool ShowSelection { get; set; }
+
+    /// <summary>多选模式：当前是否勾选。</summary>
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set => SetField(ref _isSelected, value);
+    }
 
     public string Name
     {

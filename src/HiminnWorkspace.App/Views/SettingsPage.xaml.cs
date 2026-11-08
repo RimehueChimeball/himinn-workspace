@@ -368,6 +368,7 @@ public partial class SettingsPage : UserControl
     private string _instanceSearch = string.Empty;
     private bool _typeFilterEnabled;
     private string _typeFilterExtension = string.Empty;
+    private bool _multiSelect;
 
     private void LoadInstances()
     {
@@ -382,6 +383,7 @@ public partial class SettingsPage : UserControl
                 CustomIconPath = saved.CustomIconPath,
                 Extension = saved.Extension,
                 FileMissing = !System.IO.File.Exists(saved.ExecutablePath),
+                ShowSelection = _multiSelect,
                 Icon = !string.IsNullOrWhiteSpace(saved.CustomIconPath)
                     ? IconExtractor.GetCustomIcon(saved.CustomIconPath) ?? IconExtractor.GetIcon(saved.ExecutablePath)
                     : IconExtractor.GetIcon(saved.ExecutablePath),
@@ -677,6 +679,131 @@ public partial class SettingsPage : UserControl
         }
 
         _instanceItems.Remove(item);
+        Storage.Save(_instanceItems);
+        LoadInstances();
+    }
+
+    // ---------- 多选批量操作 ----------
+
+    private void MultiSelect_Click(object sender, RoutedEventArgs e)
+    {
+        _multiSelect = !_multiSelect;
+        BatchBar.Visibility = _multiSelect ? Visibility.Visible : Visibility.Collapsed;
+        LoadInstances();
+    }
+
+    private List<AppItem> SelectedItems => _instanceItems.Where(i => i.IsSelected).ToList();
+
+    private bool EnsureSelection()
+    {
+        if (SelectedItems.Count > 0)
+        {
+            return true;
+        }
+
+        MessageBox.Show(Loc("Instance_SelectHint"), Loc("About_Name"),
+            MessageBoxButton.OK, MessageBoxImage.Information);
+        return false;
+    }
+
+    private void BatchDelete_Click(object sender, RoutedEventArgs e)
+    {
+        if (!EnsureSelection())
+        {
+            return;
+        }
+
+        foreach (var item in SelectedItems)
+        {
+            _instanceItems.Remove(item);
+        }
+
+        Storage.Save(_instanceItems);
+        LoadInstances();
+    }
+
+    private void BatchAddTag_Click(object sender, RoutedEventArgs e)
+    {
+        if (!EnsureSelection())
+        {
+            return;
+        }
+
+        var dialog = new InputDialog(string.Empty) { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var tag = dialog.InputText.Trim();
+        if (!TagRules.IsValid(tag))
+        {
+            return;
+        }
+
+        foreach (var item in SelectedItems)
+        {
+            if (!item.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase))
+            {
+                item.Tags.Add(tag);
+            }
+        }
+
+        Storage.Save(_instanceItems);
+        LoadInstances();
+    }
+
+    private void BatchRemoveTag_Click(object sender, RoutedEventArgs e)
+    {
+        if (!EnsureSelection())
+        {
+            return;
+        }
+
+        var dialog = new InputDialog(string.Empty) { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var tag = dialog.InputText.Trim();
+        if (string.IsNullOrEmpty(tag))
+        {
+            return;
+        }
+
+        foreach (var item in SelectedItems)
+        {
+            item.Tags.Remove(tag);
+        }
+
+        Storage.Save(_instanceItems);
+        LoadInstances();
+    }
+
+    private void BatchSetPrimary_Click(object sender, RoutedEventArgs e)
+    {
+        if (!EnsureSelection())
+        {
+            return;
+        }
+
+        var dialog = new InputDialog(string.Empty) { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var text = dialog.InputText.Trim();
+        var primary = string.IsNullOrWhiteSpace(text) || text is "/" or "\\"
+            ? null
+            : "/" + text.Trim('/', '\\').Replace('\\', '/');
+
+        foreach (var item in SelectedItems)
+        {
+            item.PrimaryTag = primary;
+        }
+
         Storage.Save(_instanceItems);
         LoadInstances();
     }

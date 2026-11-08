@@ -537,6 +537,14 @@ public partial class HomePage : UserControl
         }
     }
 
+    private void RunAsAdmin_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is TileItem { App: { } item })
+        {
+            Launcher.RunAsAdmin(item.ExecutablePath);
+        }
+    }
+
     private void EditTags_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.DataContext is not TileItem { App: { } item })
