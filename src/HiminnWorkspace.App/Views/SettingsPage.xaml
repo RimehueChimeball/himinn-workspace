@@ -3,17 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <UserControl.Resources>
-        <!-- 实例类型筛选按钮：参考设置菜单（SettingsTab）样式；选中用前景色表示，不加背景避免与卡片背景叠加 -->
-        <Style x:Key="FilterToggle" TargetType="ToggleButton" BasedOn="{StaticResource {x:Type ToggleButton}}">
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Padding" Value="10,4" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Style.Triggers>
-                <Trigger Property="IsChecked" Value="True">
-                    <Setter Property="Foreground" Value="{DynamicResource ThemeColor}" />
-                </Trigger>
-            </Style.Triggers>
-        </Style>
+        <!-- 实例类型筛选按钮样式（保留供未来使用） -->
     </UserControl.Resources>
     <Grid>
         <DockPanel Margin="24,20,24,24">
@@ -445,20 +435,14 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <!-- 实例类型筛选（外部实例 / 内置工具，按下表示选中） -->
-                            <Border BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
-                                    Background="{DynamicResource SettingsCardBg}" CornerRadius="6"
-                                    Padding="2" Margin="0,0,8,0" VerticalAlignment="Stretch">
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <ToggleButton x:Name="ExternalTypeToggle" Content="{DynamicResource Instance_External}"
-                                                  Style="{StaticResource FilterToggle}"
-                                                  Checked="InstanceTypeFilter_Changed" Unchecked="InstanceTypeFilter_Changed" />
-                                    <ToggleButton x:Name="BuiltInTypeToggle" Content="{DynamicResource Instance_BuiltIn}"
-                                                  Style="{StaticResource FilterToggle}"
-                                                  Checked="InstanceTypeFilter_Changed" Unchecked="InstanceTypeFilter_Changed"
-                                                  Margin="2,0,0,0" />
-                                </StackPanel>
-                            </Border>
+                            <!-- 实例类型筛选（下拉框：外部实例 / 内置工具 / 全部对象，默认外部实例） -->
+                            <ComboBox x:Name="InstanceTypeComboBox" Width="130" Height="34"
+                                      Margin="0,0,8,0" VerticalAlignment="Center"
+                                      SelectionChanged="InstanceType_SelectionChanged">
+                                <ComboBoxItem Content="{DynamicResource Instance_External}" Tag="External" />
+                                <ComboBoxItem Content="{DynamicResource Instance_BuiltIn}" Tag="BuiltIn" />
+                                <ComboBoxItem Content="{DynamicResource Instance_All}" Tag="All" />
+                            </ComboBox>
                             <ui:TextBox x:Name="InstanceSearchBox" Grid.Column="1"
                                         PlaceholderText="{DynamicResource Instance_SearchPlaceholder}"
                                         TextChanged="InstanceSearchBox_TextChanged" />

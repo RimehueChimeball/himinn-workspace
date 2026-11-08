@@ -74,8 +74,8 @@ public partial class SettingsPage : UserControl
         ShowTab("About");
         _initializing = false;
         SetBuiltInTools();
-        // 默认按下外部实例
-        ExternalTypeToggle.IsChecked = true;
+        // 默认选中外部实例
+        InstanceTypeComboBox.SelectedIndex = 0;
         Storage.Changed += () => Dispatcher.BeginInvoke(LoadInstances);
         SettingsManager.Changed += () => Dispatcher.BeginInvoke(() =>
         {
@@ -508,11 +508,10 @@ public partial class SettingsPage : UserControl
             }
         }
 
-        // 实例类型筛选：外部实例 / 内置工具（按下表示选中，都未按时显示全部）
-        var externalPressed = ExternalTypeToggle.IsChecked == true;
-        var builtinPressed = BuiltInTypeToggle.IsChecked == true;
-        var showExternal = !builtinPressed || externalPressed;
-        var showBuiltIn = !externalPressed || builtinPressed;
+        // 实例类型筛选：外部实例 / 内置工具 / 全部对象（下拉框）
+        var mode = (InstanceTypeComboBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "External";
+        var showExternal = mode != "BuiltIn";
+        var showBuiltIn = mode != "External";
 
         InstanceList.ItemsSource = showExternal
             ? items.OrderBy(i => i.Name, StringComparer.CurrentCulture).ToList()
@@ -521,26 +520,15 @@ public partial class SettingsPage : UserControl
         InstanceListBuiltIn.Visibility = showBuiltIn ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void InstanceTypeFilter_Changed(object sender, RoutedEventArgs e)
+    private void InstanceType_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_initializing || _suppressTypeFilter)
+        if (_initializing)
         {
             return;
         }
 
-        // 二者全部取消按下时自动都按下（显示全部）
-        if (ExternalTypeToggle.IsChecked != true && BuiltInTypeToggle.IsChecked != true)
-        {
-            _suppressTypeFilter = true;
-            ExternalTypeToggle.IsChecked = true;
-            BuiltInTypeToggle.IsChecked = true;
-            _suppressTypeFilter = false;
-        }
-
         ApplyInstanceFilter();
     }
-
-    private bool _suppressTypeFilter;
 
     private IEnumerable<AppItem> VisibleInstances() =>
         InstanceList.ItemsSource as IEnumerable<AppItem> ?? Enumerable.Empty<AppItem>();
