@@ -701,8 +701,7 @@ public partial class SettingsPage : UserControl
             return true;
         }
 
-        MessageBox.Show(Loc("Instance_SelectHint"), Loc("About_Name"),
-            MessageBoxButton.OK, MessageBoxImage.Information);
+        AppDialog.Show(Window.GetWindow(this), Loc("About_Name"), Loc("Instance_SelectHint"));
         return false;
     }
 
@@ -720,6 +719,14 @@ public partial class SettingsPage : UserControl
 
         Storage.Save(_instanceItems);
         LoadInstances();
+    }
+
+    private void ToggleSelection_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is AppItem item)
+        {
+            item.IsSelected = !item.IsSelected;
+        }
     }
 
     private void BatchAddTag_Click(object sender, RoutedEventArgs e)
@@ -1017,7 +1024,7 @@ public partial class SettingsPage : UserControl
         var directory = SettingsManager.GetSchemesDirectory();
         var path = System.IO.Path.Combine(directory, $"自定义方案-{DateTime.Now:yyyyMMdd-HHmmss}.json");
         SettingsManager.SaveSchemeFile(path, SettingsManager.LoadSettings());
-        MessageBox.Show($"方案已保存到：\n{path}", "保存成功", MessageBoxButton.OK, MessageBoxImage.Information);
+        AppDialog.Show(Window.GetWindow(this), "保存成功", $"方案已保存到：\n{path}");
     }
 
     private void ImportScheme_Click(object sender, RoutedEventArgs e)

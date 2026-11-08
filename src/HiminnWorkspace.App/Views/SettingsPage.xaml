@@ -40,7 +40,7 @@
         </Grid>
 
         <ScrollViewer VerticalScrollBarVisibility="Auto" Grid.IsSharedSizeScope="True">
-            <StackPanel>
+            <StackPanel Margin="0,0,20,0">
 
                 <!-- 个性化：现有全部设置 -->
                 <StackPanel x:Name="PersonalizationPanel">
@@ -426,19 +426,39 @@
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
-                                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                                          VerticalAlignment="Center" Margin="0,0,8,0">
-                                                    <CheckBox.Style>
-                                                        <Style TargetType="CheckBox">
+                                                <Border Width="22" Height="22" CornerRadius="6" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                        Cursor="Hand" Tag="{Binding}" MouseLeftButtonUp="ToggleSelection_Click">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
                                                             <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Setter Property="Background" Value="Transparent" />
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+                                                            <Setter Property="BorderThickness" Value="1.5" />
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding ShowSelection}" Value="True">
                                                                     <Setter Property="Visibility" Value="Visible" />
                                                                 </DataTrigger>
+                                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                    <Setter Property="Background" Value="{DynamicResource ThemeColorSelected}" />
+                                                                    <Setter Property="BorderBrush" Value="{DynamicResource ThemeColor}" />
+                                                                </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
-                                                    </CheckBox.Style>
-                                                </CheckBox>
+                                                    </Border.Style>
+                                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE73E;" FontSize="12" Foreground="White"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Border>
                                                 <Image Grid.Column="1" Source="{Binding Icon}" Width="32" Height="32"
                                                        VerticalAlignment="Center"
                                                        RenderOptions.BitmapScalingMode="HighQuality" />
@@ -509,6 +529,16 @@
                             </ItemsControl>
                         </StackPanel>
                     </Border>
+
+                    <!-- 多选批量操作栏（普通卡片置底） -->
+                    <Border x:Name="BatchBar" Visibility="Collapsed" Style="{StaticResource SectionCard}" Margin="0,10,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:Button Content="{DynamicResource Instance_BatchDelete}" Click="BatchDelete_Click" />
+                            <ui:Button Content="{DynamicResource Instance_BatchAddTag}" Click="BatchAddTag_Click" Margin="8,0,0,0" />
+                            <ui:Button Content="{DynamicResource Instance_BatchRemoveTag}" Click="BatchRemoveTag_Click" Margin="8,0,0,0" />
+                            <ui:Button Content="{DynamicResource Instance_BatchSetPrimary}" Click="BatchSetPrimary_Click" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
 
                 <!-- 关于 -->
@@ -549,18 +579,6 @@
             </StackPanel>
         </ScrollViewer>
         </DockPanel>
-
-        <!-- 多选批量操作栏（固定在窗口底部） -->
-        <Border x:Name="BatchBar" Visibility="Collapsed" VerticalAlignment="Bottom" HorizontalAlignment="Center"
-                Margin="0,0,0,16" Background="{DynamicResource SettingsCardBg}"
-                BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="12,8">
-            <StackPanel Orientation="Horizontal">
-                <ui:Button Content="{DynamicResource Instance_BatchDelete}" Click="BatchDelete_Click" />
-                <ui:Button Content="{DynamicResource Instance_BatchAddTag}" Click="BatchAddTag_Click" Margin="8,0,0,0" />
-                <ui:Button Content="{DynamicResource Instance_BatchRemoveTag}" Click="BatchRemoveTag_Click" Margin="8,0,0,0" />
-                <ui:Button Content="{DynamicResource Instance_BatchSetPrimary}" Click="BatchSetPrimary_Click" Margin="8,0,0,0" />
-            </StackPanel>
-        </Border>
 
         <!-- 拖动跟随层 -->
         <Canvas x:Name="DragLayer" IsHitTestVisible="False" />

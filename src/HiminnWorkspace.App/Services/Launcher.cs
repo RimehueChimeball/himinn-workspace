@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
+using HiminnWorkspace.App.Dialogs;
 
 namespace HiminnWorkspace.App.Services;
 
@@ -14,11 +15,7 @@ public static class Launcher
         }
         catch (Exception ex)
         {
-            MessageBox.Show(
-                $"无法启动应用:\n{path}\n\n{ex.Message}",
-                "希敏工作空间",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
+            AppDialog.Show(null, "希敏工作空间", $"无法启动应用:\n{path}\n\n{ex.Message}");
         }
     }
 
@@ -35,11 +32,7 @@ public static class Launcher
         }
         catch (Exception ex)
         {
-            MessageBox.Show(
-                $"无法以管理员身份启动应用:\n{path}\n\n{ex.Message}",
-                "希敏工作空间",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
+            AppDialog.Show(null, "希敏工作空间", $"无法以管理员身份启动应用:\n{path}\n\n{ex.Message}");
         }
     }
 }
