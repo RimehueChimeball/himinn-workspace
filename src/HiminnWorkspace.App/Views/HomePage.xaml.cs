@@ -638,4 +638,49 @@ public partial class HomePage : UserControl
         Storage.Save(_items);
         Refresh();
     }
+
+    /// <summary>打开对象所在位置：优先原件来源，其次数据目录副本；都不存在则报错。</summary>
+    private void OpenLocation_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not TileItem { App: { } item })
+        {
+            return;
+        }
+
+        string? target = null;
+        if (!string.IsNullOrWhiteSpace(item.SourcePath) &&
+            (File.Exists(item.SourcePath) || Directory.Exists(item.SourcePath)))
+        {
+            target = item.SourcePath;
+        }
+        else if (File.Exists(item.ExecutablePath) || Directory.Exists(item.ExecutablePath))
+        {
+            target = item.ExecutablePath;
+        }
+
+        if (target is null)
+        {
+            AppDialog.Show(Window.GetWindow(this), Loc("About_Name"),
+                string.Format(Loc("Ctx_OpenLocationFailed"), item.DisplayPath));
+            return;
+        }
+
+        try
+        {
+            if (Directory.Exists(target))
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                    "explorer.exe", $"\"{target}\"") { UseShellExecute = true });
+            }
+            else
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                    "explorer.exe", $"/select,\"{target}\"") { UseShellExecute = true });
+            }
+        }
+        catch (Exception ex)
+        {
+            AppDialog.Show(Window.GetWindow(this), Loc("About_Name"), ex.Message);
+        }
+    }
 }

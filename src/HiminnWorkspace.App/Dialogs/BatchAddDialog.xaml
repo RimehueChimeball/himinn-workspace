@@ -5,7 +5,7 @@
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="{DynamicResource BatchAdd_Title}"
         Width="760"
-        Height="600"
+        Height="640"
         WindowStyle="None"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
@@ -57,6 +57,7 @@
                     <ComboBoxItem Content=".url" />
                     <ComboBoxItem Content=".bat" />
                     <ComboBoxItem Content=".cmd" />
+                    <ComboBoxItem Content=".ps1" />
                 </ComboBox>
                 <TextBlock Grid.Column="2" Text="{DynamicResource BatchAdd_Runner}" Foreground="#EEF0F2"
                            FontSize="12" VerticalAlignment="Center" Margin="16,0,0,0" />
@@ -85,26 +86,50 @@
                     Background="#8CC9FF" Foreground="#10233A" BorderThickness="0" Padding="16,6" Margin="8,0,0,0" />
         </StackPanel>
 
-        <!-- 扫描结果 -->
+        <!-- 扫描结果：按目录分组（同一父目录一个卡片，可折叠） -->
         <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="16,8,16,0">
-            <ItemsControl x:Name="FileList">
+            <ItemsControl x:Name="GroupList">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Border Background="#525C6E" BorderBrush="#5C636F" BorderThickness="1"
-                                CornerRadius="6" Padding="8,4" Margin="0,0,0,4">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" Foreground="#EEF0F2"
-                                          VerticalAlignment="Center" Margin="0,0,8,0" />
-                                <StackPanel Grid.Column="1">
-                                    <TextBlock Text="{Binding Directory}" FontSize="11" Foreground="#9CA6B4"
+                                CornerRadius="6" Padding="8,4" Margin="0,0,0,6">
+                            <StackPanel>
+                                <!-- 组标题行：折叠按钮 + 目录名 + 计数 + 全选本组 -->
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button Click="ToggleGroup_Click" Background="Transparent" BorderThickness="0"
+                                            Padding="2,0" VerticalAlignment="Center"
+                                            ToolTip="{DynamicResource Batch_Expand}">
+                                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="{Binding Arrow}"
+                                                   FontSize="12" Foreground="#9CA6B4"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Button>
+                                    <TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="SemiBold"
+                                               FontSize="12" Foreground="#EEF0F2" VerticalAlignment="Center"
                                                TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Text="{Binding FileName}" FontSize="13" Foreground="#EEF0F2" />
-                                </StackPanel>
-                            </Grid>
+                                    <TextBlock Grid.Column="2" Text="{Binding CountText}" FontSize="11"
+                                               Foreground="#9CA6B4" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    <Button Grid.Column="3" Content="{DynamicResource Batch_SelectGroup}"
+                                            Click="SelectGroup_Click" Background="#4A505A" Foreground="#EEF0F2"
+                                            BorderThickness="0" Padding="8,2" FontSize="11" Margin="8,0,0,0" />
+                                </Grid>
+                                <!-- 组内文件列表 -->
+                                <ItemsControl ItemsSource="{Binding Files}" Margin="0,4,0,0"
+                                              Visibility="{Binding FilesVisibility}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                      Content="{Binding FileName}" Foreground="#EEF0F2"
+                                                      FontSize="12" Margin="18,1,0,1" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
                         </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>

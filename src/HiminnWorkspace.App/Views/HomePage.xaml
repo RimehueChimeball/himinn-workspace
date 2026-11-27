@@ -64,6 +64,17 @@
                                         PreviewMouseMove="Tile_MouseMove">
                                     <Border.ContextMenu>
                                         <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                            <MenuItem Header="{DynamicResource Ctx_OpenLocation}" Click="OpenLocation_Click">
+                                                <MenuItem.Style>
+                                                    <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding App}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </MenuItem.Style>
+                                            </MenuItem>
                                             <MenuItem Header="{DynamicResource Ctx_RunAsAdmin}" Click="RunAsAdmin_Click"
                                                       Visibility="{Binding App.Extension, Converter={StaticResource ExecutableVisibility}}" />
                                             <MenuItem Header="{DynamicResource Ctx_EditTags}" Click="EditTags_Click">
