@@ -54,7 +54,7 @@ public partial class HomePage : UserControl
         {
             var item = new AppItem
             {
-                Name = saved.Name,
+                Name = AppImportService.NormalizeDisplayName(saved.Name, saved.SourcePath),
                 ExecutablePath = saved.ExecutablePath,
                 SourcePath = saved.SourcePath,
                 PrimaryTag = saved.PrimaryTag,
@@ -551,7 +551,7 @@ public partial class HomePage : UserControl
                 continue;
             }
 
-            var name = Path.GetFileNameWithoutExtension(import.LaunchPath);
+            var name = Path.GetFileNameWithoutExtension(source);
             _items.Add(new AppItem
             {
                 Name = name,

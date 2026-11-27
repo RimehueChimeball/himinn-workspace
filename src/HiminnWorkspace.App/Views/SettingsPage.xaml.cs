@@ -425,7 +425,7 @@ public partial class SettingsPage : UserControl
                           !System.IO.Directory.Exists(saved.ExecutablePath);
             var item = new AppItem
             {
-                Name = saved.Name,
+                Name = AppImportService.NormalizeDisplayName(saved.Name, saved.SourcePath),
                 ExecutablePath = saved.ExecutablePath,
                 SourcePath = saved.SourcePath,
                 PrimaryTag = saved.PrimaryTag,

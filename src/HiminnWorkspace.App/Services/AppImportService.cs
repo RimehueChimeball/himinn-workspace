@@ -115,6 +115,26 @@ public static class AppImportService
     }
 
     /// <summary>
+    /// 纠正显示名：历史数据中名称为副本哈希名（如 a1b2c3d4e5f6）时，替换为源文件名。
+    /// 幂等，可安全用于每次加载。
+    /// </summary>
+    public static string NormalizeDisplayName(string name, string? sourcePath)
+    {
+        if (string.IsNullOrWhiteSpace(sourcePath))
+        {
+            return name;
+        }
+
+        var copyName = Path.GetFileNameWithoutExtension(CopyFileNameFor(sourcePath));
+        if (string.Equals(name, copyName, StringComparison.OrdinalIgnoreCase))
+        {
+            return Path.GetFileNameWithoutExtension(sourcePath);
+        }
+
+        return name;
+    }
+
+    /// <summary>
     /// 启动前同步一个实例（根据 SourcePath / ExecutablePath 关系自动判断是否走副本同步）。
     /// </summary>
     public static void SyncItem(string? sourcePath, string launchPath) => Sync(sourcePath, launchPath);
