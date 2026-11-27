@@ -39,6 +39,9 @@ public class AppItem : INotifyPropertyChanged
     /// <summary>目标文件缺失标记（实例页展示用）。</summary>
     public bool FileMissing { get; set; }
 
+    /// <summary>展示用路径：有原始来源时显示来源路径（数据目录副本对用户无意义）。</summary>
+    public string DisplayPath => string.IsNullOrWhiteSpace(SourcePath) ? ExecutablePath : SourcePath;
+
     /// <summary>
     /// 固化字符串：非可执行目标（.url → URL 文本、文件夹 → 路径等）每次成功启动后刷新；
     /// 目标缺失时可将其保存为 CLI 指令执行实例。可执行文件通常为空。
