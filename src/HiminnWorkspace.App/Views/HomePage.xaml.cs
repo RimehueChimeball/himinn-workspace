@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 using HiminnWorkspace.App.Dialogs;
 using HiminnWorkspace.App.Helpers;
 using HiminnWorkspace.App.Models;
@@ -39,12 +40,20 @@ public partial class HomePage : UserControl
     private bool _suppressTileClick;
     private bool _editMode;
 
+    /// <summary>主页搜索防抖计时器（输入停顿 200ms 后过滤）。</summary>
+    private readonly DispatcherTimer _searchTimer = new() { Interval = TimeSpan.FromMilliseconds(200) };
+
     public HomePage()
     {
         InitializeComponent();
         ReloadFromStorage();
         Loaded += (_, _) => Animations.SlideInUp(TileGrid, 18, 320);
         Storage.Changed += () => Dispatcher.BeginInvoke(ReloadFromStorage);
+        _searchTimer.Tick += (_, _) =>
+        {
+            _searchTimer.Stop();
+            ApplySearch();
+        };
     }
 
     private void ReloadFromStorage()
@@ -61,10 +70,22 @@ public partial class HomePage : UserControl
                 Extension = saved.Extension,
                 CustomIconPath = saved.CustomIconPath,
                 CustomRunner = saved.CustomRunner,
-                Icon = !string.IsNullOrWhiteSpace(saved.CustomIconPath)
-                    ? IconExtractor.GetCustomIcon(saved.CustomIconPath) ?? IconExtractor.GetIcon(saved.ExecutablePath)
-                    : IconExtractor.GetIcon(saved.ExecutablePath),
+                Icon = null,
             };
+
+            // 图标后台提取（避免加载时同步提取阻塞 UI）
+            var iconPath = saved.ExecutablePath;
+            var customIconPath = saved.CustomIconPath;
+            _ = Task.Run(() =>
+            {
+                var icon = !string.IsNullOrWhiteSpace(customIconPath)
+                    ? IconExtractor.GetCustomIcon(customIconPath) ?? IconExtractor.GetIcon(iconPath)
+                    : IconExtractor.GetIcon(iconPath);
+                if (icon is not null)
+                {
+                    Dispatcher.BeginInvoke(() => item.Icon = icon);
+                }
+            });
             foreach (var tag in saved.Tags)
             {
                 item.Tags.Add(tag);
@@ -480,6 +501,13 @@ public partial class HomePage : UserControl
 
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
     {
+        _searchTimer.Stop();
+        _searchTimer.Start();
+    }
+
+    /// <summary>执行搜索过滤（防抖后调用）。</summary>
+    private void ApplySearch()
+    {
         var text = SearchBox.Text.Trim();
         var results = _items
             .Where(a => a.Name.Contains(text, StringComparison.OrdinalIgnoreCase) ||
@@ -625,6 +653,67 @@ public partial class HomePage : UserControl
             Storage.Save(_items);
             Refresh();
         }
+    }
+
+    /// <summary>右键集合卡片：重命名集合（更新集合内所有实例的标签前缀）。</summary>
+    private void RenameCollection_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not TileItem { IsCollection: true } tile)
+        {
+            return;
+        }
+
+        var dialog = new InputDialog(tile.Name, Loc("Ctx_RenameCollectionHint")) { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() != true || string.IsNullOrWhiteSpace(dialog.InputText))
+        {
+            return;
+        }
+
+        var newName = dialog.InputText.Trim();
+        if (string.Equals(newName, tile.Name, StringComparison.CurrentCulture))
+        {
+            return;
+        }
+
+        var oldSegments = SplitPath(tile.FullPath);
+        var newSegments = _path.Append(newName).ToList();
+        foreach (var app in _items)
+        {
+            var segs = SplitPath(app.PrimaryTag);
+            if (segs.Count >= oldSegments.Count && StartsWithPath(segs, oldSegments))
+            {
+                var rest = segs.Skip(oldSegments.Count).ToList();
+                var newSegs = newSegments.Concat(rest).ToList();
+                app.PrimaryTag = "/" + string.Join('/', newSegs);
+            }
+        }
+
+        Storage.Save(_items);
+        Refresh();
+    }
+
+    /// <summary>右键集合卡片：清空集合（集合内实例移到当前页面层级）。</summary>
+    private void CleanCollection_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not TileItem { IsCollection: true } tile)
+        {
+            return;
+        }
+
+        var collectionSegments = SplitPath(tile.FullPath);
+        foreach (var app in _items)
+        {
+            var segs = SplitPath(app.PrimaryTag);
+            if (segs.Count >= collectionSegments.Count && StartsWithPath(segs, collectionSegments))
+            {
+                var rest = segs.Skip(collectionSegments.Count).ToList();
+                var newSegs = _path.Concat(rest).ToList();
+                app.PrimaryTag = newSegs.Count == 0 ? null : "/" + string.Join('/', newSegs);
+            }
+        }
+
+        Storage.Save(_items);
+        Refresh();
     }
 
     private void RemoveItem_Click(object sender, RoutedEventArgs e)

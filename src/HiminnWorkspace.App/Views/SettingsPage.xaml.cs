@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using HiminnWorkspace.App.Dialogs;
 using HiminnWorkspace.App.Helpers;
 using HiminnWorkspace.App.Models;
@@ -93,6 +94,12 @@ public partial class SettingsPage : UserControl
         // 默认选中外部实例
         InstanceTypeComboBox.SelectedIndex = 0;
         Storage.Changed += () => Dispatcher.BeginInvoke(LoadInstances);
+        _instanceSearchTimer.Tick += (_, _) =>
+        {
+            _instanceSearchTimer.Stop();
+            _instanceSearch = InstanceSearchBox.Text.Trim();
+            ApplyInstanceFilter();
+        };
         SettingsManager.Changed += () => Dispatcher.BeginInvoke(() =>
         {
             if (!_loaded)
@@ -362,6 +369,65 @@ public partial class SettingsPage : UserControl
             "https://github.com/RimehueChimeball/himinn-workspace") { UseShellExecute = true });
     }
 
+    /// <summary>导出数据备份（实例/设置/CLI 语句块/历史清单 → zip）。</summary>
+    private void ExportData_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = Loc("About_ExportData"),
+            Filter = "备份 (*.zip)|*.zip",
+            FileName = $"HiminnWorkspace-备份-{DateTime.Now:yyyyMMdd-HHmm}.zip",
+        };
+
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true)
+        {
+            return;
+        }
+
+        try
+        {
+            BackupService.Export(dialog.FileName);
+            AppDialog.Show(Window.GetWindow(this), Loc("About_Name"), Loc("About_ExportDone"));
+        }
+        catch (Exception ex)
+        {
+            AppDialog.Show(Window.GetWindow(this), Loc("About_Name"), ex.Message);
+        }
+    }
+
+    /// <summary>导入数据备份（覆盖现有实例/设置/CLI 语句块/历史清单）。</summary>
+    private void ImportData_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = Loc("About_ImportData"),
+            Filter = "备份 (*.zip)|*.zip",
+        };
+
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true)
+        {
+            return;
+        }
+
+        var confirmed = AppDialog.Show(Window.GetWindow(this), Loc("About_Name"),
+            Loc("About_ImportConfirm"), DialogButtons.YesNo);
+        if (!confirmed)
+        {
+            return;
+        }
+
+        try
+        {
+            BackupService.Import(dialog.FileName);
+            AppDialog.Show(Window.GetWindow(this), Loc("About_Name"), Loc("About_ImportDone"));
+            LoadInstances();
+        }
+        catch (Exception ex)
+        {
+            AppDialog.Show(Window.GetWindow(this), Loc("About_Name"), ex.Message);
+        }
+    }
+
     private void SkipStartPageCheck_Changed(object sender, RoutedEventArgs e)
     {
         if (_initializing)
@@ -412,6 +478,9 @@ public partial class SettingsPage : UserControl
     private List<string> _filterTags = new();
     private readonly HashSet<string> _disabledChips = new();
     private string _instanceSearch = string.Empty;
+
+    /// <summary>实例搜索防抖计时器（输入停顿 200ms 后过滤）。</summary>
+    private readonly DispatcherTimer _instanceSearchTimer = new() { Interval = TimeSpan.FromMilliseconds(200) };
     private bool _typeFilterEnabled;
     private string _typeFilterExtension = string.Empty;
     private bool _multiSelect;
@@ -436,10 +505,22 @@ public partial class SettingsPage : UserControl
                 FileMissing = missing,
                 ShowSaveAsCommand = missing && !string.IsNullOrWhiteSpace(saved.TargetString),
                 ShowSelection = _multiSelect,
-                Icon = !string.IsNullOrWhiteSpace(saved.CustomIconPath)
-                    ? IconExtractor.GetCustomIcon(saved.CustomIconPath) ?? IconExtractor.GetIcon(saved.ExecutablePath)
-                    : IconExtractor.GetIcon(saved.ExecutablePath),
+                Icon = null,
             };
+
+            // 图标后台提取（避免加载时同步提取阻塞 UI）
+            var iconPath = saved.ExecutablePath;
+            var customIconPath = saved.CustomIconPath;
+            _ = Task.Run(() =>
+            {
+                var icon = !string.IsNullOrWhiteSpace(customIconPath)
+                    ? IconExtractor.GetCustomIcon(customIconPath) ?? IconExtractor.GetIcon(iconPath)
+                    : IconExtractor.GetIcon(iconPath);
+                if (icon is not null)
+                {
+                    Dispatcher.BeginInvoke(() => item.Icon = icon);
+                }
+            });
             foreach (var tag in saved.Tags)
             {
                 item.Tags.Add(tag);
@@ -641,8 +722,8 @@ public partial class SettingsPage : UserControl
             return;
         }
 
-        _instanceSearch = InstanceSearchBox.Text.Trim();
-        ApplyInstanceFilter();
+        _instanceSearchTimer.Stop();
+        _instanceSearchTimer.Start();
     }
 
     private void EditFilter_Click(object sender, RoutedEventArgs e)

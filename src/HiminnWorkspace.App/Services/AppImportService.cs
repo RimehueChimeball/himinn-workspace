@@ -84,6 +84,8 @@ public static class AppImportService
             if (!FilesEqual(sourcePath, launchPath))
             {
                 File.Copy(sourcePath, launchPath, overwrite: true);
+                // 副本内容更新：图标可能已变化，清除缓存让下次提取新图标
+                IconExtractor.Invalidate(launchPath);
             }
         }
         catch

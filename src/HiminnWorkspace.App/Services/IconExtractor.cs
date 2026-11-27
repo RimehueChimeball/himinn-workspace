@@ -136,6 +136,32 @@ public static class IconExtractor
         }
     }
 
+    /// <summary>清除指定路径的内存与磁盘图标缓存（副本文件内容更新后调用，下次提取新图标）。</summary>
+    public static void Invalidate(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return;
+        }
+
+        lock (Gate)
+        {
+            MemoryCache.Remove(path);
+            try
+            {
+                var file = CacheFileFor(path);
+                if (File.Exists(file))
+                {
+                    File.Delete(file);
+                }
+            }
+            catch
+            {
+                // 删除失败不影响使用
+            }
+        }
+    }
+
     private static BitmapSource? ExtractIcon(string path)
     {
         try

@@ -27,6 +27,13 @@ public static class Storage
         public string? TargetString { get; set; }
     }
 
+    /// <summary>apps.json 文件结构（带版本，便于字段演进迁移；读取旧版纯数组格式兼容）。</summary>
+    private sealed class StorageFile
+    {
+        public int Version { get; set; } = 1;
+        public List<SavedApp> Apps { get; set; } = new();
+    }
+
     public static IReadOnlyList<SavedApp> Load()
     {
         try
@@ -37,6 +44,22 @@ public static class Storage
             }
 
             var json = File.ReadAllText(FilePath);
+
+            // 新格式：{ "version": 1, "apps": [...] }
+            try
+            {
+                var file = JsonSerializer.Deserialize<StorageFile>(json, JsonOptions);
+                if (file?.Apps is not null)
+                {
+                    return file.Apps;
+                }
+            }
+            catch
+            {
+                // 非对象格式，回退旧版纯数组
+            }
+
+            // 旧格式：[ { ... }, ... ]
             return JsonSerializer.Deserialize<List<SavedApp>>(json, JsonOptions) ?? new List<SavedApp>();
         }
         catch
@@ -66,7 +89,8 @@ public static class Storage
                     TargetString = i.TargetString,
                 })
                 .ToList();
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(list, JsonOptions));
+            var file = new StorageFile { Version = 1, Apps = list };
+            File.WriteAllText(FilePath, JsonSerializer.Serialize(file, JsonOptions));
             Changed?.Invoke();
         }
         catch

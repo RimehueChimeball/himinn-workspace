@@ -1,14 +1,14 @@
-﻿<UserControl x:Class="HiminnWorkspace.App.Views.SettingsPage"
+<UserControl x:Class="HiminnWorkspace.App.Views.SettingsPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <UserControl.Resources>
-        <!-- 瀹炰緥绫诲瀷绛涢€夋寜閽牱寮忥紙淇濈暀渚涙湭鏉ヤ娇鐢級 -->
+        <!-- 实例类型筛选按钮样式（保留供未来使用） -->
     </UserControl.Resources>
     <Grid>
         <DockPanel Margin="24,20,24,24">
 
-        <!-- 椤堕儴锛氳繑鍥炴寜閽?+ 鏍囬 + 妯悜鑿滃崟锛堢揣鍑戯紝缃彸锛?-->
+        <!-- 顶部：返回按钮 + 标题 + 横向菜单（紧凑，置右） -->
         <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
@@ -42,12 +42,12 @@
             </Border>
         </Grid>
 
-        <!-- 鍐呭鍖猴細璁剧疆婊氬姩椤?/ 瀹炰緥鐙珛甯冨眬 -->
+        <!-- 内容区：设置滚动页 / 实例独立布局 -->
         <Grid>
             <ScrollViewer x:Name="SettingsScroll" VerticalScrollBarVisibility="Auto" Grid.IsSharedSizeScope="True">
                 <StackPanel Margin="0,0,20,0">
 
-                    <!-- 涓€у寲锛氱幇鏈夊叏閮ㄨ缃?-->
+                    <!-- 个性化：现有全部设置 -->
                     <StackPanel x:Name="PersonalizationPanel">
                         <Border Style="{StaticResource SectionCard}">
                             <StackPanel>
@@ -69,11 +69,11 @@
                                     </WrapPanel>
                                 </Grid>
 
-                                <!-- 鑷畾涔夋ā寮忛€夐」 -->
+                                <!-- 自定义模式选项 -->
                                 <StackPanel x:Name="CustomPanel" Visibility="Collapsed">
                                     <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,10,0,12" />
 
-                                    <!-- 鎺т欢閰嶈壊 + 鑷畾涔夐鑹茶緭鍏?-->
+                                    <!-- 控件配色 + 自定义颜色输入 -->
                                     <Grid Margin="0,0,0,12">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
@@ -97,7 +97,7 @@
                                         </WrapPanel>
                                     </Grid>
 
-                                    <!-- 閫忔槑搴︼紙鍗＄墖涓庝换鍔℃爮缁熶竴鍗婇€忔槑妯℃澘锛?-->
+                                    <!-- 透明度（卡片与任务栏统一半透明模板） -->
                                     <Grid Margin="0,0,0,12">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
@@ -113,7 +113,7 @@
                                         </StackPanel>
                                     </Grid>
 
-                                    <!-- 瀛椾綋棰滆壊锛堣嚜瀹氫箟棰滆壊鏃舵樉绀猴級 -->
+                                    <!-- 字体颜色（自定义颜色时显示） -->
                                     <Grid x:Name="FontColorRow" Margin="0,0,0,12" Visibility="Collapsed">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
@@ -131,7 +131,7 @@
                                                    Click="ResetFontColor_Click" />
                                     </Grid>
 
-                                    <!-- 瀛椾綋锛堟€绘帶锛?-->
+                                    <!-- 字体（总控） -->
                                     <Grid Margin="0,0,0,12">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
@@ -142,7 +142,7 @@
                                                   HorizontalAlignment="Left" SelectionChanged="FontBox_SelectionChanged" />
                                     </Grid>
 
-                                    <!-- 鏍囬鏍忚鐩栦笌閫忔槑搴?-->
+                                    <!-- 标题栏覆盖与透明度 -->
                                     <Grid Margin="0,0,0,12">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
@@ -163,7 +163,7 @@
                                         </StackPanel>
                                     </Grid>
 
-                                    <!-- 鑳屾櫙鏉?-->
+                                    <!-- 背景板 -->
                                     <StackPanel Margin="0,0,0,10">
                                         <TextBlock Style="{StaticResource SettingLabel}" Text="{DynamicResource Settings_Background}"
                                                    Margin="0,0,0,8" />
@@ -202,7 +202,7 @@
                                         </Grid>
                                     </StackPanel>
 
-                                    <!-- 鑷畾涔夋ā寮忔柟妗堬紙鍗曡锛氭爣绛?+ 鎸夐挳缁勶級 -->
+                                    <!-- 自定义模式方案（单行：标签 + 按钮组） -->
                                     <Grid Margin="0,0,0,10">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" SharedSizeGroup="SettingsLabel" />
@@ -222,7 +222,7 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- 涓婚鑹?-->
+                        <!-- 主题色 -->
                         <Border Style="{StaticResource SectionCard}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -236,7 +236,7 @@
                         </Border>
                     </StackPanel>
 
-                    <!-- 绯荤粺锛氳瑷€ -->
+                    <!-- 系统：语言 -->
                     <StackPanel x:Name="SystemPanel" Visibility="Collapsed">
                         <Border Style="{StaticResource SectionCard}">
                             <Grid>
@@ -250,7 +250,7 @@
                             </Grid>
                         </Border>
 
-                        <!-- 绯荤粺锛氫换鍔℃爮璁剧疆 -->
+                        <!-- 系统：任务栏设置 -->
                         <Border Style="{StaticResource SectionCard}">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_TaskBar}" />
@@ -314,7 +314,7 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- 绯荤粺锛氫富椤靛疄渚嬫樉绀哄悕绉版牱寮?-->
+                        <!-- 系统：主页实例显示名称样式 -->
                         <Border Style="{StaticResource SectionCard}">
                             <StackPanel>
                                 <Grid>
@@ -335,7 +335,7 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- 绯荤粺锛氬叧闂涓?-->
+                        <!-- 系统：关闭行为 -->
                         <Border Style="{StaticResource SectionCard}">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_CloseBehavior}" />
@@ -358,7 +358,7 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- 閫氱敤锛氬惎鍔?-->
+                        <!-- 通用：启动 -->
                         <Border Style="{StaticResource SectionCard}">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Settings_Startup}" />
@@ -368,9 +368,9 @@
                         </Border>
                     </StackPanel>
 
-                    <!-- 鍏充簬 -->
+                    <!-- 关于 -->
                     <StackPanel x:Name="AboutPanel" Visibility="Collapsed">
-                        <!-- 璇█锛堝叧浜庨〉棣栭」锛屽甫鍦扮悆鍥炬爣锛屼换浣曡瑷€涓嬮兘鑳芥壘鍒帮級 -->
+                        <!-- 语言（关于页首项，带地球图标，任何语言下都能找到） -->
                         <Border Style="{StaticResource SectionCard}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -400,8 +400,10 @@
                                     <ui:Button Content="{DynamicResource About_OpenDataDir}" Click="OpenDataDir_Click" />
                                     <ui:Button Content="{DynamicResource About_Restart}" Click="Restart_Click" Margin="8,0,0,0" />
                                     <ui:Button Content="{DynamicResource About_ExitDirect}" Click="ExitDirect_Click" Margin="8,0,0,0" />
+                                    <ui:Button Content="{DynamicResource About_ExportData}" Click="ExportData_Click" Margin="8,0,0,0" />
+                                    <ui:Button Content="{DynamicResource About_ImportData}" Click="ImportData_Click" Margin="8,0,0,0" />
                                 </StackPanel>
-                                <!-- GitHub 浠撳簱閾炬帴锛氱函鏂囨湰鎸夐挳 -->
+                                <!-- GitHub 仓库链接：纯文本按钮 -->
                                 <ui:Button Content="{DynamicResource About_Github}" Click="GitHubLink_Click"
                                            Margin="0,12,0,0" HorizontalAlignment="Left"
                                            ToolTip="github.com/RimehueChimeball/himinn-workspace" />
@@ -411,7 +413,7 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <!-- 瀹炰緥绠＄悊锛堢嫭绔嬪竷灞€锛氭悳绱㈠浐瀹氶《閮ㄣ€佸垪琛ㄦ粴鍔ㄣ€佸伐鍏锋爮鍥哄畾搴曢儴锛?-->
+            <!-- 实例管理（独立布局：搜索固定顶部、列表滚动、工具栏固定底部） -->
             <Grid x:Name="InstancesPanel" Visibility="Collapsed">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -419,7 +421,7 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <!-- 鎼滅储涓庣瓫閫夊崱鐗囷紙鍥哄畾椤堕儴锛?-->
+                <!-- 搜索与筛选卡片（固定顶部） -->
                 <Border Style="{StaticResource SectionCard}">
                     <StackPanel>
                         <Grid>
@@ -430,7 +432,7 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <!-- 瀹炰緥绫诲瀷绛涢€夛紙涓嬫媺妗嗭細澶栭儴瀹炰緥 / 鍐呯疆宸ュ叿 / 鍏ㄩ儴瀵硅薄锛岄粯璁ゅ閮ㄥ疄渚嬶級 -->
+                            <!-- 实例类型筛选（下拉框：外部实例 / 内置工具 / 全部对象，默认外部实例） -->
                             <ComboBox x:Name="InstanceTypeComboBox" Width="130" Height="34"
                                       Margin="0,0,8,0" VerticalAlignment="Center"
                                       SelectionChanged="InstanceType_SelectionChanged">
@@ -473,7 +475,7 @@
                     </StackPanel>
                 </Border>
 
-                <!-- 瀹炰緥鍒楄〃鍗＄墖锛堝唴閮ㄦ粴鍔紝涓嶉殢宸ュ叿鏍忕Щ鍔級 -->
+                <!-- 实例列表卡片（内部滚动，不随工具栏移动） -->
                 <Border Grid.Row="1" Style="{StaticResource SectionCard}" Margin="0,10,0,0">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,12,0">
                         <StackPanel>
@@ -595,7 +597,7 @@
                                                     </Style>
                                                 </Button.Style>
                                             </Button>
-                                            <!-- 鐩爣缂哄け涓旀湁鍘嗗彶澶囦唤锛氬瓨涓?CLI 鎸囦护鎵ц瀹炰緥 -->
+                                            <!-- 目标缺失且有历史备份：存为 CLI 指令执行实例 -->
                                             <Button Grid.Column="6" Content="{DynamicResource Instance_SaveAsCommand}"
                                                     Click="InstanceSaveAsCommand_Click" Tag="{Binding}"
                                                     Margin="6,0,0,0" VerticalAlignment="Center"
@@ -621,7 +623,7 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
 
-                        <!-- 鍐呯疆宸ュ叿锛堢疆搴曪紝椤堕儴鏈夊垎鍓茬嚎锛?-->
+                        <!-- 内置工具（置底，顶部有分割线） -->
                         <Border x:Name="BuiltInSeparator" Height="1" Background="{DynamicResource CardBorder}"
                                 Margin="0,4,0,8" Visibility="Collapsed" />
                         <ItemsControl x:Name="InstanceListBuiltIn">
@@ -643,7 +645,7 @@
                     </ScrollViewer>
                 </Border>
 
-                <!-- 澶氶€夋壒閲忔搷浣滄爮锛堝浐瀹氬簳閮紝涓嶉殢鍒楄〃绉诲姩锛?-->
+                <!-- 多选批量操作栏（固定底部，不随列表移动） -->
                 <Border x:Name="BatchBar" Grid.Row="2" Visibility="Collapsed" Style="{StaticResource SectionCard}" Margin="0,10,0,0">
                     <StackPanel Orientation="Horizontal">
                         <ui:Button Content="{DynamicResource Instance_SelectAll}" Click="SelectAll_Click" />
@@ -659,7 +661,7 @@
         </Grid>
         </DockPanel>
 
-        <!-- 鎷栧姩璺熼殢灞?-->
+        <!-- 拖动跟随层 -->
         <Canvas x:Name="DragLayer" IsHitTestVisible="False" />
     </Grid>
 </UserControl>

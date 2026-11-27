@@ -89,6 +89,13 @@
                                             </Style.Triggers>
                                         </Style>
                                     </Button.Style>
+                                    <Button.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="{DynamicResource Nav_Run}" Click="NavMenuRun_Click" />
+                                            <MenuItem Header="{DynamicResource Ctx_RunAsAdmin}" Click="NavMenuRunAsAdmin_Click" />
+                                            <MenuItem Header="{DynamicResource Ctx_OpenLocation}" Click="NavMenuOpenLocation_Click" />
+                                        </ContextMenu>
+                                    </Button.ContextMenu>
                                     <StackPanel>
                                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="{Binding Icon}"
                                                    FontSize="20" Foreground="{DynamicResource TextPrimary}"

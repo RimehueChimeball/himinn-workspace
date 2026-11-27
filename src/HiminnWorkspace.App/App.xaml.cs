@@ -1,5 +1,6 @@
 using System.Threading;
 using System.Windows;
+using HiminnWorkspace.App.Dialogs;
 using HiminnWorkspace.App.Helpers;
 
 namespace HiminnWorkspace.App;
@@ -56,9 +57,62 @@ public partial class App : Application
             }
         });
 
+        RegisterExceptionHandlers();
+
         base.OnStartup(e);
         LocalizationManager.Initialize();
         ThemeManager.Initialize();
+    }
+
+    /// <summary>注册全局异常兜底：记录日志并提示，避免直接闪退。</summary>
+    private void RegisterExceptionHandlers()
+    {
+        DispatcherUnhandledException += (_, args) =>
+        {
+            args.Handled = true;
+            ReportCrash("UI", args.Exception);
+        };
+
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+        {
+            if (args.ExceptionObject is Exception ex)
+            {
+                ReportCrash("AppDomain", ex);
+            }
+        };
+
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            args.SetObserved();
+            ReportCrash("Task", args.Exception);
+        };
+    }
+
+    /// <summary>记录崩溃日志并（尽力）弹出提示对话框。</summary>
+    public static void ReportCrash(string source, Exception ex)
+    {
+        try
+        {
+            var path = System.IO.Path.Combine(AppPaths.DataDirectory, "crash.log");
+            System.IO.Directory.CreateDirectory(AppPaths.DataDirectory);
+            var line = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] [{source}] {ex}\n----------------\n";
+            System.IO.File.AppendAllText(path, line);
+        }
+        catch
+        {
+            // 日志失败不阻断
+        }
+
+        try
+        {
+            var main = Application.Current?.MainWindow;
+            var message = $"程序遇到未处理的异常（{source}）。\n\n{ex.Message}\n\n详细信息已记录到数据目录 crash.log。";
+            AppDialog.Show(main as Window, "希敏工作空间", message);
+        }
+        catch
+        {
+            // 弹窗失败忽略（例如已在窗口关闭过程）
+        }
     }
 
     protected override void OnExit(ExitEventArgs e)
