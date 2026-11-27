@@ -134,7 +134,7 @@ public partial class MainWindow : Window
         CreateTrayIcon();
     }
 
-    /// <summary>创建托盘图标（右键菜单：打开/退出；双击打开）。</summary>
+    /// <summary>创建托盘图标（左键显示程序；右键菜单：打开/退出）。</summary>
     private void CreateTrayIcon()
     {
         try
@@ -152,10 +152,10 @@ public partial class MainWindow : Window
             _trayIcon.ContextMenuStrip = menu;
             _trayIcon.MouseClick += (_, e) =>
             {
-                // 左键与右键效果相同：弹出菜单
+                // 左键：显示程序
                 if (e.Button == WinForms.MouseButtons.Left)
                 {
-                    _trayIcon.ContextMenuStrip?.Show(WinForms.Cursor.Position);
+                    ShowFromTray();
                 }
             };
         }

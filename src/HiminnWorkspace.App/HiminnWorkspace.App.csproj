@@ -13,9 +13,6 @@
   <ItemGroup>
     <Resource Include="app.ico" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />
-    <!-- 内置 Font Awesome（OFL 1.1），关于页品牌图标使用 -->
-    <Resource Include="Assets\FontAwesome\**\*.otf" />
-    <Resource Include="Assets\FontAwesome\**\*.ttf" />
     <!-- 避免 WinForms 全局 using 与 WPF 类型冲突 -->
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />

@@ -401,15 +401,10 @@
                                     <ui:Button Content="{DynamicResource About_Restart}" Click="Restart_Click" Margin="8,0,0,0" />
                                     <ui:Button Content="{DynamicResource About_ExitDirect}" Click="ExitDirect_Click" Margin="8,0,0,0" />
                                 </StackPanel>
-                                <!-- GitHub 仓库链接：图标 + 文本合成一个按钮（与其他按钮样式一致） -->
-                                <ui:Button Click="GitHubLink_Click" Margin="0,12,0,0" HorizontalAlignment="Left"
-                                           ToolTip="github.com/RimehueChimeball/himinn-workspace">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock FontFamily="pack://application:,,,/Assets/FontAwesome/otfs/Font%20Awesome%207%20Brands-Regular-400.otf#Font Awesome 7 Brands"
-                                                   Text="&#xF09B;" FontSize="14" VerticalAlignment="Center" />
-                                        <TextBlock Text="RimehueChimeball/himinn-workspace" Margin="8,0,0,0" VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </ui:Button>
+                                <!-- GitHub 仓库链接：纯文本按钮 -->
+                                <ui:Button Content="{DynamicResource About_Github}" Click="GitHubLink_Click"
+                                           Margin="0,12,0,0" HorizontalAlignment="Left"
+                                           ToolTip="github.com/RimehueChimeball/himinn-workspace" />
                             </StackPanel>
                         </Border>
                     </StackPanel>

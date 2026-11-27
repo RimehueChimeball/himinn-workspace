@@ -209,6 +209,7 @@ public static class LocalizationManager
         ["Cli_CollapseAll"] = "全部折叠",
         ["Cli_ExpandAll"] = "全部展开",
         ["About_OpenDataDir"] = "打开用户数据目录",
+        ["About_Github"] = "Github 仓库",
         ["Launch_Failed"] = "无法启动应用:\n{0}\n\n{1}",
         ["Launch_RunAsAdminFailed"] = "无法以管理员身份启动应用:\n{0}\n\n{1}",
     };
@@ -409,6 +410,7 @@ public static class LocalizationManager
         ["Cli_CollapseAll"] = "Collapse All",
         ["Cli_ExpandAll"] = "Expand All",
         ["About_OpenDataDir"] = "Open Data Folder",
+        ["About_Github"] = "GitHub Repository",
         ["Launch_Failed"] = "Failed to launch:\n{0}\n\n{1}",
         ["Launch_RunAsAdminFailed"] = "Failed to launch as administrator:\n{0}\n\n{1}",
     };
