@@ -37,17 +37,24 @@ public static class Launcher
 
     /// <summary>
     /// 启动实例：每次启动都检查目标是否存在；不存在时返回 Missing（不执行）。
+    /// 副本目标（快捷方式/脚本）启动前会与源文件做哈希/大小比较，源更新则刷新副本。
     /// 非可执行目标（.url / 文件夹等）成功启动后会重新读取并返回最新的固化字符串。
     /// </summary>
     public static LaunchOutcome Execute(AppItem item) =>
-        Execute(item.ExecutablePath, item.CustomRunner, item.Extension);
+        ExecuteInternal(item.ExecutablePath, item.CustomRunner, item.Extension, item.SourcePath);
 
-    public static LaunchOutcome Execute(string path, string? customRunner = null, string? extension = null)
+    public static LaunchOutcome Execute(string path, string? customRunner = null, string? extension = null) =>
+        ExecuteInternal(path, customRunner, extension, null);
+
+    private static LaunchOutcome ExecuteInternal(string path, string? customRunner, string? extension, string? sourcePath)
     {
         if (string.IsNullOrWhiteSpace(path))
         {
             return new LaunchOutcome(true, false, null);
         }
+
+        // 启动前同步：源文件更新则刷新数据目录副本（快捷方式 / 脚本）
+        AppImportService.SyncItem(sourcePath, path);
 
         // 每次启动都检查目标是否存在（文件夹实例用 Directory 判断）
         if (!File.Exists(path) && !Directory.Exists(path))
@@ -65,8 +72,18 @@ public static class Launcher
             {
                 Process.Start(new ProcessStartInfo(customRunner, $"\"{path}\"") { UseShellExecute = true });
             }
+            else if (ext.Equals(".ps1", StringComparison.OrdinalIgnoreCase))
+            {
+                // PowerShell 脚本：.ps1 直接 ShellExecute 会打开编辑器而非执行，必须交给 powershell 解释器
+                Process.Start(new ProcessStartInfo(
+                    "powershell.exe",
+                    $"-ExecutionPolicy Bypass -NoProfile -File \"{path}\"") { UseShellExecute = true });
+            }
             else
             {
+                // .bat/.cmd 等：UseShellExecute 走文件关联，与资源管理器双击完全一致
+                //（同一用户交互式会话、相同完整性级别；系统并无“用户执行/程序执行”分类，
+                // 可感知差异仅为父进程是启动器本身，与通过开始菜单/桌面启动相同）
                 Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
             }
 

@@ -17,4 +17,7 @@ public static class AppPaths
 
     /// <summary>当前用户数据目录（开发：HiminnWorkspace-Dev；发布：HiminnWorkspace）。</summary>
     public static string DataDirectory => IsDevelopment ? Root + "-Dev" : Root;
+
+    /// <summary>导入对象副本目录（快捷方式 / 脚本等小文件复制到此处，exe 不复制）。</summary>
+    public static string ImportsDirectory => Path.Combine(DataDirectory, "imports");
 }

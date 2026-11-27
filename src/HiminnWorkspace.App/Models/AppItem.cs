@@ -30,6 +30,12 @@ public class AppItem : INotifyPropertyChanged
     /// <summary>自定义执行程序（为空则直接启动目标；填写则用该程序执行目标）。</summary>
     public string? CustomRunner { get; set; }
 
+    /// <summary>
+    /// 原始来源路径（用户拖入/选择的文件路径）。快捷方式/脚本导入时副本在数据目录，
+    /// 此字段用于去重、副本同步与清理提示；为空表示启动路径即来源路径。
+    /// </summary>
+    public string? SourcePath { get; set; }
+
     /// <summary>目标文件缺失标记（实例页展示用）。</summary>
     public bool FileMissing { get; set; }
 

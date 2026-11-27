@@ -427,6 +427,7 @@ public partial class SettingsPage : UserControl
             {
                 Name = saved.Name,
                 ExecutablePath = saved.ExecutablePath,
+                SourcePath = saved.SourcePath,
                 PrimaryTag = saved.PrimaryTag,
                 CustomIconPath = saved.CustomIconPath,
                 CustomRunner = saved.CustomRunner,
@@ -718,22 +719,41 @@ public partial class SettingsPage : UserControl
             return;
         }
 
-        var (target, targetExt) = ShortcutResolver.Resolve(path);
+        var cleanupSources = new List<string>();
+        var currentSource = item.SourcePath ?? item.ExecutablePath;
+        if (System.IO.File.Exists(path) &&
+            !string.Equals(path, currentSource, StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(path, item.ExecutablePath, StringComparison.OrdinalIgnoreCase))
+        {
+            // 路径变更：导入（快捷方式/脚本复制到数据目录副本，exe 保持原路径）
+            var import = AppImportService.Import(path);
+            item.ExecutablePath = import.LaunchPath;
+            item.SourcePath = import.SourcePath;
+            item.Extension = import.Extension;
+            if (import.Copied)
+            {
+                cleanupSources.Add(import.SourcePath);
+            }
+        }
+
         item.Name = string.IsNullOrWhiteSpace(dialog.ResultDisplayName)
-            ? System.IO.Path.GetFileNameWithoutExtension(target)
+            ? System.IO.Path.GetFileNameWithoutExtension(item.SourcePath ?? item.ExecutablePath)
             : dialog.ResultDisplayName;
-        item.ExecutablePath = target;
-        item.Extension = targetExt;
         item.CustomIconPath = dialog.ResultUseCustomIcon && !string.IsNullOrWhiteSpace(dialog.ResultCustomIconPath)
             ? dialog.ResultCustomIconPath
             : null;
         item.CustomRunner = dialog.ResultCustomRunner;
         item.Icon = !string.IsNullOrWhiteSpace(item.CustomIconPath)
-            ? IconExtractor.GetCustomIcon(item.CustomIconPath) ?? IconExtractor.GetIcon(target)
-            : IconExtractor.GetIcon(target);
+            ? IconExtractor.GetCustomIcon(item.CustomIconPath) ?? IconExtractor.GetIcon(item.ExecutablePath)
+            : IconExtractor.GetIcon(item.ExecutablePath);
 
         Storage.Save(_instanceItems);
         LoadInstances();
+
+        if (cleanupSources.Count > 0)
+        {
+            ShowImportCleanup(cleanupSources);
+        }
     }
 
     private void AddInstance_Click(object sender, RoutedEventArgs e)
@@ -772,10 +792,11 @@ public partial class SettingsPage : UserControl
         }
 
         var skipped = new List<HistoryEntry>();
+        var copiedSources = new List<string>();
         var addedAny = false;
         foreach (var entry in dialog.SelectedEntries)
         {
-            if (TryImportHistoryEntry(entry, skipped))
+            if (TryImportHistoryEntry(entry, skipped, copiedSources))
             {
                 addedAny = true;
             }
@@ -785,6 +806,11 @@ public partial class SettingsPage : UserControl
         {
             Storage.Save(_instanceItems);
             LoadInstances();
+        }
+
+        if (copiedSources.Count > 0)
+        {
+            ShowImportCleanup(copiedSources);
         }
 
         if (skipped.Count > 0)
@@ -799,35 +825,65 @@ public partial class SettingsPage : UserControl
     }
 
     /// <summary>从清单导入单条条目；返回是否有条目被添加（跳过则不添加）。</summary>
-    private bool TryImportHistoryEntry(HistoryEntry entry, List<HistoryEntry> skipped)
+    private bool TryImportHistoryEntry(HistoryEntry entry, List<HistoryEntry> skipped, List<string> copiedSources)
     {
-        var (target, targetExt) = ShortcutResolver.Resolve(entry.Path);
-        var ext = string.IsNullOrWhiteSpace(entry.Type) ? targetExt : entry.Type;
-        var exists = System.IO.File.Exists(target) || System.IO.Directory.Exists(target);
-
-        // 非可执行文件需要固化字符串：优先使用历史值，缺失时若文件仍在则现读
+        var sourcePath = entry.Path;
+        var ext = string.IsNullOrWhiteSpace(entry.Type)
+            ? System.IO.Path.GetExtension(sourcePath).ToLowerInvariant()
+            : entry.Type;
         string? frozen = string.IsNullOrWhiteSpace(entry.TargetString) ? null : entry.TargetString;
-        if (!exists && !Launcher.IsExecutableType(ext) && frozen is null)
+        string launchPath;
+
+        if (System.IO.File.Exists(sourcePath))
         {
-            skipped.Add(entry);
-            return false;
+            // 源文件仍在：导入（快捷方式/脚本复制副本）
+            var import = AppImportService.Import(sourcePath);
+            launchPath = import.LaunchPath;
+            if (import.Copied)
+            {
+                copiedSources.Add(import.SourcePath);
+            }
+        }
+        else if (AppImportService.TryGetCopy(sourcePath) is { } copy)
+        {
+            // 源文件已删除：用数据目录中的导入副本兜底
+            launchPath = copy;
+        }
+        else if (System.IO.Directory.Exists(sourcePath))
+        {
+            launchPath = sourcePath;
+        }
+        else
+        {
+            // 旧数据兜底：非可执行目标且无固化字符串则跳过
+            if (!Launcher.IsExecutableType(ext) && frozen is null)
+            {
+                skipped.Add(entry);
+                return false;
+            }
+
+            launchPath = sourcePath;
         }
 
+        var exists = System.IO.File.Exists(launchPath) || System.IO.Directory.Exists(launchPath);
+
+        // 非可执行文件需要固化字符串：优先使用历史值，缺失时若文件仍在则现读
         if (frozen is null && exists && !Launcher.IsExecutableType(ext))
         {
-            frozen = Launcher.ReadFrozenString(target);
+            frozen = Launcher.ReadFrozenString(launchPath);
         }
 
         _instanceItems.Add(new AppItem
         {
             Name = string.IsNullOrWhiteSpace(entry.Name)
-                ? System.IO.Path.GetFileNameWithoutExtension(target)
+                ? System.IO.Path.GetFileNameWithoutExtension(sourcePath)
                 : entry.Name,
-            ExecutablePath = target,
+            ExecutablePath = launchPath,
+            SourcePath = sourcePath,
             Extension = ext,
             TargetString = frozen,
             FileMissing = !exists,
-            Icon = IconExtractor.GetIcon(target),
+            Icon = IconExtractor.GetIcon(launchPath),
         });
         return true;
     }
@@ -841,33 +897,61 @@ public partial class SettingsPage : UserControl
         }
 
         var path = dialog.ResultFilePath;
-        if (string.IsNullOrWhiteSpace(path))
+        if (string.IsNullOrWhiteSpace(path) || !System.IO.File.Exists(path))
         {
             return;
         }
 
-        var (target, targetExt) = ShortcutResolver.Resolve(path);
+        // 快捷方式/脚本复制到数据目录副本，exe 保持原路径
+        var import = AppImportService.Import(path);
+        var source = import.SourcePath;
+        if (_instanceItems.Any(i => string.Equals(
+                i.SourcePath ?? i.ExecutablePath, source, StringComparison.OrdinalIgnoreCase)))
+        {
+            AppDialog.Show(Window.GetWindow(this), Loc("About_Name"), Loc("Instance_DuplicateHint"));
+            return;
+        }
+
         var customIcon = dialog.ResultUseCustomIcon && !string.IsNullOrWhiteSpace(dialog.ResultCustomIconPath)
             ? dialog.ResultCustomIconPath
             : null;
         var added = new AppItem
         {
             Name = string.IsNullOrWhiteSpace(dialog.ResultDisplayName)
-                ? System.IO.Path.GetFileNameWithoutExtension(target)
+                ? System.IO.Path.GetFileNameWithoutExtension(source)
                 : dialog.ResultDisplayName,
-            ExecutablePath = target,
-            Extension = targetExt,
+            ExecutablePath = import.LaunchPath,
+            SourcePath = source,
+            Extension = import.Extension,
             CustomIconPath = customIcon,
             CustomRunner = dialog.ResultCustomRunner,
             Icon = !string.IsNullOrWhiteSpace(customIcon)
-                ? IconExtractor.GetCustomIcon(customIcon) ?? IconExtractor.GetIcon(target)
-                : IconExtractor.GetIcon(target),
+                ? IconExtractor.GetCustomIcon(customIcon) ?? IconExtractor.GetIcon(import.LaunchPath)
+                : IconExtractor.GetIcon(import.LaunchPath),
         };
         _instanceItems.Add(added);
-        InstanceHistory.Record(added.Name, added.Extension, added.ExecutablePath, null);
+        InstanceHistory.Record(added.Name, added.Extension, source, null);
 
         Storage.Save(_instanceItems);
         LoadInstances();
+
+        if (import.Copied)
+        {
+            ShowImportCleanup(new[] { source });
+        }
+    }
+
+    /// <summary>导入成功后询问是否删除原件（默认勾选快捷方式，脚本不勾选，exe 不显示）。</summary>
+    private void ShowImportCleanup(IEnumerable<string> sourcePaths)
+    {
+        var list = sourcePaths.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (list.Count == 0)
+        {
+            return;
+        }
+
+        var dialog = new ImportCleanupDialog(list) { Owner = Window.GetWindow(this) };
+        dialog.ShowDialog();
     }
 
     private void OpenBatchAddDialog()
@@ -878,24 +962,47 @@ public partial class SettingsPage : UserControl
             return;
         }
 
+        var copiedSources = new List<string>();
         foreach (var file in dialog.ResultFiles)
         {
-            // 快捷方式解析为实际目标路径（.lnk 扒原路径，.url 解析 URL）
-            var (target, targetExt) = ShortcutResolver.Resolve(file);
+            if (!System.IO.File.Exists(file))
+            {
+                continue;
+            }
+
+            // 快捷方式/脚本复制到数据目录副本，exe 保持原路径
+            var import = AppImportService.Import(file);
+            var source = import.SourcePath;
+            if (_instanceItems.Any(i => string.Equals(
+                    i.SourcePath ?? i.ExecutablePath, source, StringComparison.OrdinalIgnoreCase)))
+            {
+                continue;
+            }
+
             var added = new AppItem
             {
-                Name = System.IO.Path.GetFileNameWithoutExtension(target),
-                ExecutablePath = target,
-                Extension = targetExt,
+                Name = System.IO.Path.GetFileNameWithoutExtension(source),
+                ExecutablePath = import.LaunchPath,
+                SourcePath = source,
+                Extension = import.Extension,
                 CustomRunner = dialog.ResultRunner,
-                Icon = IconExtractor.GetIcon(target),
+                Icon = IconExtractor.GetIcon(import.LaunchPath),
             };
             _instanceItems.Add(added);
-            InstanceHistory.Record(added.Name, added.Extension, added.ExecutablePath, null);
+            InstanceHistory.Record(added.Name, added.Extension, source, null);
+            if (import.Copied)
+            {
+                copiedSources.Add(source);
+            }
         }
 
         Storage.Save(_instanceItems);
         LoadInstances();
+
+        if (copiedSources.Count > 0)
+        {
+            ShowImportCleanup(copiedSources);
+        }
     }
 
     private void InstanceRemove_Click(object sender, RoutedEventArgs e)

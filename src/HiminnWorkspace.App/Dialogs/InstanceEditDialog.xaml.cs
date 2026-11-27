@@ -50,7 +50,7 @@ public partial class InstanceEditDialog : Wpf.Ui.Controls.FluentWindow
         var dialog = new OpenFileDialog
         {
             Title = "Add App",
-            Filter = "应用 (*.exe;*.lnk;*.url)|*.exe;*.lnk;*.url",
+            Filter = "应用 (*.exe;*.lnk;*.url;*.bat;*.cmd;*.ps1)|*.exe;*.lnk;*.url;*.bat;*.cmd;*.ps1|所有文件 (*.*)|*.*",
             Multiselect = false,
         };
 

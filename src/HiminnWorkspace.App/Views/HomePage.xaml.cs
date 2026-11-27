@@ -56,6 +56,7 @@ public partial class HomePage : UserControl
             {
                 Name = saved.Name,
                 ExecutablePath = saved.ExecutablePath,
+                SourcePath = saved.SourcePath,
                 PrimaryTag = saved.PrimaryTag,
                 Extension = saved.Extension,
                 CustomIconPath = saved.CustomIconPath,
@@ -253,7 +254,7 @@ public partial class HomePage : UserControl
             {
                 // 非可执行目标：固化字符串（.url 读 URL、文件夹存路径），并追加到历史清单
                 app.TargetString = outcome.FrozenString;
-                InstanceHistory.Record(app.Name, app.Extension, app.ExecutablePath, app.TargetString);
+                InstanceHistory.Record(app.Name, app.Extension, app.SourcePath ?? app.ExecutablePath, app.TargetString);
                 Storage.Save(_items);
             }
         }
@@ -519,38 +520,52 @@ public partial class HomePage : UserControl
     private void AddFiles(IEnumerable<string> files)
     {
         var changed = false;
+        var copiedSources = new List<string>();
         foreach (var file in files)
         {
+            try
+            {
+                if (!File.Exists(file))
+                {
+                    continue;
+                }
+            }
+            catch
+            {
+                continue;
+            }
+
             var fileExt = Path.GetExtension(file).ToLowerInvariant();
-            if (fileExt is not (".exe" or ".lnk" or ".url"))
+            if (fileExt is not (".exe" or ".lnk" or ".url" or ".bat" or ".cmd" or ".ps1"))
             {
                 continue;
             }
 
-            var isUrl = fileExt == ".url";
-            var (target, targetExt) = ShortcutResolver.Resolve(file);
-            if (!isUrl && !File.Exists(target))
+            // 快捷方式/脚本复制到数据目录副本，exe 保持原路径
+            var import = AppImportService.Import(file);
+            var source = import.SourcePath;
+
+            // 去重：按原始来源路径（旧数据无 SourcePath 时用 ExecutablePath）
+            if (_items.Any(i => string.Equals(i.SourcePath ?? i.ExecutablePath, source, StringComparison.OrdinalIgnoreCase)))
             {
                 continue;
             }
 
-            if (_items.Any(i => string.Equals(i.ExecutablePath, target, StringComparison.OrdinalIgnoreCase)))
-            {
-                continue;
-            }
-
-            var name = isUrl
-                ? Path.GetFileNameWithoutExtension(file)
-                : Path.GetFileNameWithoutExtension(target);
-            var extension = isUrl ? ".url" : targetExt;
+            var name = Path.GetFileNameWithoutExtension(import.LaunchPath);
             _items.Add(new AppItem
             {
                 Name = name,
-                ExecutablePath = target,
-                Extension = extension,
-                Icon = IconExtractor.GetIcon(target),
+                ExecutablePath = import.LaunchPath,
+                SourcePath = source,
+                Extension = import.Extension,
+                Icon = IconExtractor.GetIcon(import.LaunchPath),
             });
-            InstanceHistory.Record(name, extension, target, null);
+            InstanceHistory.Record(name, import.Extension, source, null);
+            if (import.Copied)
+            {
+                copiedSources.Add(source);
+            }
+
             changed = true;
         }
 
@@ -559,6 +574,21 @@ public partial class HomePage : UserControl
             Storage.Save(_items);
             Refresh();
         }
+
+        ShowImportCleanup(copiedSources);
+    }
+
+    /// <summary>导入成功后询问是否删除原件（默认勾选快捷方式，脚本不勾选，exe 不显示）。</summary>
+    private void ShowImportCleanup(IEnumerable<string> sourcePaths)
+    {
+        var list = sourcePaths.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (list.Count == 0)
+        {
+            return;
+        }
+
+        var dialog = new ImportCleanupDialog(list) { Owner = Window.GetWindow(this) };
+        dialog.ShowDialog();
     }
 
     private void RunAsAdmin_Click(object sender, RoutedEventArgs e)

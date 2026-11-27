@@ -23,6 +23,7 @@ public static class Storage
         public string Extension { get; set; } = string.Empty;
         public string? CustomIconPath { get; set; }
         public string? CustomRunner { get; set; }
+        public string? SourcePath { get; set; }
         public string? TargetString { get; set; }
     }
 
@@ -61,6 +62,7 @@ public static class Storage
                         : i.Extension,
                     CustomIconPath = i.CustomIconPath,
                     CustomRunner = i.CustomRunner,
+                    SourcePath = i.SourcePath,
                     TargetString = i.TargetString,
                 })
                 .ToList();
