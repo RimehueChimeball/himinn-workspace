@@ -23,7 +23,9 @@ public partial class SettingsPage
         _instanceItems.Clear();
         foreach (var saved in Storage.Load())
         {
-            var missing = !System.IO.File.Exists(saved.ExecutablePath) &&
+            var isCliCommand = string.Equals(saved.Extension, "cli", StringComparison.OrdinalIgnoreCase);
+            var missing = !isCliCommand &&
+                          !System.IO.File.Exists(saved.ExecutablePath) &&
                           !System.IO.Directory.Exists(saved.ExecutablePath);
             var item = new AppItem
             {

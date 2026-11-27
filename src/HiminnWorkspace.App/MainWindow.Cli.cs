@@ -552,6 +552,32 @@ public partial class MainWindow
 
     private void CliClose_Click(object sender, RoutedEventArgs e) => CloseCli(reset: true);
 
+    /// <summary>把当前输入命令保存为 CLI 指令实例（主页/实例列表可直接启动）。</summary>
+    private void CliSaveAsInstance_Click(object sender, RoutedEventArgs e)
+    {
+        var command = CliInputBox.Text.Trim();
+        if (string.IsNullOrEmpty(command))
+        {
+            AppDialog.Show(this, Loc("About_Name"), Loc("Cli_EmptyCommand"));
+            return;
+        }
+
+        var defaultName = command.Length > 20 ? command[..20] : command;
+        var dialog = new InputDialog(defaultName, Loc("Cli_SaveAsInstanceHint")) { Owner = this };
+        if (dialog.ShowDialog() != true || string.IsNullOrWhiteSpace(dialog.InputText))
+        {
+            return;
+        }
+
+        Storage.Append(new Storage.SavedApp
+        {
+            Name = dialog.InputText.Trim(),
+            ExecutablePath = command,
+            Extension = "cli",
+        });
+        AppDialog.Show(this, Loc("About_Name"), Loc("Cli_SaveAsInstanceDone"));
+    }
+
     private void CliExecute_Click(object sender, RoutedEventArgs e)
     {
         var command = CliInputBox.Text.Trim();
@@ -565,8 +591,17 @@ public partial class MainWindow
         {
             if (shell == "pwsh")
             {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
-                    "pwsh.exe", $"-NoExit -Command \"{command}\"") { UseShellExecute = true });
+                try
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                        "pwsh.exe", $"-NoExit -Command \"{command}\"") { UseShellExecute = true });
+                }
+                catch
+                {
+                    // 系统未安装 PowerShell 7：回退 Windows PowerShell（powershell.exe）
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                        "powershell.exe", $"-NoExit -Command \"{command}\"") { UseShellExecute = true });
+                }
             }
             else
             {

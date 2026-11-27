@@ -99,6 +99,24 @@ public static class Storage
         }
     }
 
+    /// <summary>追加一个实例（保留现有列表）；用于 CLI 存为实例等外部添加。</summary>
+    public static void Append(SavedApp app)
+    {
+        try
+        {
+            Directory.CreateDirectory(DirectoryPath);
+            var list = Load().ToList();
+            list.Add(app);
+            var file = new StorageFile { Version = 1, Apps = list };
+            File.WriteAllText(FilePath, JsonSerializer.Serialize(file, JsonOptions));
+            Changed?.Invoke();
+        }
+        catch
+        {
+            // 持久化失败不打断使用
+        }
+    }
+
     /// <summary>数据保存后触发（供页面自动刷新）。</summary>
     public static event Action? Changed;
 }

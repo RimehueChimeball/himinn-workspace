@@ -155,11 +155,12 @@
                         </Grid>
                     </Border>
 
-                    <!-- 第一行：程序类型 + 输入框 + 执行 -->
+                    <!-- 第一行：程序类型 + 输入框 + 存为实例 + 执行 -->
                     <Grid DockPanel.Dock="Top" Margin="14,10,14,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <ComboBox x:Name="CliShellBox" Width="110">
@@ -169,7 +170,9 @@
                         <ui:TextBox x:Name="CliInputBox" Grid.Column="1" Margin="8,0,0,0"
                                     PlaceholderText="{DynamicResource Cli_InputPlaceholder}"
                                     AllowDrop="True" Drop="CliInputDrop" />
-                        <ui:Button Grid.Column="2" Content="{DynamicResource Cli_Execute}"
+                        <ui:Button Grid.Column="2" Content="{DynamicResource Cli_SaveAsInstance}"
+                                   Click="CliSaveAsInstance_Click" Margin="8,0,0,0" />
+                        <ui:Button Grid.Column="3" Content="{DynamicResource Cli_Execute}"
                                    Click="CliExecute_Click" Margin="8,0,0,0" />
                     </Grid>
 

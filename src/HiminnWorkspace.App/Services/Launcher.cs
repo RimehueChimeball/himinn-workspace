@@ -56,19 +56,26 @@ public static class Launcher
         // 启动前同步：源文件更新则刷新数据目录副本（快捷方式 / 脚本）
         AppImportService.SyncItem(sourcePath, path);
 
-        // 每次启动都检查目标是否存在（文件夹实例用 Directory 判断）
-        if (!File.Exists(path) && !Directory.Exists(path))
+        var ext = string.IsNullOrWhiteSpace(extension) ? Path.GetExtension(path) : extension;
+        var isCliCommand = ext.Equals("cli", StringComparison.OrdinalIgnoreCase);
+
+        // 每次启动都检查目标是否存在（文件夹实例用 Directory 判断；CLI 指令实例不检查文件）
+        if (!isCliCommand && !File.Exists(path) && !Directory.Exists(path))
         {
             return new LaunchOutcome(true, false, null);
         }
 
-        var ext = string.IsNullOrWhiteSpace(extension) ? Path.GetExtension(path) : extension;
-        var isExecutable = IsExecutableType(ext);
+        var isExecutable = isCliCommand || IsExecutableType(ext);
         var frozen = isExecutable ? null : ReadFrozenString(path);
 
         try
         {
-            if (!string.IsNullOrWhiteSpace(customRunner) && File.Exists(customRunner))
+            if (isCliCommand)
+            {
+                // CLI 指令实例：以交互式控制台执行保存的命令
+                Process.Start(new ProcessStartInfo("cmd.exe", $"/k {path}") { UseShellExecute = true });
+            }
+            else if (!string.IsNullOrWhiteSpace(customRunner) && File.Exists(customRunner))
             {
                 Process.Start(new ProcessStartInfo(customRunner, $"\"{path}\"") { UseShellExecute = true });
             }

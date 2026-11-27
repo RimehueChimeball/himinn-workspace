@@ -124,8 +124,15 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                                      Content="{Binding FileName}" Foreground="#EEF0F2"
-                                                      FontSize="12" Margin="18,1,0,1" />
+                                                      Foreground="#EEF0F2" FontSize="12" Margin="18,1,0,1">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding DirectoryLabel}" FontSize="10"
+                                                               Foreground="#9CA6B4" Margin="0,0,6,0"
+                                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                               MaxWidth="220" />
+                                                    <TextBlock Text="{Binding FileName}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </CheckBox>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>

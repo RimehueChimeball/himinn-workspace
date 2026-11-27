@@ -17,6 +17,11 @@ public sealed class FileScanItem : INotifyPropertyChanged
     public string Directory { get; init; } = string.Empty;
     public string FileName { get; init; } = string.Empty;
 
+    /// <summary>所属子文件夹标签（相对根目录；根目录为空）。</summary>
+    public string DirectoryLabel => string.IsNullOrEmpty(Directory)
+        ? string.Empty
+        : Directory.Replace('\\', '/') + "/";
+
     private bool _isSelected;
     public bool IsSelected
     {
