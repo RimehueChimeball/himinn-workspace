@@ -295,7 +295,7 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                <Grid Margin="0,8,0,0">
+                                <Grid Margin="0,8,0,0" Visibility="Collapsed">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="Auto" />
@@ -308,6 +308,9 @@
                                     <ui:Button Grid.Column="2" Content="{DynamicResource Settings_TaskBar_AddApp}"
                                                Click="AddTaskBarApp_Click" Margin="8,0,0,0" />
                                 </Grid>
+                                <!-- 只允许添加指定快捷入口 -->
+                                <ui:Button Content="{DynamicResource Settings_TaskBar_AddPreset}"
+                                           Click="AddTaskBarPreset_Click" Margin="0,8,0,0" HorizontalAlignment="Left" />
                                 <TextBlock Text="{DynamicResource Settings_TaskBar_Hint}"
                                            FontSize="12" Foreground="{DynamicResource TextSecondary}"
                                            Margin="0,8,0,0" TextWrapping="Wrap" />
@@ -431,13 +434,16 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <!-- 实例类型筛选（下拉框：外部实例 / 内置工具 / 全部对象，默认外部实例） -->
+                            <!-- 实例类型筛选（下拉框：外部实例 / 内置工具 / 自定义实例 / 系统入口 / 全部对象，默认外部实例） -->
                             <ComboBox x:Name="InstanceTypeComboBox" Width="130" Height="34"
                                       Margin="0,0,8,0" VerticalAlignment="Center"
                                       SelectionChanged="InstanceType_SelectionChanged">
                                 <ComboBoxItem Content="{DynamicResource Instance_External}" Tag="External" />
                                 <ComboBoxItem Content="{DynamicResource Instance_BuiltIn}" Tag="BuiltIn" />
+                                <ComboBoxItem Content="{DynamicResource Instance_Custom}" Tag="Custom" />
+                                <ComboBoxItem Content="{DynamicResource Instance_System}" Tag="System" />
                                 <ComboBoxItem Content="{DynamicResource Instance_All}" Tag="All" />
                             </ComboBox>
                             <ui:TextBox x:Name="InstanceSearchBox" Grid.Column="1"
@@ -449,6 +455,8 @@
                                        Click="AddInstance_Click" Margin="8,0,0,0" />
                             <ui:Button Grid.Column="4" Content="{DynamicResource Instance_MultiSelect}"
                                        Click="MultiSelect_Click" Margin="8,0,0,0" />
+                            <ui:Button Grid.Column="5" Content="{DynamicResource Instance_AddSystem}"
+                                       Click="AddSystemEntry_Click" Margin="8,0,0,0" />
                         </Grid>
                         <ItemsControl x:Name="FilterChipBar" Margin="0,8,0,0">
                             <ItemsControl.ItemsPanel>
@@ -637,6 +645,83 @@
                                                        Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
                                             <TextBlock Text="{Binding Name}" Margin="10,0,0,0" VerticalAlignment="Center" />
                                         </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- 自定义实例（CLI 存为的实例） -->
+                        <Border x:Name="CustomSeparator" Height="1" Background="{DynamicResource CardBorder}"
+                                Margin="0,4,0,8" Visibility="Collapsed" />
+                        <ItemsControl x:Name="InstanceListCustom" Visibility="Collapsed">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
+                                            BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,6">
+                                        <Border.ContextMenu>
+                                            <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                                <MenuItem Header="{DynamicResource Ctx_EditDetails}" Click="InstanceEditDetails_Click" />
+                                                <MenuItem Header="{DynamicResource Ctx_Remove}" Click="InstanceRemove_Click" />
+                                            </ContextMenu>
+                                        </Border.ContextMenu>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE756;" FontSize="16"
+                                                       VerticalAlignment="Center" Foreground="{DynamicResource TextPrimary}" />
+                                            <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding ExecutablePath}" FontSize="11"
+                                                           Foreground="{DynamicResource TextSecondary}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <Button Grid.Column="2" Content="{DynamicResource Ctx_EditDetails}"
+                                                    Click="InstanceEditDetails_Click" Tag="{Binding}" VerticalAlignment="Center" />
+                                            <Button Grid.Column="3" Content="{DynamicResource Settings_TaskBar_Delete}"
+                                                    Click="InstanceRemove_Click" Tag="{Binding}" Margin="6,0,0,0"
+                                                    VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- 系统入口（此电脑 / 控制面板等） -->
+                        <Border x:Name="SystemSeparator" Height="1" Background="{DynamicResource CardBorder}"
+                                Margin="0,4,0,8" Visibility="Collapsed" />
+                        <ItemsControl x:Name="InstanceListSystem" Visibility="Collapsed">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
+                                            BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,6">
+                                        <Border.ContextMenu>
+                                            <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                                <MenuItem Header="{DynamicResource Ctx_EditDetails}" Click="InstanceEditDetails_Click" />
+                                                <MenuItem Header="{DynamicResource Ctx_Remove}" Click="InstanceRemove_Click" />
+                                            </ContextMenu>
+                                        </Border.ContextMenu>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7F4;" FontSize="16"
+                                                       VerticalAlignment="Center" Foreground="{DynamicResource TextPrimary}" />
+                                            <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                            </StackPanel>
+                                            <Button Grid.Column="2" Content="{DynamicResource Ctx_EditDetails}"
+                                                    Click="InstanceEditDetails_Click" Tag="{Binding}" VerticalAlignment="Center" />
+                                            <Button Grid.Column="3" Content="{DynamicResource Settings_TaskBar_Delete}"
+                                                    Click="InstanceRemove_Click" Tag="{Binding}" Margin="6,0,0,0"
+                                                    VerticalAlignment="Center" />
+                                        </Grid>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>

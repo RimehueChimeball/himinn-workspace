@@ -56,6 +56,21 @@ public static class Launcher
         // 启动前同步：源文件更新则刷新数据目录副本（快捷方式 / 脚本）
         AppImportService.SyncItem(sourcePath, path);
 
+        // 系统 shell 路径（此电脑 / 控制面板 / 回收站等）：交给资源管理器打开
+        if (IsShellPath(path))
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo("explorer.exe", path) { UseShellExecute = true });
+                return new LaunchOutcome(false, true, null);
+            }
+            catch (Exception ex)
+            {
+                AppDialog.Show(null, Loc("About_Name"), string.Format(Loc("Launch_Failed"), path, ex.Message));
+                return new LaunchOutcome(false, false, null);
+            }
+        }
+
         var ext = string.IsNullOrWhiteSpace(extension) ? Path.GetExtension(path) : extension;
         var isCliCommand = ext.Equals("cli", StringComparison.OrdinalIgnoreCase);
 
@@ -122,6 +137,12 @@ public static class Launcher
             AppDialog.Show(null, Loc("About_Name"), string.Format(Loc("Launch_RunAsAdminFailed"), path, ex.Message));
         }
     }
+
+    /// <summary>是否为 Windows shell 路径（shell:xxx / ::{CLSID}），由资源管理器打开。</summary>
+    public static bool IsShellPath(string path) =>
+        !string.IsNullOrWhiteSpace(path) &&
+        (path.StartsWith("shell:", StringComparison.OrdinalIgnoreCase) ||
+         path.StartsWith("::{", StringComparison.Ordinal));
 
     /// <summary>
     /// 把非可执行目标固化为字符串：.url 读取文件内的 URL= 内容（文件更新后即时生效），

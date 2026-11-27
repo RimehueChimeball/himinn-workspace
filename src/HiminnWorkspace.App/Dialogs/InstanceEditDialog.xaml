@@ -15,8 +15,8 @@
         <TextBlock Text="{DynamicResource InstanceEdit_DisplayName}" FontWeight="SemiBold" />
         <ui:TextBox x:Name="DisplayNameBox" Margin="0,6,0,0" />
 
-        <TextBlock Text="{DynamicResource InstanceEdit_Path}" FontWeight="SemiBold" Margin="0,10,0,0" />
-        <Grid Margin="0,6,0,0">
+        <TextBlock x:Name="PathLabel" Text="{DynamicResource InstanceEdit_Path}" FontWeight="SemiBold" Margin="0,10,0,0" />
+        <Grid x:Name="PathRow" Margin="0,6,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />

@@ -7,11 +7,19 @@ namespace HiminnWorkspace.App.Dialogs;
 /// <summary>实例详情编辑对话框：备注（显示名）+ 目标文件路径 + 可选自定义图标。</summary>
 public partial class InstanceEditDialog : Wpf.Ui.Controls.FluentWindow
 {
-    public InstanceEditDialog(string displayName, string filePath, string? customIconPath = null, string? customRunner = null)
+    public InstanceEditDialog(string displayName, string filePath, string? customIconPath = null,
+        string? customRunner = null, bool hidePath = false)
     {
         InitializeComponent();
         DisplayNameBox.Text = displayName;
         PathBox.Text = filePath;
+        if (hidePath)
+        {
+            // 自定义实例（CLI 指令）/ 系统入口没有可编辑文件路径
+            PathLabel.Visibility = Visibility.Collapsed;
+            PathRow.Visibility = Visibility.Collapsed;
+        }
+
         CustomIconBox.Text = customIconPath ?? string.Empty;
         UseCustomIconCheck.IsChecked = !string.IsNullOrWhiteSpace(customIconPath);
         CustomIconRow.IsEnabled = UseCustomIconCheck.IsChecked == true;

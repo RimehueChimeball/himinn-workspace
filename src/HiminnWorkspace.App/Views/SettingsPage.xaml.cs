@@ -70,7 +70,18 @@ public partial class SettingsPage : UserControl
     private bool _updatingLanguage;
     private string _currentTab = "About";
     private readonly ObservableCollection<AppItem> _instanceItems = new();
+    private readonly ObservableCollection<AppItem> _customItems = new();
+    private readonly ObservableCollection<AppItem> _systemItems = new();
     private readonly ObservableCollection<TaskBarItem> _taskBarItems = new();
+
+    /// <summary>预设快捷入口（任务栏按钮 / 系统实例共用）。</summary>
+    private static List<PresetEntry> GetPresets() => new()
+    {
+        new("computer", Loc("Instance_Preset_Computer"), "\uE7F4", null, "shell:MyComputerFolder"),
+        new("controlpanel", Loc("Instance_Preset_ControlPanel"), "\uE713", null, "shell:ControlPanelFolder"),
+        new("recyclebin", Loc("Instance_Preset_RecycleBin"), "\uE74D", null, "shell:RecycleBinFolder"),
+        new("settings", Loc("Instance_Preset_Settings"), "\uE713", "Settings", null),
+    };
 
     public SettingsPage()
     {
@@ -548,6 +559,61 @@ public partial class SettingsPage : UserControl
         });
 
         SettingsManager.SaveTaskBarItems(_taskBarItems.ToList());
+    }
+
+    /// <summary>添加指定快捷入口到任务栏（设置/此电脑/控制面板/回收站）。</summary>
+    private void AddTaskBarPreset_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new PresetSelectDialog(Loc("Preset_TaskBarTitle"), GetPresets()) { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() != true || dialog.Selected is not { } preset)
+        {
+            return;
+        }
+
+        if (_taskBarItems.Any(i => string.Equals(i.Id, "preset_" + preset.Key, StringComparison.OrdinalIgnoreCase)))
+        {
+            return; // 已存在
+        }
+
+        _taskBarItems.Add(new TaskBarItem
+        {
+            Id = "preset_" + preset.Key,
+            Title = preset.Name,
+            Icon = preset.Glyph,
+            Page = preset.Page ?? string.Empty,
+            ExecutablePath = preset.ShellPath ?? string.Empty,
+        });
+
+        SettingsManager.SaveTaskBarItems(_taskBarItems.ToList());
+    }
+
+    /// <summary>添加系统入口到实例（此电脑/控制面板/回收站，主页可见）。</summary>
+    private void AddSystemEntry_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new PresetSelectDialog(
+            Loc("Preset_SystemTitle"),
+            GetPresets().Where(p => !string.IsNullOrWhiteSpace(p.ShellPath)).ToList())
+        {
+            Owner = Window.GetWindow(this),
+        };
+        if (dialog.ShowDialog() != true || dialog.Selected is not { } preset)
+        {
+            return;
+        }
+
+        if (_systemItems.Any(i => string.Equals(i.ExecutablePath, preset.ShellPath, StringComparison.OrdinalIgnoreCase)) ||
+            _instanceItems.Any(i => string.Equals(i.ExecutablePath, preset.ShellPath, StringComparison.OrdinalIgnoreCase)))
+        {
+            return; // 已存在
+        }
+
+        Storage.Append(new Storage.SavedApp
+        {
+            Name = preset.Name,
+            ExecutablePath = preset.ShellPath!,
+            Extension = "system",
+        });
+        LoadInstances();
     }
 
     // ---------- 任务栏拖动排序 ----------

@@ -21,12 +21,16 @@ public partial class SettingsPage
     private void LoadInstances()
     {
         _instanceItems.Clear();
+        _customItems.Clear();
+        _systemItems.Clear();
         foreach (var saved in Storage.Load())
         {
             var isCliCommand = string.Equals(saved.Extension, "cli", StringComparison.OrdinalIgnoreCase);
-            var missing = !isCliCommand &&
+            var isSystem = string.Equals(saved.Extension, "system", StringComparison.OrdinalIgnoreCase);
+            var missing = !isCliCommand && !isSystem &&
                           !System.IO.File.Exists(saved.ExecutablePath) &&
                           !System.IO.Directory.Exists(saved.ExecutablePath);
+            var isExternal = !isCliCommand && !isSystem;
             var item = new AppItem
             {
                 Name = AppImportService.NormalizeDisplayName(saved.Name, saved.SourcePath),
@@ -39,29 +43,44 @@ public partial class SettingsPage
                 TargetString = saved.TargetString,
                 FileMissing = missing,
                 ShowSaveAsCommand = missing && !string.IsNullOrWhiteSpace(saved.TargetString),
-                ShowSelection = _multiSelect,
+                ShowSelection = _multiSelect && isExternal,
                 Icon = null,
             };
 
-            // 图标后台提取（避免加载时同步提取阻塞 UI）
-            var iconPath = saved.ExecutablePath;
-            var customIconPath = saved.CustomIconPath;
-            _ = Task.Run(() =>
+            // 图标后台提取（仅文件类实例；CLI 指令与系统入口无文件图标）
+            if (isExternal)
             {
-                var icon = !string.IsNullOrWhiteSpace(customIconPath)
-                    ? IconExtractor.GetCustomIcon(customIconPath) ?? IconExtractor.GetIcon(iconPath)
-                    : IconExtractor.GetIcon(iconPath);
-                if (icon is not null)
+                var iconPath = saved.ExecutablePath;
+                var customIconPath = saved.CustomIconPath;
+                _ = Task.Run(() =>
                 {
-                    Dispatcher.BeginInvoke(() => item.Icon = icon);
-                }
-            });
+                    var icon = !string.IsNullOrWhiteSpace(customIconPath)
+                        ? IconExtractor.GetCustomIcon(customIconPath) ?? IconExtractor.GetIcon(iconPath)
+                        : IconExtractor.GetIcon(iconPath);
+                    if (icon is not null)
+                    {
+                        Dispatcher.BeginInvoke(() => item.Icon = icon);
+                    }
+                });
+            }
+
             foreach (var tag in saved.Tags)
             {
                 item.Tags.Add(tag);
             }
 
-            _instanceItems.Add(item);
+            if (isCliCommand)
+            {
+                _customItems.Add(item);
+            }
+            else if (isSystem)
+            {
+                _systemItems.Add(item);
+            }
+            else
+            {
+                _instanceItems.Add(item);
+            }
         }
 
         BuildFilterBar();
@@ -76,6 +95,12 @@ public partial class SettingsPage
             new(Loc("Nav_Settings"), "\uE713", "Settings"),
             new(Loc("Instance_Cli"), "\uE756", "Cli"),
         };
+    }
+
+    /// <summary>保存全部实例（外部 + 自定义 + 系统入口），避免编辑自定义实例时丢失其余分类。</summary>
+    private void SaveAllInstances()
+    {
+        Storage.Save(_instanceItems.Concat(_customItems).Concat(_systemItems));
     }
 
     private void BuildFilterBar()
@@ -146,16 +171,47 @@ public partial class SettingsPage
             }
         }
 
-        // 实例类型筛选：外部实例 / 内置工具 / 全部对象（下拉框）
+        // 实例类型筛选：外部实例 / 内置工具 / 自定义实例 / 系统入口 / 全部对象（下拉框）
         var mode = (InstanceTypeComboBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "External";
-        var showExternal = mode != "BuiltIn";
-        var showBuiltIn = mode != "External";
+        var showExternal = mode is "External" or "All";
+        var showBuiltIn = mode is "BuiltIn" or "All";
+        var showCustom = mode is "Custom" or "All";
+        var showSystem = mode is "System" or "All";
 
         InstanceList.ItemsSource = showExternal
             ? items.OrderBy(i => i.Name, StringComparer.CurrentCulture).ToList()
             : new List<AppItem>();
         BuiltInSeparator.Visibility = showBuiltIn ? Visibility.Visible : Visibility.Collapsed;
         InstanceListBuiltIn.Visibility = showBuiltIn ? Visibility.Visible : Visibility.Collapsed;
+
+        // 自定义实例（CLI 存为的实例）
+        var customItems = _customItems.AsEnumerable();
+        if (!string.IsNullOrWhiteSpace(_instanceSearch))
+        {
+            customItems = customItems.Where(i =>
+                i.Name.Contains(_instanceSearch, StringComparison.OrdinalIgnoreCase) ||
+                i.ExecutablePath.Contains(_instanceSearch, StringComparison.OrdinalIgnoreCase));
+        }
+
+        CustomSeparator.Visibility = showCustom ? Visibility.Visible : Visibility.Collapsed;
+        InstanceListCustom.Visibility = showCustom ? Visibility.Visible : Visibility.Collapsed;
+        InstanceListCustom.ItemsSource = showCustom
+            ? customItems.OrderBy(i => i.Name, StringComparer.CurrentCulture).ToList()
+            : null;
+
+        // 系统入口（此电脑 / 控制面板等）
+        var systemItems = _systemItems.AsEnumerable();
+        if (!string.IsNullOrWhiteSpace(_instanceSearch))
+        {
+            systemItems = systemItems.Where(i =>
+                i.Name.Contains(_instanceSearch, StringComparison.OrdinalIgnoreCase));
+        }
+
+        SystemSeparator.Visibility = showSystem ? Visibility.Visible : Visibility.Collapsed;
+        InstanceListSystem.Visibility = showSystem ? Visibility.Visible : Visibility.Collapsed;
+        InstanceListSystem.ItemsSource = showSystem
+            ? systemItems.OrderBy(i => i.Name, StringComparer.CurrentCulture).ToList()
+            : null;
     }
 
     private void InstanceType_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -308,7 +364,7 @@ public partial class SettingsPage
             }
 
             item.PrimaryTag = dialog.ResultPrimaryTag;
-            Storage.Save(_instanceItems);
+            SaveAllInstances();
             LoadInstances();
         }
     }
@@ -320,7 +376,10 @@ public partial class SettingsPage
             return;
         }
 
-        var dialog = new InstanceEditDialog(item.Name, item.ExecutablePath, item.CustomIconPath, item.CustomRunner)
+        var isSpecial = string.Equals(item.Extension, "cli", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(item.Extension, "system", StringComparison.OrdinalIgnoreCase);
+        var dialog = new InstanceEditDialog(item.Name, isSpecial ? string.Empty : item.ExecutablePath,
+            item.CustomIconPath, item.CustomRunner, hidePath: isSpecial)
         {
             Owner = Window.GetWindow(this),
         };
@@ -330,14 +389,15 @@ public partial class SettingsPage
         }
 
         var path = dialog.ResultFilePath;
-        if (string.IsNullOrWhiteSpace(path))
+        if (string.IsNullOrWhiteSpace(path) && !isSpecial)
         {
             return;
         }
 
         var cleanupSources = new List<string>();
         var currentSource = item.SourcePath ?? item.ExecutablePath;
-        if (System.IO.File.Exists(path) &&
+        if (!isSpecial && !string.IsNullOrWhiteSpace(path) &&
+            System.IO.File.Exists(path) &&
             !string.Equals(path, currentSource, StringComparison.OrdinalIgnoreCase) &&
             !string.Equals(path, item.ExecutablePath, StringComparison.OrdinalIgnoreCase))
         {
@@ -353,7 +413,7 @@ public partial class SettingsPage
         }
 
         item.Name = string.IsNullOrWhiteSpace(dialog.ResultDisplayName)
-            ? System.IO.Path.GetFileNameWithoutExtension(item.SourcePath ?? item.ExecutablePath)
+            ? (isSpecial ? item.Name : System.IO.Path.GetFileNameWithoutExtension(item.SourcePath ?? item.ExecutablePath))
             : dialog.ResultDisplayName;
         item.CustomIconPath = dialog.ResultUseCustomIcon && !string.IsNullOrWhiteSpace(dialog.ResultCustomIconPath)
             ? dialog.ResultCustomIconPath
@@ -363,7 +423,7 @@ public partial class SettingsPage
             ? IconExtractor.GetCustomIcon(item.CustomIconPath) ?? IconExtractor.GetIcon(item.ExecutablePath)
             : IconExtractor.GetIcon(item.ExecutablePath);
 
-        Storage.Save(_instanceItems);
+        SaveAllInstances();
         LoadInstances();
 
         if (cleanupSources.Count > 0)
@@ -420,7 +480,7 @@ public partial class SettingsPage
 
         if (addedAny)
         {
-            Storage.Save(_instanceItems);
+            SaveAllInstances();
             LoadInstances();
         }
 
@@ -548,7 +608,7 @@ public partial class SettingsPage
         _instanceItems.Add(added);
         InstanceHistory.Record(added.Name, added.Extension, source, null);
 
-        Storage.Save(_instanceItems);
+        SaveAllInstances();
         LoadInstances();
 
         if (import.Copied)
@@ -612,7 +672,7 @@ public partial class SettingsPage
             }
         }
 
-        Storage.Save(_instanceItems);
+        SaveAllInstances();
         LoadInstances();
 
         if (copiedSources.Count > 0)
@@ -629,7 +689,7 @@ public partial class SettingsPage
         }
 
         _instanceItems.Remove(item);
-        Storage.Save(_instanceItems);
+        SaveAllInstances();
         LoadInstances();
     }
 
@@ -730,7 +790,7 @@ public partial class SettingsPage
             _instanceItems.Remove(item);
         }
 
-        Storage.Save(_instanceItems);
+        SaveAllInstances();
         LoadInstances();
     }
 
@@ -769,7 +829,7 @@ public partial class SettingsPage
             }
         }
 
-        Storage.Save(_instanceItems);
+        SaveAllInstances();
         LoadInstances();
     }
 
@@ -797,7 +857,7 @@ public partial class SettingsPage
             item.Tags.Remove(tag);
         }
 
-        Storage.Save(_instanceItems);
+        SaveAllInstances();
         LoadInstances();
     }
 
@@ -820,7 +880,7 @@ public partial class SettingsPage
             item.CustomRunner = runner;
         }
 
-        Storage.Save(_instanceItems);
+        SaveAllInstances();
         LoadInstances();
     }
 
@@ -847,7 +907,7 @@ public partial class SettingsPage
             item.PrimaryTag = primary;
         }
 
-        Storage.Save(_instanceItems);
+        SaveAllInstances();
         LoadInstances();
     }
 }
