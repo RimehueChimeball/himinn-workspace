@@ -60,6 +60,12 @@ public partial class MainWindow : Window
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
 
+    [DllImport("user32.dll")]
+    private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
+
+    [DllImport("user32.dll")]
+    private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+
     private readonly ObservableCollection<NavItemViewModel> _navItems = new();
     private string _currentPage = "Home";
     private bool _settingsTempVisible;
@@ -68,6 +74,8 @@ public partial class MainWindow : Window
     private Point? _cliBlockDragStart;
     private Point? _cliCategoryDragStart;
     private WinForms.NotifyIcon? _trayIcon;
+    private HwndSource? _hwndSource;
+    private int _hotkeyId;
     private bool _exiting;
     private bool _startActive;
 
@@ -222,6 +230,46 @@ public partial class MainWindow : Window
         {
             // 忽略
         }
+
+        // 全局热键：注册消息钩子并按设置注册/更新
+        _hwndSource = HwndSource.FromHwnd(hwnd);
+        _hwndSource?.AddHook(WndProc);
+        ApplyHotkey();
+        SettingsManager.Changed += () => Dispatcher.BeginInvoke(ApplyHotkey);
+    }
+
+    /// <summary>按设置注册全局热键（热键字符串无效/为空时注销）。</summary>
+    private void ApplyHotkey()
+    {
+        if (_hotkeyId != 0 && _hwndSource is not null)
+        {
+            UnregisterHotKey(_hwndSource.Handle, _hotkeyId);
+            _hotkeyId = 0;
+        }
+
+        if (_hwndSource is null)
+        {
+            return;
+        }
+
+        var settings = SettingsManager.LoadSettings();
+        if (HotkeyHelper.TryParse(settings.Hotkey, out var modifiers, out var virtualKey))
+        {
+            _hotkeyId = 0x7A11;
+            RegisterHotKey(_hwndSource.Handle, _hotkeyId, modifiers, virtualKey);
+        }
+    }
+
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        const int WmHotkey = 0x0312;
+        if (msg == WmHotkey && wParam.ToInt32() == _hotkeyId && _hotkeyId != 0)
+        {
+            ShowFromTray();
+            handled = true;
+        }
+
+        return IntPtr.Zero;
     }
 
     /// <summary>应用背景层、内容区蒙层、标题栏配色与字体，并刷新任务栏。</summary>

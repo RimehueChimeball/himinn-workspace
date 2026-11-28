@@ -25,6 +25,9 @@ public static class AppDefaults
     public const bool AskOnClose = true;
     public const bool SkipStartPage = false;
 
+    /// <summary>全局热键（如 Ctrl+Alt+H；空表示不启用）。</summary>
+    public const string Hotkey = "";
+
     /// <summary>默认任务栏按钮：主页、设置。</summary>
     public static List<TaskBarItem> CreateDefaultTaskBarItems() => new()
     {
@@ -71,6 +74,9 @@ public sealed class UserSettings
 
     /// <summary>跳过开始页直接进主页。</summary>
     public bool SkipStartPage { get; set; } = AppDefaults.SkipStartPage;
+
+    /// <summary>全局热键（如 Ctrl+Alt+H；空表示不启用）。</summary>
+    public string Hotkey { get; set; } = AppDefaults.Hotkey;
 }
 
 /// <summary>任务栏按钮条目。</summary>
@@ -147,6 +153,7 @@ public static class SettingsManager
     public static void SaveCloseToTray(bool closeToTray) => Save(s => s.CloseToTray = closeToTray);
     public static void SaveAskOnClose(bool ask) => Save(s => s.AskOnClose = ask);
     public static void SaveSkipStartPage(bool skip) => Save(s => s.SkipStartPage = skip);
+    public static void SaveHotkey(string hotkey) => Save(s => s.Hotkey = hotkey);
 
     /// <summary>自定义模式方案目录（%LOCALAPPDATA%\HiminnWorkspace\schemes）。</summary>
     public static string GetSchemesDirectory()

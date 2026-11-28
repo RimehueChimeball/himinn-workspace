@@ -224,6 +224,10 @@ public partial class SettingsPage : UserControl
 
         // 启动
         SkipStartPageCheck.IsChecked = s.SkipStartPage;
+
+        // 启动与快捷
+        AutoStartCheck.IsChecked = AutoStartHelper.IsEnabled();
+        HotkeyBox.Text = s.Hotkey ?? string.Empty;
     }
 
     private void UpdateCustomPanelVisibility(string? mode)
@@ -447,6 +451,50 @@ public partial class SettingsPage : UserControl
         }
 
         SettingsManager.SaveSkipStartPage(SkipStartPageCheck.IsChecked == true);
+    }
+
+    private void AutoStartCheck_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_initializing)
+        {
+            return;
+        }
+
+        AutoStartHelper.SetEnabled(AutoStartCheck.IsChecked == true);
+    }
+
+    private void HotkeyApply_Click(object sender, RoutedEventArgs e)
+    {
+        var text = HotkeyBox.Text.Trim();
+        if (text.Length > 0 && !HotkeyHelper.TryParse(text, out _, out _))
+        {
+            AppDialog.Show(Window.GetWindow(this), Loc("About_Name"), Loc("Settings_HotkeyInvalid"));
+            return;
+        }
+
+        SettingsManager.SaveHotkey(text);
+        AppDialog.Show(Window.GetWindow(this), Loc("About_Name"), Loc("Settings_HotkeyApplied"));
+    }
+
+    private void CreateDesktopShortcut_Click(object sender, RoutedEventArgs e) =>
+        ShowShortcutResult(ShortcutCreator.CreateDesktop());
+
+    private void CreateStartMenuShortcut_Click(object sender, RoutedEventArgs e) =>
+        ShowShortcutResult(ShortcutCreator.CreateStartMenu());
+
+    private void PinTaskBar_Click(object sender, RoutedEventArgs e)
+    {
+        var pinned = ShortcutCreator.TryPinToTaskBar();
+        AppDialog.Show(Window.GetWindow(this), Loc("About_Name"),
+            pinned ? Loc("Settings_PinTaskBarDone") : Loc("Settings_ShortcutCreateFailed"));
+    }
+
+    private void ShowShortcutResult(string? path)
+    {
+        AppDialog.Show(Window.GetWindow(this), Loc("About_Name"),
+            string.IsNullOrWhiteSpace(path)
+                ? Loc("Settings_ShortcutCreateFailed")
+                : string.Format(Loc("Settings_ShortcutCreated"), path));
     }
 
     private void Language_SelectionChanged(object sender, SelectionChangedEventArgs e)
