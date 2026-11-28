@@ -384,11 +384,11 @@ public partial class SettingsPage : UserControl
             "https://github.com/RimehueChimeball/himinn-workspace") { UseShellExecute = true });
     }
 
-    /// <summary>打开官网（地址占位，发布前替换为正式域名）。</summary>
+    /// <summary>打开项目官网。</summary>
     private void Website_Click(object sender, RoutedEventArgs e)
     {
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
-            "https://github.com/RimehueChimeball") { UseShellExecute = true });
+            "https://suzuyukicorridor.pages.dev/works/himinn-workspace/") { UseShellExecute = true });
     }
 
     /// <summary>导出数据备份（实例/设置/CLI 语句块/历史清单 → zip）。</summary>

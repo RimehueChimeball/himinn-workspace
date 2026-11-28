@@ -431,13 +431,14 @@
                                     <ui:Button Content="{DynamicResource About_ExportData}" Click="ExportData_Click" Margin="8,0,0,0" />
                                     <ui:Button Content="{DynamicResource About_ImportData}" Click="ImportData_Click" Margin="8,0,0,0" />
                                 </StackPanel>
-                                <!-- 官网 + GitHub 仓库链接：纯文本按钮 -->
-                                <ui:Button Content="{DynamicResource About_Website}" Click="Website_Click"
-                                           Margin="0,12,0,0" HorizontalAlignment="Left"
-                                           ToolTip="{DynamicResource About_Website}" />
-                                <ui:Button Content="{DynamicResource About_Github}" Click="GitHubLink_Click"
-                                           Margin="0,8,0,0" HorizontalAlignment="Left"
-                                           ToolTip="github.com/RimehueChimeball/himinn-workspace" />
+                                <!-- 官网 + GitHub 仓库链接：同一行 -->
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0" HorizontalAlignment="Left">
+                                    <ui:Button Content="{DynamicResource About_Website}" Click="Website_Click"
+                                               ToolTip="suzuyukicorridor.pages.dev/works/himinn-workspace" />
+                                    <ui:Button Content="{DynamicResource About_Github}" Click="GitHubLink_Click"
+                                               Margin="8,0,0,0"
+                                               ToolTip="github.com/RimehueChimeball/himinn-workspace" />
+                                </StackPanel>
                             </StackPanel>
                         </Border>
                     </StackPanel>
