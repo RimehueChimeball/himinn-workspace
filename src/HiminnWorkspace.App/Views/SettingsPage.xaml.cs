@@ -384,6 +384,13 @@ public partial class SettingsPage : UserControl
             "https://github.com/RimehueChimeball/himinn-workspace") { UseShellExecute = true });
     }
 
+    /// <summary>打开官网（地址占位，发布前替换为正式域名）。</summary>
+    private void Website_Click(object sender, RoutedEventArgs e)
+    {
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+            "https://github.com/RimehueChimeball") { UseShellExecute = true });
+    }
+
     /// <summary>导出数据备份（实例/设置/CLI 语句块/历史清单 → zip）。</summary>
     private void ExportData_Click(object sender, RoutedEventArgs e)
     {
@@ -461,6 +468,82 @@ public partial class SettingsPage : UserControl
         }
 
         AutoStartHelper.SetEnabled(AutoStartCheck.IsChecked == true);
+    }
+
+    /// <summary>热键输入：监听按键组合自动填入（无需手输）。</summary>
+    private void HotkeyBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        e.Handled = true;
+
+        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (key is Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt
+            or Key.LeftShift or Key.RightShift or Key.LWin or Key.RWin)
+        {
+            return; // 只按下修饰键，等待主键
+        }
+
+        if (key is Key.Back or Key.Delete)
+        {
+            HotkeyBox.Text = string.Empty;
+            return;
+        }
+
+        if (key is Key.Tab or Key.Escape)
+        {
+            return;
+        }
+
+        var parts = new List<string>();
+        var modifiers = Keyboard.Modifiers;
+        if (modifiers.HasFlag(ModifierKeys.Control))
+        {
+            parts.Add("Ctrl");
+        }
+
+        if (modifiers.HasFlag(ModifierKeys.Alt))
+        {
+            parts.Add("Alt");
+        }
+
+        if (modifiers.HasFlag(ModifierKeys.Shift))
+        {
+            parts.Add("Shift");
+        }
+
+        if (modifiers.HasFlag(ModifierKeys.Windows))
+        {
+            parts.Add("Win");
+        }
+
+        var keyName = KeyToName(key);
+        if (keyName is null)
+        {
+            return;
+        }
+
+        parts.Add(keyName);
+        HotkeyBox.Text = string.Join("+", parts);
+    }
+
+    /// <summary>把按键转换为热键字符串中的名称（字母/数字/F1-F24）。</summary>
+    private static string? KeyToName(Key key)
+    {
+        if (key >= Key.A && key <= Key.Z)
+        {
+            return key.ToString();
+        }
+
+        if (key >= Key.D0 && key <= Key.D9)
+        {
+            return ((char)('0' + (key - Key.D0))).ToString();
+        }
+
+        if (key >= Key.F1 && key <= Key.F24)
+        {
+            return key.ToString();
+        }
+
+        return null;
     }
 
     private void HotkeyApply_Click(object sender, RoutedEventArgs e)

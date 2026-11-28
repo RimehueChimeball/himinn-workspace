@@ -47,16 +47,19 @@ public partial class StartPage : UserControl
 
     private void Enter_MouseUp(object sender, MouseButtonEventArgs e) => EnterRequested?.Invoke();
 
-    private void Notice1_Click(object sender, RoutedEventArgs e) => ShowNotice("Start_Notice1", 1);
+    private void Notice1_Click(object sender, RoutedEventArgs e) =>
+        ShowNotice("Start_Notice1", "Start_Title1", 1);
 
-    private void Notice2_Click(object sender, RoutedEventArgs e) => ShowNotice("Start_Notice2", 2);
+    private void Notice2_Click(object sender, RoutedEventArgs e) =>
+        ShowNotice("Start_Notice2", "Start_Title2", 2);
 
-    /// <summary>切换告示文本（淡出 → 换字 → 淡入）。</summary>
-    private void ShowNotice(string key, int index)
+    /// <summary>切换告示文本（标题 + 正文，淡出 → 换字 → 淡入）。</summary>
+    private void ShowNotice(string key, string titleKey, int index)
     {
         UpdateNoticeButtons(index);
         Animations.FadeOut(NoticeText, 120, () =>
         {
+            NoticeTitle.Text = Loc(titleKey);
             NoticeText.Text = Loc(key);
             Animations.FadeIn(NoticeText, 180);
         });
