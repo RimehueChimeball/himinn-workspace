@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using HiminnWorkspace.App.Helpers;
 
 namespace HiminnWorkspace.App.Views;
 
@@ -46,16 +47,19 @@ public partial class StartPage : UserControl
 
     private void Enter_MouseUp(object sender, MouseButtonEventArgs e) => EnterRequested?.Invoke();
 
-    private void Notice1_Click(object sender, RoutedEventArgs e)
-    {
-        NoticeText.Text = Loc("Start_Notice1");
-        UpdateNoticeButtons(1);
-    }
+    private void Notice1_Click(object sender, RoutedEventArgs e) => ShowNotice("Start_Notice1", 1);
 
-    private void Notice2_Click(object sender, RoutedEventArgs e)
+    private void Notice2_Click(object sender, RoutedEventArgs e) => ShowNotice("Start_Notice2", 2);
+
+    /// <summary>切换告示文本（淡出 → 换字 → 淡入）。</summary>
+    private void ShowNotice(string key, int index)
     {
-        NoticeText.Text = Loc("Start_Notice2");
-        UpdateNoticeButtons(2);
+        UpdateNoticeButtons(index);
+        Animations.FadeOut(NoticeText, 120, () =>
+        {
+            NoticeText.Text = Loc(key);
+            Animations.FadeIn(NoticeText, 180);
+        });
     }
 
     private static string Loc(string key) =>

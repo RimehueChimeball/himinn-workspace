@@ -37,12 +37,13 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>显示主窗口并激活（托盘/单实例共用）。</summary>
+    /// <summary>显示主窗口并激活（托盘/单实例共用）；同时刷新主页数据（外部导入后可见）。</summary>
     public void ShowFromTray()
     {
         Show();
         WindowState = WindowState.Normal;
         Activate();
+        HomeView.ReloadFromDisk();
     }
 
     private void ExitFromTray()

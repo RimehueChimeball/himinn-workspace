@@ -199,19 +199,78 @@ public partial class SettingsPage
             ? customItems.OrderBy(i => i.Name, StringComparer.CurrentCulture).ToList()
             : null;
 
-        // 系统入口（此电脑 / 控制面板等）
-        var systemItems = _systemItems.AsEnumerable();
-        if (!string.IsNullOrWhiteSpace(_instanceSearch))
+        // 系统入口（此电脑 / 控制面板等）：预设行始终显示，已添加的行带删除按钮
+        var rows = new List<SystemRow>();
+        foreach (var preset in GetPresets().Where(p => !string.IsNullOrWhiteSpace(p.ShellPath)))
         {
-            systemItems = systemItems.Where(i =>
-                i.Name.Contains(_instanceSearch, StringComparison.OrdinalIgnoreCase));
+            var added = _systemItems.FirstOrDefault(i =>
+                string.Equals(i.ExecutablePath, preset.ShellPath, StringComparison.OrdinalIgnoreCase));
+            if (added is not null &&
+                !string.IsNullOrWhiteSpace(_instanceSearch) &&
+                !added.Name.Contains(_instanceSearch, StringComparison.OrdinalIgnoreCase))
+            {
+                continue; // 已添加但被搜索过滤
+            }
+
+            rows.Add(new SystemRow
+            {
+                Name = preset.Name,
+                Glyph = preset.Glyph,
+                ShellPath = preset.ShellPath!,
+                Instance = added,
+            });
         }
 
         SystemSeparator.Visibility = showSystem ? Visibility.Visible : Visibility.Collapsed;
         InstanceListSystem.Visibility = showSystem ? Visibility.Visible : Visibility.Collapsed;
-        InstanceListSystem.ItemsSource = showSystem
-            ? systemItems.OrderBy(i => i.Name, StringComparer.CurrentCulture).ToList()
-            : null;
+        InstanceListSystem.ItemsSource = showSystem ? rows : null;
+    }
+
+    /// <summary>系统入口行：预设入口（未添加时显示添加按钮，已添加显示删除按钮）。</summary>
+    public sealed class SystemRow
+    {
+        public string Name { get; init; } = string.Empty;
+        public string Glyph { get; init; } = string.Empty;
+        public string ShellPath { get; init; } = string.Empty;
+        public AppItem? Instance { get; init; }
+        public bool CanAdd => Instance is null;
+    }
+
+    /// <summary>系统入口预设行：添加到主页实例。</summary>
+    private void AddSystemPreset_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is not string shellPath || string.IsNullOrWhiteSpace(shellPath))
+        {
+            return;
+        }
+
+        var preset = GetPresets().FirstOrDefault(p =>
+            string.Equals(p.ShellPath, shellPath, StringComparison.OrdinalIgnoreCase));
+        if (preset is null)
+        {
+            return;
+        }
+
+        Storage.Append(new Storage.SavedApp
+        {
+            Name = preset.Name,
+            ExecutablePath = preset.ShellPath!,
+            Extension = "system",
+        });
+        LoadInstances();
+    }
+
+    /// <summary>系统入口行：删除已添加的实例。</summary>
+    private void SystemRemove_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is not AppItem item)
+        {
+            return;
+        }
+
+        _systemItems.Remove(item);
+        SaveAllInstances();
+        LoadInstances();
     }
 
     private void InstanceType_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -635,6 +694,25 @@ public partial class SettingsPage
         var dialog = new BatchAddDialog { Owner = Window.GetWindow(this) };
         if (dialog.ShowDialog() != true)
         {
+            return;
+        }
+
+        // 清单导入（AI 整理后的清单 / 手写清单）
+        if (dialog.ResultImports is { Count: > 0 } imports)
+        {
+            var (addedCount, copied, skippedCount) = ImportListService.Import(imports);
+            LoadInstances();
+            if (copied.Count > 0)
+            {
+                ShowImportCleanup(copied);
+            }
+
+            if (addedCount == 0 && skippedCount > 0)
+            {
+                AppDialog.Show(Window.GetWindow(this), Loc("About_Name"),
+                    string.Format(Loc("Batch_ImportListDone"), addedCount, skippedCount));
+            }
+
             return;
         }
 

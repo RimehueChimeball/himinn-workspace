@@ -2,6 +2,7 @@ using System.Threading;
 using System.Windows;
 using HiminnWorkspace.App.Dialogs;
 using HiminnWorkspace.App.Helpers;
+using HiminnWorkspace.App.Services;
 
 namespace HiminnWorkspace.App;
 
@@ -16,6 +17,35 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        // 命令行导入清单：HiminnWorkspace.App.exe --import-list "清单.txt"（供 AI/agent 自动导入）
+        if (TryGetListArgument(e.Args) is { } listPath)
+        {
+            try
+            {
+                var entries = ImportListService.Read(listPath);
+                ImportListService.Import(entries);
+
+                // 已有运行实例时通知其刷新显示
+                try
+                {
+                    using var activate = EventWaitHandle.OpenExisting(ActivateEventName);
+                    activate.Set();
+                }
+                catch
+                {
+                    // 无运行实例
+                }
+
+                Shutdown(0);
+            }
+            catch
+            {
+                Shutdown(1);
+            }
+
+            return;
+        }
+
         _instanceMutex = new Mutex(true, MutexName, out var createdNew);
         if (!createdNew)
         {
@@ -86,6 +116,25 @@ public partial class App : Application
             args.SetObserved();
             ReportCrash("Task", args.Exception);
         };
+    }
+
+    /// <summary>解析 --import-list 参数（支持 --import-list "path" 与 --import-list=path）。</summary>
+    private static string? TryGetListArgument(string[] args)
+    {
+        for (var i = 0; i < args.Length; i++)
+        {
+            if (string.Equals(args[i], "--import-list", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+            {
+                return args[i + 1];
+            }
+
+            if (args[i].StartsWith("--import-list=", StringComparison.OrdinalIgnoreCase))
+            {
+                return args[i]["--import-list=".Length..];
+            }
+        }
+
+        return null;
     }
 
     /// <summary>记录崩溃日志并（尽力）弹出提示对话框。</summary>

@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Shell;
 using System.Windows.Threading;
+using HiminnWorkspace.App.Services;
 using Microsoft.Win32;
 
 namespace HiminnWorkspace.App.Dialogs;
@@ -117,6 +118,9 @@ public partial class BatchAddDialog : Window
     public List<string> ResultFiles { get; private set; } = new();
 
     public string? ResultRunner => string.IsNullOrWhiteSpace(RunnerBox.Text) ? null : RunnerBox.Text.Trim();
+
+    /// <summary>清单导入结果（设置页据此导入）。</summary>
+    public List<ListEntry>? ResultImports { get; private set; }
 
     private void BrowseFolder_Click(object sender, RoutedEventArgs e)
     {
@@ -321,6 +325,83 @@ public partial class BatchAddDialog : Window
     }
 
     private void Cancel_Click(object sender, RoutedEventArgs e) => DialogResult = false;
+
+    /// <summary>导出扫描候选清单（供 AI 筛选）：提示词注释头 + 全部扫描文件路径。</summary>
+    private void ExportList_Click(object sender, RoutedEventArgs e)
+    {
+        var files = _groups
+            .SelectMany(g => g.Files)
+            .Select(f => f.FullPath)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (files.Count == 0)
+        {
+            AppDialog.Show(this, Loc("BatchAdd_Title"), Loc("Batch_ExportListEmpty"));
+            return;
+        }
+
+        var dialog = new SaveFileDialog
+        {
+            Title = Loc("Batch_ExportList"),
+            Filter = "清单文件 (*.txt)|*.txt",
+            FileName = $"导入候选清单_{DateTime.Now:yyyyMMdd_HHmm}.txt",
+        };
+        if (dialog.ShowDialog(this) != true)
+        {
+            return;
+        }
+
+        try
+        {
+            ImportListService.Write(dialog.FileName, files.Select(f => new ListEntry(f, null)), BuildListPrompt());
+            AppDialog.Show(this, Loc("BatchAdd_Title"), Loc("Batch_ExportListDone"));
+        }
+        catch (Exception ex)
+        {
+            AppDialog.Show(this, Loc("BatchAdd_Title"), ex.Message);
+        }
+    }
+
+    /// <summary>清单提示词：指导 AI 从候选中筛选真实入口并输出导入清单。</summary>
+    private static string BuildListPrompt() => string.Join(Environment.NewLine, new[]
+    {
+        "# ==== 希敏工作空间 · 批量导入候选清单 ====",
+        $"# 生成时间：{DateTime.Now:yyyy-MM-dd HH:mm}",
+        "# 说明：本文件由「希敏工作空间」启动器生成，下面是扫描到的程序/文件候选清单，",
+        "# 每行一个条目，格式：路径 或 路径|显示名（显示名可省略）。",
+        "# 请从候选中挑出真正的「应用入口」（排除安装/卸载程序、崩溃报告、辅助进程、",
+        "# 运行库、服务组件等），按相同格式输出一份新的导入清单（每行 路径|显示名，",
+        "# 显示名建议用中文可读名），保存为 txt 文件。",
+        "# 导入方式：",
+        "#   1) 希敏工作空间 → 设置-实例 → 批量添加实例 → 导入清单（选择上面的 txt）",
+        "#   2) 或由 agent 执行：HiminnWorkspace.App.exe --import-list \"清单.txt\"",
+        "# 注意：导入自动按路径去重；显示名可留空（默认用文件名）。",
+        "# ---- 候选列表开始 ----",
+    });
+
+    /// <summary>导入清单文件（AI 整理后的结果或手写清单）。</summary>
+    private void ImportList_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = Loc("Batch_ImportList"),
+            Filter = "清单文件 (*.txt)|*.txt|所有文件 (*.*)|*.*",
+        };
+        if (dialog.ShowDialog(this) != true)
+        {
+            return;
+        }
+
+        var entries = ImportListService.Read(dialog.FileName);
+        if (entries.Count == 0)
+        {
+            AppDialog.Show(this, Loc("BatchAdd_Title"), Loc("Batch_ImportListEmpty"));
+            return;
+        }
+
+        ResultImports = entries;
+        DialogResult = true;
+    }
 
     private static string Loc(string key) =>
         Application.Current?.TryFindResource(key) as string ?? key;

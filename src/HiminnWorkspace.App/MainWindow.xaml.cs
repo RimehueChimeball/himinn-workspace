@@ -230,16 +230,17 @@ public partial class MainWindow : Window
         var settings = SettingsManager.LoadSettings();
         var custom = string.Equals(settings.ThemeMode, "Custom", StringComparison.OrdinalIgnoreCase);
 
+        // 壁纸缺失时用数据目录副本兜底
+        var wallpaper = WallpaperHelper.Resolve(settings.WallpaperPath);
         var useImage = custom &&
                        string.Equals(settings.BackgroundMode, "Image", StringComparison.OrdinalIgnoreCase) &&
-                       !string.IsNullOrWhiteSpace(settings.WallpaperPath) &&
-                       File.Exists(settings.WallpaperPath);
+                       wallpaper is not null;
 
         if (useImage)
         {
             try
             {
-                BackgroundImage.Source = new BitmapImage(new Uri(settings.WallpaperPath));
+                BackgroundImage.Source = new BitmapImage(new Uri(wallpaper!));
                 BackgroundColorLayer.Background = Brushes.Transparent;
             }
             catch
@@ -302,7 +303,7 @@ public partial class MainWindow : Window
         FontFamily = pageFont;
         TitleLabel.FontFamily = pageFont;
 
-        StartView.ApplyBackground(useImage ? settings.WallpaperPath : null, GetWindowBg());
+        StartView.ApplyBackground(useImage ? wallpaper : null, GetWindowBg());
 
         RefreshTaskBar();
     }

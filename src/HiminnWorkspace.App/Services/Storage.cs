@@ -117,6 +117,22 @@ public static class Storage
         }
     }
 
+    /// <summary>直接保存 SavedApp 列表（内部使用，如批量清单导入）。</summary>
+    public static void SaveSaved(IEnumerable<SavedApp> apps)
+    {
+        try
+        {
+            Directory.CreateDirectory(DirectoryPath);
+            var file = new StorageFile { Version = 1, Apps = apps.ToList() };
+            File.WriteAllText(FilePath, JsonSerializer.Serialize(file, JsonOptions));
+            Changed?.Invoke();
+        }
+        catch
+        {
+            // 持久化失败不打断使用
+        }
+    }
+
     /// <summary>数据保存后触发（供页面自动刷新）。</summary>
     public static event Action? Changed;
 }

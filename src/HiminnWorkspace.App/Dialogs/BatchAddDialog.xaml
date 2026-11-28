@@ -71,6 +71,12 @@
                 <Button Content="{DynamicResource BatchAdd_Scan}" Click="Scan_Click"
                         Background="#8CC9FF" Foreground="#10233A" BorderThickness="0"
                         Padding="16,6" Margin="16,0,0,0" />
+                <Button Content="{DynamicResource Batch_ExportList}" Click="ExportList_Click"
+                        Background="#525C6E" Foreground="#EEF0F2" BorderThickness="0"
+                        Padding="12,5" Margin="8,0,0,0" />
+                <Button Content="{DynamicResource Batch_ImportList}" Click="ImportList_Click"
+                        Background="#525C6E" Foreground="#EEF0F2" BorderThickness="0"
+                        Padding="12,5" Margin="8,0,0,0" />
             </StackPanel>
         </StackPanel>
 

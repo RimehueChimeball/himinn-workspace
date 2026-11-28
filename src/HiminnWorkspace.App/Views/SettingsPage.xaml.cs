@@ -975,8 +975,10 @@ public partial class SettingsPage : UserControl
 
         if (dialog.ShowDialog(Window.GetWindow(this)) == true)
         {
-            WallpaperPathBox.Text = dialog.FileName;
-            SettingsManager.SaveWallpaperPath(dialog.FileName);
+            // 复制到数据目录：原图丢失/删除时仍可用副本兜底
+            var stored = WallpaperHelper.Import(dialog.FileName);
+            WallpaperPathBox.Text = stored;
+            SettingsManager.SaveWallpaperPath(stored);
             ImageRadio.IsChecked = true;
         }
     }
