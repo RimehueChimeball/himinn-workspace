@@ -2,6 +2,9 @@
 
 **English** | [简体中文](README_zh.md)
 
+![Home](docs/screenshot-home.png)
+![Settings](docs/screenshot-settings.png)
+
 A Windows desktop launcher: keep your frequently used programs in one clean grid. Collections, a task bar and command snippet assistance together form a complete desktop workbench.
 
 - Version: v0.1.0-beta.1 (public beta)

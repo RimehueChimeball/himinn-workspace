@@ -1,5 +1,8 @@
 # 希敏工作空间（Himinn Workspace）
 
+![主页](docs/screenshot-home.png)
+![设置页](docs/screenshot-settings.png)
+
 Windows 桌面启动器：把常用程序收纳进一个清爽的网格，集合、任务栏与命令片段辅助组成完整的桌面工作台。
 
 - 版本：v0.1.0 beta.1（公开测试版）
