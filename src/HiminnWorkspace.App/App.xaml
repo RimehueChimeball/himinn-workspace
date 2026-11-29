@@ -10,6 +10,24 @@
                 <ui:ControlsDictionary />
                 <ResourceDictionary Source="Styles/Controls.xaml" />
             </ResourceDictionary.MergedDictionaries>
+
+            <!-- 自绘弹窗统一描边（方案 B：1px 主题色）
+                 仅作用于普通 Window（FluentWindow 有自身模板，不受影响），
+                 解决深色背景下无边框弹窗与背景分不清的问题。 -->
+            <Style TargetType="{x:Type Window}">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Window}">
+                            <Border BorderBrush="#8CC9FF" BorderThickness="1"
+                                    Background="{TemplateBinding Background}">
+                                <AdornerDecorator>
+                                    <ContentPresenter />
+                                </AdornerDecorator>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>
