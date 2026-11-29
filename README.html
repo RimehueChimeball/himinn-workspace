@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>README</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--border:#d1d9e0;--code-bg:#f6f8fa;--accent:#0969da;--stripe:#f6f8fa}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--border:#30363d;--code-bg:#161b22;--accent:#4493f8;--stripe:#161b22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;display:flex;align-items:flex-start}
+.toc{flex:0 0 264px;width:264px;position:sticky;top:0;max-height:100vh;overflow:auto;padding:24px 12px 40px;border-right:1px solid var(--border);font-size:13.5px;line-height:1.5}
+.toc a{display:block;padding:3px 10px;margin:1px 0;color:var(--muted);text-decoration:none;border-left:2px solid transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toc a:hover{color:var(--fg);background:var(--code-bg)}
+.toc .l1{font-weight:600}.toc .l2{padding-left:22px}.toc .l3{padding-left:34px;font-size:13px}
+.markdown-body{flex:1;min-width:0;max-width:860px;margin:0 auto;padding:32px 40px 80px;word-wrap:break-word}
+.markdown-body h1,.markdown-body h2{border-bottom:1px solid var(--border);padding-bottom:.3em}
+.markdown-body h1,.markdown-body h2,.markdown-body h3,.markdown-body h4{margin-top:1.4em;margin-bottom:.6em;font-weight:600;line-height:1.25}
+.markdown-body a{color:var(--accent);text-decoration:none}.markdown-body a:hover{text-decoration:underline}
+.markdown-body code{background:var(--code-bg);padding:.2em .4em;border-radius:6px;font-size:85%;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.markdown-body pre{background:var(--code-bg);padding:16px;border-radius:8px;overflow:auto;line-height:1.45}
+.markdown-body pre code{background:transparent;padding:0;font-size:90%}
+.markdown-body blockquote{margin:0;padding:0 1em;color:var(--muted);border-left:4px solid var(--border)}
+.markdown-body table{border-collapse:collapse;display:block;width:max-content;max-width:100%;overflow:auto;margin:1em 0}
+.markdown-body th,.markdown-body td{border:1px solid var(--border);padding:6px 13px}
+.markdown-body tr:nth-child(2n){background:var(--stripe)}
+.markdown-body img{max-width:100%}
+.markdown-body hr{border:none;border-top:1px solid var(--border);margin:1.6em 0}
+.markdown-body .task-list-item{list-style:none}
+.markdown-body .task-list-item input{margin:0 .4em .25em -1.4em}
+.markdown-body pre.mermaid{background:transparent;text-align:center;padding:8px 0}
+</style>
+<style>pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5px}/*!
+  Theme: GitHub
+  Description: Light theme as seen on github.com
+  Author: github.com
+  Maintainer: @Hirse
+  Updated: 2021-05-15
+
+  Outdated base version: https://github.com/primer/github-syntax-light
+  Current colors taken from GitHub's CSS
+*/.hljs{color:#24292e;background:#fff}.hljs-doctag,.hljs-keyword,.hljs-meta .hljs-keyword,.hljs-template-tag,.hljs-template-variable,.hljs-type,.hljs-variable.language_{color:#d73a49}.hljs-title,.hljs-title.class_,.hljs-title.class_.inherited__,.hljs-title.function_{color:#6f42c1}.hljs-attr,.hljs-attribute,.hljs-literal,.hljs-meta,.hljs-number,.hljs-operator,.hljs-variable,.hljs-selector-attr,.hljs-selector-class,.hljs-selector-id{color:#005cc5}.hljs-regexp,.hljs-string,.hljs-meta .hljs-string{color:#032f62}.hljs-built_in,.hljs-symbol{color:#e36209}.hljs-comment,.hljs-code,.hljs-formula{color:#6a737d}.hljs-name,.hljs-quote,.hljs-selector-tag,.hljs-selector-pseudo{color:#22863a}.hljs-subst{color:#24292e}.hljs-section{color:#005cc5;font-weight:700}.hljs-bullet{color:#735c0f}.hljs-emphasis{color:#24292e;font-style:italic}.hljs-strong{color:#24292e;font-weight:700}.hljs-addition{color:#22863a;background-color:#f0fff4}.hljs-deletion{color:#b31d28;background-color:#ffeef0}</style>
+</head>
+<body>
+<nav class="toc">
+<a class="l1" href="#h-0">Himinn Workspace</a>
+<a class="l2" href="#h-1">Distribution</a>
+<a class="l2" href="#h-2">Features</a>
+<a class="l3" href="#h-3">Home grid</a>
+<a class="l3" href="#h-4">Task bar</a>
+<a class="l3" href="#h-5">Instance management</a>
+<a class="l3" href="#h-6">CLI assistant</a>
+<a class="l3" href="#h-7">Appearance and settings</a>
+<a class="l3" href="#h-8">System integration</a>
+<a class="l3" href="#h-9">Startup and data</a>
+<a class="l2" href="#h-10">Data directory</a>
+<a class="l2" href="#h-11">Usage</a>
+<a class="l2" href="#h-12">FAQ</a>
+<a class="l2" href="#h-13">Build (developers)</a>
+<a class="l2" href="#h-14">License</a>
+</nav>
+<article class="markdown-body">
+<h1 id="h-0">Himinn Workspace</h1>
+<p><strong>English</strong> | <a href="README_zh.md">简体中文</a></p>
+<p>A Windows desktop launcher: keep your frequently used programs in one clean grid. Collections, a task bar and command snippet assistance together form a complete desktop workbench.</p>
+<ul>
+<li>Version: v0.1.0-beta.1 (public beta)</li>
+<li>Requirements: Windows 10 / 11 (64-bit)</li>
+<li>Website: <a href="https://suzuyukicorridor.pages.dev/works/himinn-workspace/">https://suzuyukicorridor.pages.dev/works/himinn-workspace/</a></li>
+<li>Repository: <a href="https://github.com/RimehueChimeball/himinn-workspace">https://github.com/RimehueChimeball/himinn-workspace</a></li>
+</ul>
+<h2 id="h-1">Distribution</h2>
+<p>Two forms are provided, with identical features:</p>
+<table>
+<thead>
+<tr>
+<th class="has-resizer">Form</th>
+<th class="has-resizer">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Installer (recommended)</td>
+<td>Run the MSI setup (requires administrator rights); creates Start menu / desktop shortcuts and supports uninstalling from Settings. Data is stored in <code>%LOCALAPPDATA%\HiminnWorkspace\</code></td>
+</tr>
+<tr>
+<td>Portable (trial)</td>
+<td>Unzip and run <code>HiminnWorkspace.App.exe</code> directly; no installation. Data is stored in the <code>data\</code> folder next to the exe — copy the folder to carry all configuration with you</td>
+</tr>
+</tbody>
+</table>
+<p>The single-file build bundles the .NET runtime, so neither form requires extra runtimes.</p>
+<h2 id="h-2">Features</h2>
+<h3 id="h-3">Home grid</h3>
+<ul>
+<li>Drop files in, or add instances from Settings; 256 px system icons are extracted automatically</li>
+<li>Collections: group programs by tag path (e.g. <code>Games/ACT</code>); the home page expands them level by level, with drag-and-drop ordering and nesting</li>
+<li>Swipe down on empty space to reveal search</li>
+</ul>
+<h3 id="h-4">Task bar</h3>
+<ul>
+<li>Pinned buttons (Home, Settings and designated shortcuts), reorderable by dragging</li>
+<li>Supported designated entries: Settings (this app), This PC, Control Panel, Recycle Bin</li>
+</ul>
+<h3 id="h-5">Instance management</h3>
+<ul>
+<li>Instances are shown in four categories: external instances, built-in components, custom instances (CLI commands) and system entries</li>
+<li>Batch import: scan a folder (recursive + extension filter + collapsible cards grouped by directory)</li>
+<li>List import: scan to produce a candidate list, filter it with AI, then import; agents can import automatically from the command line</li>
+<li>Instance history: records every object ever added, with checkbox-based import</li>
+<li>Custom icons, custom runners, tag filtering, multi-select batch operations</li>
+</ul>
+<h3 id="h-6">CLI assistant</h3>
+<ul>
+<li>Statement blocks: organize commonly used commands into reusable blocks and insert them with one click</li>
+<li>Horizontal collapsible accordion for categories, with nesting and drag-and-drop ordering</li>
+<li>Supports cmd / PowerShell (falls back to Windows PowerShell when pwsh is unavailable)</li>
+<li>Save the current command as an instance, appearing on the home page and in the instance list</li>
+</ul>
+<h3 id="h-7">Appearance and settings</h3>
+<ul>
+<li>Light/dark themes, accent color, custom color schemes (save/import)</li>
+<li>Wallpaper background (copied into the data directory; the copy is the fallback if the original is lost)</li>
+<li>Chinese and English UI; custom language files in the Lang folder hot-reload</li>
+<li>Close behavior: hide to tray / exit directly, with an optional confirmation prompt</li>
+</ul>
+<h3 id="h-8">System integration</h3>
+<ul>
+<li>Start with Windows (writes the current user registry, no admin rights needed)</li>
+<li>Global hotkey</li>
+<li>Create desktop / Start menu shortcuts</li>
+<li>Pin to the system taskbar (writes the pinned items folder; some systems require dragging manually)</li>
+</ul>
+<h3 id="h-9">Startup and data</h3>
+<ul>
+<li>Single-instance; launching again brings the running window to front</li>
+<li>Imported shortcuts and scripts are copied into the data directory, so they keep working after the originals are deleted</li>
+<li>Copies are synchronized at startup (new content from updated source files takes effect)</li>
+</ul>
+<h2 id="h-10">Data directory</h2>
+<p>The data location depends on the distribution form:</p>
+<table>
+<thead>
+<tr>
+<th class="has-resizer">Form</th>
+<th class="has-resizer">Data directory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Installer</td>
+<td><code>%LOCALAPPDATA%\HiminnWorkspace\</code></td>
+</tr>
+<tr>
+<td>Portable</td>
+<td><code>data\</code> next to the exe (e.g. <code>D:\Tools\HiminnWorkspace\data\</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Directory contents:</p>
+<table>
+<thead>
+<tr>
+<th class="has-resizer">File / folder</th>
+<th class="has-resizer">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>apps.json</td>
+<td>Instance list</td>
+</tr>
+<tr>
+<td>settings.json</td>
+<td>Settings</td>
+</tr>
+<tr>
+<td>cli.json</td>
+<td>CLI statement blocks</td>
+</tr>
+<tr>
+<td>instance-history.txt</td>
+<td>Add history list</td>
+</tr>
+<tr>
+<td>imports\</td>
+<td>Copies of imported shortcuts / scripts</td>
+</tr>
+<tr>
+<td>icons\</td>
+<td>Icon cache</td>
+</tr>
+<tr>
+<td>wallpaper\</td>
+<td>Wallpaper copy</td>
+</tr>
+<tr>
+<td>schemes\</td>
+<td>Custom color schemes</td>
+</tr>
+</tbody>
+</table>
+<p>Settings → About opens the data directory in one click and supports exporting/importing data backups (zip). Installer and portable data are independent; to migrate, export a backup from Settings → About and import it in the other form.</p>
+<h2 id="h-11">Usage</h2>
+<p><strong>Installer</strong></p>
+<ol>
+<li>Run <code>HiminnWorkspace-Setup-0.1.0-beta.1-win-x64.msi</code> and finish the installation</li>
+<li>Launch from the Start menu or the desktop shortcut</li>
+<li>Uninstall: Settings → Apps → Himinn Workspace (the data directory is kept; delete it manually if desired)</li>
+</ol>
+<p><strong>Portable</strong></p>
+<ol>
+<li>Unzip to any folder</li>
+<li>Double-click <code>HiminnWorkspace.App.exe</code></li>
+<li>To migrate, copy the whole folder (including <code>data\</code>)</li>
+</ol>
+<p>The first launch shows a welcome page; after entering the home page, drop programs in or add them from the right-click menu.</p>
+<h2 id="h-12">FAQ</h2>
+<ul>
+<li><strong>Can I delete the desktop shortcut after importing a program?</strong> Yes — shortcuts and scripts are copied into the data directory at import time, and the copies are used to launch.</li>
+<li><strong>A game shortcut fails to launch after import?</strong> Make sure you import the <code>.lnk</code> shortcut itself (it preserves the full launch semantics). If the program must be started through a launcher, import the <code>.lnk</code> together with its launch parameters unchanged.</li>
+<li><strong>Pinning to the taskbar does not show up?</strong> Windows offers no public API; the app writes into the user’s pinned folder, and some systems require dragging the shortcut onto the taskbar manually.</li>
+<li><strong>Can the portable and installer versions share data?</strong> Not by default (different data directories). Export a backup from Settings → About and import it in the other form.</li>
+</ul>
+<h2 id="h-13">Build (developers)</h2>
+<p>Requires the .NET 10 SDK.</p>
+<pre class="hljs has-copy"><code>dotnet build src/HiminnWorkspace.App/HiminnWorkspace.App.csproj
+</code></pre>
+<p>Publish the portable single file:</p>
+<pre class="hljs has-copy"><code>dotnet publish src/HiminnWorkspace.App/HiminnWorkspace.App.csproj <span class="hljs-literal">-c</span> Release <span class="hljs-literal">-r</span> win<span class="hljs-literal">-x64</span> <span class="hljs-literal">--self-contained</span> <span class="hljs-literal">-p</span>:PublishSingleFile=true <span class="hljs-literal">-p</span>:IncludeNativeLibrariesForSelfExtract=true <span class="hljs-literal">-p</span>:EnableCompressionInSingleFile=true
+</code></pre>
+<p>Build the MSI setup (WiX Toolset v4+; install with <code>dotnet tool install --global wix</code>):</p>
+<pre class="hljs has-copy"><code><span class="hljs-comment"># Publish to 发布\publish (output of the previous command), then run in the installer folder:</span>
+wix build <span class="hljs-literal">-arch</span> x64 <span class="hljs-literal">-o</span> ..\HiminnWorkspace<span class="hljs-literal">-Setup-</span>&lt;version&gt;.msi HiminnWorkspace.wxs
+</code></pre>
+<p>The setup installs per-machine into <code>Program Files\Himinn Workspace</code> (requires administrator rights) and creates Start menu and desktop shortcuts.</p>
+<h2 id="h-14">License</h2>
+<p>This project is open source under the MIT License. See <a href="LICENSE">LICENSE</a>.</p>
+
+</article>
+</body>
+</html>

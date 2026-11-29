@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -15,18 +16,72 @@ using Microsoft.Win32;
 namespace HiminnWorkspace.App.Views;
 
 /// <summary>主页上的一个条目（集合或实例）。</summary>
-public sealed class TileItem
+public sealed class TileItem : INotifyPropertyChanged
 {
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    private AppItem? _app;
+    private List<ImageSource?> _preview = new();
+
     public bool IsCollection { get; init; }
     public bool IsUpButton { get; init; }
     public string Name { get; init; } = string.Empty;
     public string FullPath { get; init; } = string.Empty;
-    public AppItem? App { get; init; }
     public string? IconGlyph { get; init; }
-    public List<ImageSource?> Preview { get; init; } = new();
+
+    /// <summary>实例条目绑定的数据；图标异步加载完成后通过通知刷新。</summary>
+    public AppItem? App
+    {
+        get => _app;
+        set
+        {
+            if (ReferenceEquals(_app, value))
+            {
+                return;
+            }
+
+            if (_app != null)
+            {
+                _app.PropertyChanged -= OnAppPropertyChanged;
+            }
+
+            _app = value;
+            if (_app != null)
+            {
+                _app.PropertyChanged += OnAppPropertyChanged;
+            }
+        }
+    }
+
+    /// <summary>集合预览图标；图标加载完成后重建列表并通知刷新。</summary>
+    public List<ImageSource?> Preview
+    {
+        get => _preview;
+        set
+        {
+            _preview = value ?? new();
+            OnPropertyChanged(nameof(Preview));
+            OnPropertyChanged(nameof(ShowPreview));
+            OnPropertyChanged(nameof(ShowFolderGlyph));
+        }
+    }
+
     public ImageSource? Icon => App?.Icon;
+
     public bool ShowPreview => IsCollection && Preview.Count > 0;
+
     public bool ShowFolderGlyph => IsCollection && Preview.Count == 0;
+
+    private void OnAppPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(AppItem.Icon))
+        {
+            OnPropertyChanged(nameof(Icon));
+        }
+    }
+
+    private void OnPropertyChanged(string name) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }
 
 /// <summary>移动端风格主页：集合（tag 路径）、实例网格、空白处下滑搜索。</summary>
@@ -39,6 +94,12 @@ public partial class HomePage : UserControl
     private TileItem? _tileDragItem;
     private bool _suppressTileClick;
     private bool _editMode;
+
+    /// <summary>图标异步加载计数：全部就绪后重建一次页面（刷新集合预览图标）。</summary>
+    private int _pendingIcons;
+
+    /// <summary>加载代次：忽略过期加载任务的回调。</summary>
+    private int _loadGeneration;
 
     /// <summary>主页搜索防抖计时器（输入停顿 200ms 后过滤）。</summary>
     private readonly DispatcherTimer _searchTimer = new() { Interval = TimeSpan.FromMilliseconds(200) };
@@ -58,7 +119,9 @@ public partial class HomePage : UserControl
 
     private void ReloadFromStorage()
     {
+        var generation = ++_loadGeneration;
         _items.Clear();
+        _pendingIcons = 0;
         foreach (var saved in Storage.Load())
         {
             var item = new AppItem
@@ -74,6 +137,7 @@ public partial class HomePage : UserControl
             };
 
             // 图标后台提取（避免加载时同步提取阻塞 UI）
+            _pendingIcons++;
             var iconPath = saved.ExecutablePath;
             var customIconPath = saved.CustomIconPath;
             _ = Task.Run(() =>
@@ -81,10 +145,25 @@ public partial class HomePage : UserControl
                 var icon = !string.IsNullOrWhiteSpace(customIconPath)
                     ? IconExtractor.GetCustomIcon(customIconPath) ?? IconExtractor.GetIcon(iconPath)
                     : IconExtractor.GetIcon(iconPath);
-                if (icon is not null)
+
+                Dispatcher.BeginInvoke(() =>
                 {
-                    Dispatcher.BeginInvoke(() => item.Icon = icon);
-                }
+                    if (generation != _loadGeneration)
+                    {
+                        return;
+                    }
+
+                    if (icon is not null)
+                    {
+                        item.Icon = icon;
+                    }
+
+                    // 全部图标加载完成：重建一次，让集合预览拿到完整图标
+                    if (--_pendingIcons == 0)
+                    {
+                        Refresh();
+                    }
+                });
             });
             foreach (var tag in saved.Tags)
             {
