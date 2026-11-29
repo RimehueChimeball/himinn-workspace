@@ -74,6 +74,9 @@
                 <Button Content="{DynamicResource Batch_ExportList}" Click="ExportList_Click"
                         Background="#525C6E" Foreground="#EEF0F2" BorderThickness="0"
                         Padding="12,5" Margin="8,0,0,0" />
+                <Button Content="{DynamicResource Batch_LetAiFilter}" Click="LetAiFilter_Click"
+                        Background="#525C6E" Foreground="#EEF0F2" BorderThickness="0"
+                        Padding="12,5" Margin="8,0,0,0" />
                 <Button Content="{DynamicResource Batch_ImportList}" Click="ImportList_Click"
                         Background="#525C6E" Foreground="#EEF0F2" BorderThickness="0"
                         Padding="12,5" Margin="8,0,0,0" />
@@ -93,8 +96,9 @@
         </StackPanel>
 
         <!-- 扫描结果：按目录分组（同一父目录一个卡片，可折叠） -->
-        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="16,8,16,0">
-            <ItemsControl x:Name="GroupList">
+        <Grid Margin="16,8,16,0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="GroupList">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Border Background="#525C6E" BorderBrush="#5C636F" BorderThickness="1"
@@ -147,6 +151,15 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-        </ScrollViewer>
+            </ScrollViewer>
+
+            <!-- 扫描中遮罩 -->
+            <Border x:Name="ScanMask" Background="#B3000000" Visibility="Collapsed">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="{DynamicResource Batch_Scanning}" Foreground="#EEF0F2"
+                               FontSize="15" HorizontalAlignment="Center" />
+                </StackPanel>
+            </Border>
+        </Grid>
     </DockPanel>
 </Window>

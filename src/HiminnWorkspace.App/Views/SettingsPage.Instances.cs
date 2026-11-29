@@ -563,6 +563,15 @@ public partial class SettingsPage
     private bool TryImportHistoryEntry(HistoryEntry entry, List<HistoryEntry> skipped, List<string> copiedSources)
     {
         var sourcePath = entry.Path;
+
+        // 去重：已存在（按原始来源路径比较）则跳过
+        var existing = _instanceItems.Concat(_customItems).Concat(_systemItems);
+        if (existing.Any(i => string.Equals(
+                i.SourcePath ?? i.ExecutablePath, sourcePath, StringComparison.OrdinalIgnoreCase)))
+        {
+            return false;
+        }
+
         var ext = string.IsNullOrWhiteSpace(entry.Type)
             ? System.IO.Path.GetExtension(sourcePath).ToLowerInvariant()
             : entry.Type;

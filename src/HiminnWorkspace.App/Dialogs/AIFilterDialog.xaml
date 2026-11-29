@@ -1,0 +1,51 @@
+<Window x:Class="HiminnWorkspace.App.Dialogs.AIFilterDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="{DynamicResource AIFilter_Title}"
+        Width="640"
+        Height="540"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="#4A505A"
+        FontFamily="Segoe UI, Microsoft YaHei"
+        ShowInTaskbar="False"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="40" GlassFrameThickness="0" CornerRadius="8"
+                            ResizeBorderThickness="0" UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Height="40" Background="#585F6B">
+            <Grid>
+                <TextBlock Text="{DynamicResource AIFilter_Title}" Foreground="#FFFFFF" FontWeight="SemiBold"
+                           FontSize="14" VerticalAlignment="Center" Margin="16,0,0,0" />
+                <Button x:Name="CloseButton" Click="Cancel_Click" HorizontalAlignment="Right" Width="46" Height="40"
+                        Background="Transparent" BorderThickness="0">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8BB;" FontSize="14" Foreground="#FFFFFF"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Button>
+            </Grid>
+        </Border>
+
+        <TextBlock DockPanel.Dock="Top" Text="{DynamicResource AIFilter_Hint}" Foreground="#9CA6B4"
+                   FontSize="12" TextWrapping="Wrap" Margin="16,10,16,0" />
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right"
+                    Margin="16,8,16,14">
+            <Button Content="{DynamicResource AIFilter_Copy}" Click="Copy_Click"
+                    Background="#8CC9FF" Foreground="#10233A" BorderThickness="0" Padding="16,6" />
+            <Button Content="{DynamicResource CloseAsk_Cancel}" Click="Cancel_Click"
+                    Background="#525C6E" Foreground="#EEF0F2" BorderThickness="0" Padding="14,6" Margin="8,0,0,0" />
+        </StackPanel>
+
+        <Border Margin="16,10,16,0" Background="#3F454F" BorderBrush="#5C636F" BorderThickness="1"
+                CornerRadius="6" Padding="10,8">
+            <TextBox x:Name="PromptBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                     Background="Transparent" BorderThickness="0" Foreground="#EEF0F2"
+                     FontSize="12" FontFamily="Consolas, Microsoft YaHei"
+                     VerticalScrollBarVisibility="Auto" />
+        </Border>
+    </DockPanel>
+</Window>

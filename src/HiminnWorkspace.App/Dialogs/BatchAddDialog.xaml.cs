@@ -181,6 +181,7 @@ public partial class BatchAddDialog : Window
         _groups.Clear();
         _groupIndex.Clear();
         _drainTimer.Start();
+        ScanMask.Visibility = Visibility.Visible;
 
         try
         {
@@ -200,6 +201,7 @@ public partial class BatchAddDialog : Window
             {
                 _drainTimer.Stop();
                 DrainPending();
+                ScanMask.Visibility = Visibility.Collapsed;
             }
         }
     }
@@ -353,19 +355,21 @@ public partial class BatchAddDialog : Window
 
         try
         {
-            var listDir = Path.GetDirectoryName(dialog.FileName) ?? ".";
-            // 候选清单（纯条目）与提示词分开：用户把两份文件一起发给 AI
+            // 只导出候选清单（纯条目）
             ImportListService.Write(dialog.FileName, files.Select(f => new ListEntry(f, null)));
-            var promptPath = Path.Combine(listDir, "导入提示词.txt");
-            File.WriteAllText(promptPath, BuildListPrompt());
-
-            AppDialog.Show(this, Loc("BatchAdd_Title"),
-                string.Format(Loc("Batch_ExportListDone"), promptPath));
+            AppDialog.Show(this, Loc("BatchAdd_Title"), Loc("Batch_ExportListDone"));
         }
         catch (Exception ex)
         {
             AppDialog.Show(this, Loc("BatchAdd_Title"), ex.Message);
         }
+    }
+
+    /// <summary>弹出「让 AI 筛选」提示词窗口（复制提示词给 AI/agent）。</summary>
+    private void LetAiFilter_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new AIFilterDialog(BuildListPrompt()) { Owner = this };
+        dialog.ShowDialog();
     }
 
     /// <summary>导入提示词：指导 AI 从候选清单中筛选真实入口并输出标准导入清单。</summary>
