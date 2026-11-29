@@ -44,11 +44,15 @@ public static class ImportListService
         return result;
     }
 
-    /// <summary>写入清单（提示词注释头 + 条目）。</summary>
-    public static void Write(string file, IEnumerable<ListEntry> entries, string prompt)
+    /// <summary>写入清单（可选提示词注释头 + 条目）。</summary>
+    public static void Write(string file, IEnumerable<ListEntry> entries, string? prompt = null)
     {
         using var writer = new StreamWriter(file, false, System.Text.Encoding.UTF8);
-        writer.WriteLine(prompt);
+        if (!string.IsNullOrWhiteSpace(prompt))
+        {
+            writer.WriteLine(prompt);
+        }
+
         foreach (var entry in entries)
         {
             writer.WriteLine(entry.Name is null ? entry.Path : $"{entry.Path}|{entry.Name}");

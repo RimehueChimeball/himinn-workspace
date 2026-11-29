@@ -353,8 +353,14 @@ public partial class BatchAddDialog : Window
 
         try
         {
-            ImportListService.Write(dialog.FileName, files.Select(f => new ListEntry(f, null)), BuildListPrompt());
-            AppDialog.Show(this, Loc("BatchAdd_Title"), Loc("Batch_ExportListDone"));
+            var listDir = Path.GetDirectoryName(dialog.FileName) ?? ".";
+            // 候选清单（纯条目）与提示词分开：用户把两份文件一起发给 AI
+            ImportListService.Write(dialog.FileName, files.Select(f => new ListEntry(f, null)));
+            var promptPath = Path.Combine(listDir, "导入提示词.txt");
+            File.WriteAllText(promptPath, BuildListPrompt());
+
+            AppDialog.Show(this, Loc("BatchAdd_Title"),
+                string.Format(Loc("Batch_ExportListDone"), promptPath));
         }
         catch (Exception ex)
         {
@@ -362,21 +368,29 @@ public partial class BatchAddDialog : Window
         }
     }
 
-    /// <summary>清单提示词：指导 AI 从候选中筛选真实入口并输出导入清单。</summary>
+    /// <summary>导入提示词：指导 AI 从候选清单中筛选真实入口并输出标准导入清单。</summary>
     private static string BuildListPrompt() => string.Join(Environment.NewLine, new[]
     {
-        "# ==== 希敏工作空间 · 批量导入候选清单 ====",
-        $"# 生成时间：{DateTime.Now:yyyy-MM-dd HH:mm}",
-        "# 说明：本文件由「希敏工作空间」启动器生成，下面是扫描到的程序/文件候选清单，",
-        "# 每行一个条目，格式：路径 或 路径|显示名（显示名可省略）。",
-        "# 请从候选中挑出真正的「应用入口」（排除安装/卸载程序、崩溃报告、辅助进程、",
-        "# 运行库、服务组件等），按相同格式输出一份新的导入清单（每行 路径|显示名，",
-        "# 显示名建议用中文可读名），保存为 txt 文件。",
-        "# 导入方式：",
-        "#   1) 希敏工作空间 → 设置-实例 → 批量添加实例 → 导入清单（选择上面的 txt）",
-        "#   2) 或由 agent 执行：HiminnWorkspace.App.exe --import-list \"清单.txt\"",
-        "# 注意：导入自动按路径去重；显示名可留空（默认用文件名）。",
-        "# ---- 候选列表开始 ----",
+        "你是程序入口筛选助手。用户会给你一份候选文件清单（txt），每行一个文件路径，可能混杂安装包、卸载程序、辅助进程等。",
+        "",
+        "请完成：",
+        "1. 从候选中挑出真正的「应用入口」程序，排除：",
+        "   - 安装 / 卸载程序（setup、install、uninstall、unins* 等）",
+        "   - 崩溃报告、错误收集、更新器、辅助进程、服务组件",
+        "   - 运行库（vcredist、.NET 运行时、游戏运行库等）",
+        "   - 命令行工具、驱动工具、示例程序",
+        "   - 重复项（同一程序的不同副本、已被快捷方式覆盖的 exe）",
+        "2. 对每个入口输出一行：路径|显示名",
+        "   - 显示名用简短可读的中文名（如「星星战记」）；不确定时可留空。",
+        "   - 路径必须与清单中完全一致，不要改写或补全。",
+        "3. 只输出清单本身：每行一个条目，不要编号、不要表格、不要解释。",
+        "4. 结果保存为 UTF-8 编码的 txt 文件。",
+        "",
+        "导入方式（二选一）：",
+        "- 用户手动：希敏工作空间 → 设置-实例 → 批量添加实例 → 导入清单，选择输出文件。",
+        "- agent 自动：HiminnWorkspace.App.exe --import-list \"输出清单.txt\"（程序按路径去重后自动导入）。",
+        "",
+        "注意：导入自动按路径去重；显示名可留空（默认用文件名）。",
     });
 
     /// <summary>导入清单文件（AI 整理后的结果或手写清单）。</summary>
